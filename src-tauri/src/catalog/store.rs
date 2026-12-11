@@ -2,7 +2,7 @@ use std::{collections::HashMap, path::Path};
 
 use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
 
-use super::{BuildError, Card, Catalog, Merged, Rarity};
+use super::{BuildError, Card, Catalog, Merged, Rarity, SetInfo};
 
 pub const SCHEMA_VERSION: i64 = 1;
 
@@ -188,7 +188,22 @@ pub fn load(path: &Path) -> rusqlite::Result<Catalog> {
         .prepare("SELECT code, base_id FROM card_aliases")?
         .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
         .collect::<rusqlite::Result<HashMap<u32, u32>>>()?;
-    Ok(Catalog::new(db_version, cards, aliases))
+    let sets = conn
+        .prepare("SELECT name, code, tcg_date, card_count FROM sets")?
+        .query_map([], |r| {
+            Ok(SetInfo {
+                name: r.get(0)?,
+                code: r.get(1)?,
+                tcg_date: r.get(2)?,
+                card_count: r.get(3)?,
+            })
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    let card_sets = conn
+        .prepare("SELECT DISTINCT card_id, set_name FROM card_sets")?
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(Catalog::new(db_version, cards, aliases).with_sets(sets, &card_sets))
 }
 
 fn open_read_only(path: &Path) -> rusqlite::Result<Connection> {

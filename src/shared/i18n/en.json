@@ -45,5 +45,136 @@
     "minutes_other": "{{count}} minutes",
     "hours_one": "{{count}} hour",
     "hours_other": "{{count}} hours"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "close": "Close"
+  },
+  "errors": {
+    "io": "Could not read or write the file ({{message}}).",
+    "invalidData": "Invalid data: {{message}}.",
+    "notReady": "The program is still preparing its data: try again shortly.",
+    "notFound": "Not found ({{message}}).",
+    "database": "Database error: {{message}}."
+  },
+  "shell": {
+    "navigation": "Sections",
+    "profileLine": "Episode {{episode}} · {{cards, number}} cards",
+    "tabs": {
+      "collection": "Collection and history",
+      "profiles": "Profiles",
+      "import": "Import box"
+    }
+  },
+  "cards": {
+    "new": "NEW"
+  },
+  "presets": {
+    "edison": {
+      "name": "Edison",
+      "description": "March 2010 list · 132 restricted cards"
+    },
+    "goat": {
+      "name": "Goat",
+      "description": "April 2005 list · 73 restricted cards"
+    },
+    "unlimited": {
+      "name": "Unlimited",
+      "description": "No limits: any card"
+    }
+  },
+  "profiles": {
+    "title": "Profiles",
+    "inUse": "IN USE",
+    "meta": "{{preset}} banlist · Ep. {{episode}} · {{cards, number}} cards · {{decks}} decks · used {{date}}",
+    "open": "Open",
+    "rename": "Rename",
+    "archive": "Archive",
+    "archived": "Archived",
+    "archivedMeta": "Ep. {{episode}} · {{cards, number}} cards",
+    "restore": "Restore",
+    "delete": "Delete",
+    "deleteTitle": "Delete the profile “{{name}}”?",
+    "deleteBody": "Its collection ({{cards, number}} cards), history, banlist and {{decks}} decks will be deleted. The program saves an automatic backup first.",
+    "deleteConfirm": "Delete profile",
+    "firstTitle": "Create your first profile",
+    "firstIntro": "A profile is one Progression Series: collection, import history, decks and banlist. You can have several and switch between them.",
+    "newTitle": "New profile",
+    "name": "Series name",
+    "namePlaceholder": "Progression Edison",
+    "banlist": "Banlist",
+    "banlistCopy": "The banlist becomes the profile's own copy: you can change it any time without touching other profiles.",
+    "create": "Create profile"
+  },
+  "import": {
+    "title": "Import a box",
+    "profile": "Profile: {{name}}",
+    "step1": "Open the box on the YGOPRODeck pack simulator.",
+    "step2": "Press “Download as .YDK”.",
+    "step3": "Drop the draft.ydk file here, or choose it.",
+    "dropHere": "Drop draft.ydk here",
+    "choose": "Choose file",
+    "change": "Change file",
+    "read": "{{copies}} codes read · #main {{main}} · #extra {{extra}}",
+    "set": "Detected set",
+    "covered": "{{covered}} of {{total}} cards belong to this set",
+    "episode": "Episode",
+    "note": "Note (optional)",
+    "confirm": "Confirm import · {{cards}} cards",
+    "done": "Box imported: episode {{episode}}, {{cards}} cards.",
+    "preview": "Preview",
+    "previewHint": "Sorted by Master Duel rarity · cards new to the profile are marked NEW",
+    "stats": {
+      "copies": "cards in the box",
+      "new": "cards new to the profile",
+      "duplicates": "duplicates or extra copies",
+      "after": "cards in the collection after the import"
+    },
+    "checks": {
+      "already": "This file was already imported (episode {{episode}}, {{date}}).",
+      "notAlready": "No identical box already imported in this profile.",
+      "unknown_one": "{{count}} unknown code ({{codes}}): it will be skipped.",
+      "unknown_other": "{{count}} unknown codes ({{codes}}): they will be skipped.",
+      "noUnknown": "No unknown codes: every card is in the database.",
+      "alternatives_one": "{{count}} alternative artwork code mapped to the base card ({{example}}).",
+      "alternatives_other": "{{count}} alternative artwork codes mapped to the base card (e.g. {{example}}).",
+      "images_one": "{{count}} image missing: it will be downloaded right after the import.",
+      "images_other": "{{count}} images missing: they will be downloaded right after the import."
+    }
+  },
+  "collection": {
+    "history": "History",
+    "title": "Collection",
+    "total": "cards in total",
+    "distinct": "different cards",
+    "imports": "boxes imported",
+    "decks": "saved decks",
+    "created": "{{date}} · Profile created with the {{preset}} banlist",
+    "episode": "Ep. {{episode}}",
+    "importLine": "{{cards, number}} cards · {{fresh, number}} new",
+    "note": "note: “{{note}}”",
+    "showCards": "Show cards",
+    "hideCards": "Hide cards",
+    "undoImport": "Undo import",
+    "undoTitle": "Undo the import of episode {{episode}} {{set}}?",
+    "undoBody": "{{cards, number}} cards will be removed from the collection.",
+    "undoDecks": "These decks use cards from the box and will be left with missing cards (they are not changed):",
+    "undoDeck": "{{name}}: {{missing}} missing cards",
+    "undoBackup": "The program saves an automatic backup of the collection first.",
+    "undoKeep": "Keep the box",
+    "undoConfirm": "Undo import",
+    "manual": "Manual change",
+    "undoManual": "Undo change",
+    "manualTitle": "Manual change",
+    "manualHint": "Add or remove copies of a card. It stays in the history and can be undone.",
+    "searchCard": "Search a card by name",
+    "owned": "owned: {{count}}",
+    "changeCard": "Change card",
+    "reason": "Reason (optional)",
+    "record": "Record change",
+    "newTitle": "Ep. {{episode}} · {{set}}",
+    "newCount_one": "{{count}} new card with the last box",
+    "newCount_other": "{{count}} new cards with the last box"
   }
 }

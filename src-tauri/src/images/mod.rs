@@ -252,6 +252,11 @@ impl ImageService {
         self.queue.push_all(missing, priority);
     }
 
+    #[must_use]
+    pub fn has(&self, card_id: u32) -> bool {
+        self.lock().stored.contains_key(&card_id)
+    }
+
     /// Recomputes the SHA-256 of every image; damaged ones are deleted and downloaded again.
     pub async fn verify_all(self: &Arc<Self>) -> VerifyReport {
         let stored = self.lock().stored.clone();

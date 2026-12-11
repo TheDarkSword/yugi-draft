@@ -1,0 +1,404 @@
+use std::collections::HashMap;
+
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
+use serde::Serialize;
+use ts_rs::TS;
+
+use super::{UserError, UserResult, now};
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Owned {
+    pub qty: u32,
+    pub first_import: Option<u32>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(
+    tag = "kind",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
+#[ts(export)]
+pub enum HistoryEntry {
+    Import {
+        id: u32,
+        episode: u32,
+        set_name: Option<String>,
+        set_code: Option<String>,
+        note: Option<String>,
+        cards: u32,
+        distinct: u32,
+        new_cards: u32,
+        at: u32,
+    },
+    Manual {
+        id: u32,
+        card_id: u32,
+        qty: i32,
+        reason: Option<String>,
+        at: u32,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct DeckImpact {
+    pub id: u32,
+    pub name: String,
+    pub missing: u32,
+}
+
+/// Rebuilds the stored quantities from the movements. A card's first import is the import of its
+/// earliest positive movement; manual additions leave it empty.
+pub fn recompute(tx: &Transaction, profile_id: u32) -> UserResult<()> {
+    tx.execute("DELETE FROM collection WHERE profile_id = ?1", [profile_id])?;
+    tx.execute(
+        "INSERT INTO collection(profile_id, card_id, qty, first_import_id)
+         SELECT m.profile_id, m.card_id, SUM(m.qty),
+                (SELECT f.import_id FROM movements f
+                 WHERE f.profile_id = m.profile_id AND f.card_id = m.card_id AND f.qty > 0
+                 ORDER BY f.id LIMIT 1)
+         FROM movements m WHERE m.profile_id = ?1
+         GROUP BY m.card_id HAVING SUM(m.qty) > 0",
+        [profile_id],
+    )?;
+    Ok(())
+}
+
+pub fn owned(conn: &Connection, profile_id: u32) -> UserResult<HashMap<u32, Owned>> {
+    let mut stmt =
+        conn.prepare("SELECT card_id, qty, first_import_id FROM collection WHERE profile_id = ?1")?;
+    let owned = stmt
+        .query_map([profile_id], |r| {
+            Ok((
+                r.get(0)?,
+                Owned {
+                    qty: r.get(1)?,
+                    first_import: r.get(2)?,
+                },
+            ))
+        })?
+        .collect::<rusqlite::Result<_>>()?;
+    Ok(owned)
+}
+
+pub fn import_cards(
+    conn: &Connection,
+    profile_id: u32,
+    import_id: u32,
+) -> UserResult<Vec<(u32, u32)>> {
+    let mut stmt = conn.prepare(
+        "SELECT card_id, qty FROM movements WHERE profile_id = ?1 AND import_id = ?2 ORDER BY card_id",
+    )?;
+    let cards = stmt
+        .query_map(params![profile_id, import_id], |r| {
+            Ok((r.get(0)?, r.get(1)?))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    if cards.is_empty() {
+        return Err(UserError::NotFound("import"));
+    }
+    Ok(cards)
+}
+
+pub fn latest_import(conn: &Connection, profile_id: u32) -> UserResult<Option<u32>> {
+    Ok(conn
+        .query_row(
+            "SELECT id FROM imports WHERE profile_id = ?1 ORDER BY episode DESC, id DESC LIMIT 1",
+            [profile_id],
+            |r| r.get(0),
+        )
+        .optional()?)
+}
+
+/// Newest first.
+pub fn history(conn: &Connection, profile_id: u32) -> UserResult<Vec<HistoryEntry>> {
+    let mut stmt = conn.prepare(
+        "SELECT i.id, i.episode, i.set_name, i.set_code, i.note, i.card_count, i.imported_at,
+                (SELECT COUNT(*) FROM movements WHERE import_id = i.id),
+                (SELECT COUNT(*) FROM collection WHERE profile_id = i.profile_id AND first_import_id = i.id)
+         FROM imports i WHERE i.profile_id = ?1",
+    )?;
+    let mut entries: Vec<HistoryEntry> = stmt
+        .query_map([profile_id], |r| {
+            Ok(HistoryEntry::Import {
+                id: r.get(0)?,
+                episode: r.get(1)?,
+                set_name: r.get(2)?,
+                set_code: r.get(3)?,
+                note: r.get(4)?,
+                cards: r.get(5)?,
+                at: r.get(6)?,
+                distinct: r.get(7)?,
+                new_cards: r.get(8)?,
+            })
+        })?
+        .collect::<rusqlite::Result<_>>()?;
+    let mut stmt = conn.prepare(
+        "SELECT id, card_id, qty, reason, created_at FROM movements
+         WHERE profile_id = ?1 AND import_id IS NULL",
+    )?;
+    entries.extend(
+        stmt.query_map([profile_id], |r| {
+            Ok(HistoryEntry::Manual {
+                id: r.get(0)?,
+                card_id: r.get(1)?,
+                qty: r.get(2)?,
+                reason: r.get(3)?,
+                at: r.get(4)?,
+            })
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?,
+    );
+    entries.sort_by_key(|entry| {
+        std::cmp::Reverse(match entry {
+            HistoryEntry::Import { at, id, .. } | HistoryEntry::Manual { at, id, .. } => (*at, *id),
+        })
+    });
+    Ok(entries)
+}
+
+/// Adds or removes copies by hand; the collection can never go below zero.
+pub fn add_manual(
+    tx: &Transaction,
+    profile_id: u32,
+    card_id: u32,
+    qty: i32,
+    reason: Option<&str>,
+) -> UserResult<u32> {
+    let current: i64 = tx
+        .query_row(
+            "SELECT qty FROM collection WHERE profile_id = ?1 AND card_id = ?2",
+            params![profile_id, card_id],
+            |r| r.get(0),
+        )
+        .optional()?
+        .unwrap_or(0);
+    if qty == 0 || current + i64::from(qty) < 0 {
+        return Err(UserError::Invalid(format!(
+            "cannot change {current} copies by {qty}"
+        )));
+    }
+    let reason = reason.map(str::trim).filter(|r| !r.is_empty());
+    tx.execute(
+        "INSERT INTO movements(profile_id, card_id, qty, reason, created_at) VALUES (?1, ?2, ?3, ?4, ?5)",
+        params![profile_id, card_id, qty, reason, now()],
+    )?;
+    let id = u32::try_from(tx.last_insert_rowid())
+        .map_err(|_| UserError::Invalid("movement id".into()))?;
+    recompute(tx, profile_id)?;
+    Ok(id)
+}
+
+pub fn undo_manual(tx: &Transaction, profile_id: u32, movement_id: u32) -> UserResult<()> {
+    let removed = tx.execute(
+        "DELETE FROM movements WHERE id = ?1 AND profile_id = ?2 AND import_id IS NULL",
+        params![movement_id, profile_id],
+    )?;
+    if removed == 0 {
+        return Err(UserError::NotFound("manual change"));
+    }
+    recompute(tx, profile_id)
+}
+
+/// Decks that would miss copies if `import_id` were undone. Decks are never changed by an undo.
+pub fn undo_impact(
+    conn: &Connection,
+    profile_id: u32,
+    import_id: u32,
+) -> UserResult<Vec<DeckImpact>> {
+    let removed: HashMap<u32, u32> = import_cards(conn, profile_id, import_id)?
+        .into_iter()
+        .collect();
+    let owned = owned(conn, profile_id)?;
+    let mut stmt = conn.prepare(
+        "SELECT d.id, d.name, c.card_id, COUNT(*) FROM decks d JOIN deck_cards c ON c.deck_id = d.id
+         WHERE d.profile_id = ?1 GROUP BY d.id, c.card_id ORDER BY d.name",
+    )?;
+    let rows = stmt
+        .query_map([profile_id], |r| {
+            Ok((
+                r.get::<_, u32>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, u32>(2)?,
+                r.get::<_, u32>(3)?,
+            ))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    let mut impacts: Vec<DeckImpact> = Vec::new();
+    for (deck, name, card, used) in rows {
+        let Some(&taken) = removed.get(&card) else {
+            continue;
+        };
+        let left = owned.get(&card).map_or(0, |o| o.qty).saturating_sub(taken);
+        let missing = used.saturating_sub(left);
+        if missing == 0 {
+            continue;
+        }
+        match impacts.iter_mut().find(|i| i.id == deck) {
+            Some(impact) => impact.missing += missing,
+            None => impacts.push(DeckImpact {
+                id: deck,
+                name,
+                missing,
+            }),
+        }
+    }
+    Ok(impacts)
+}
+
+pub fn undo_import(tx: &Transaction, profile_id: u32, import_id: u32) -> UserResult<()> {
+    let removed = tx.execute(
+        "DELETE FROM imports WHERE id = ?1 AND profile_id = ?2",
+        params![import_id, profile_id],
+    )?;
+    if removed == 0 {
+        return Err(UserError::NotFound("import"));
+    }
+    recompute(tx, profile_id)
+}
+
+#[cfg(test)]
+pub(crate) fn add_import(
+    tx: &Transaction,
+    profile_id: u32,
+    episode: u32,
+    cards: &[(u32, u32)],
+) -> u32 {
+    tx.execute(
+        "INSERT INTO imports(profile_id, episode, file_hash, card_count, imported_at) VALUES (?1, ?2, 'h', 0, ?3)",
+        params![profile_id, episode, now()],
+    )
+    .unwrap();
+    let id = u32::try_from(tx.last_insert_rowid()).unwrap();
+    for (card, qty) in cards {
+        tx.execute(
+            "INSERT INTO movements(profile_id, import_id, card_id, qty, created_at) VALUES (?1, ?2, ?3, ?4, ?5)",
+            params![profile_id, id, card, qty, now()],
+        )
+        .unwrap();
+    }
+    recompute(tx, profile_id).unwrap();
+    id
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::profiles::{
+        profile::{self, FormatPreset},
+        test_store,
+    };
+
+    #[test]
+    fn collection_is_the_sum_of_movements_and_remembers_first_imports() {
+        let (_dir, store) = test_store();
+        let p = store
+            .write(|tx| profile::create(tx, "P", FormatPreset::Edison))
+            .unwrap();
+        let lob = store
+            .write(|tx| Ok(add_import(tx, p, 1, &[(1, 3), (2, 1)])))
+            .unwrap();
+        let mrd = store
+            .write(|tx| Ok(add_import(tx, p, 2, &[(2, 2), (3, 1)])))
+            .unwrap();
+        store
+            .write(|tx| add_manual(tx, p, 4, 1, Some(" premio ")))
+            .unwrap();
+
+        let owned = store.read(|c| owned(c, p)).unwrap();
+        assert_eq!(
+            owned[&1],
+            Owned {
+                qty: 3,
+                first_import: Some(lob)
+            }
+        );
+        assert_eq!(
+            owned[&2],
+            Owned {
+                qty: 3,
+                first_import: Some(lob)
+            }
+        );
+        assert_eq!(
+            owned[&3],
+            Owned {
+                qty: 1,
+                first_import: Some(mrd)
+            }
+        );
+        assert_eq!(
+            owned[&4],
+            Owned {
+                qty: 1,
+                first_import: None
+            }
+        );
+
+        let history = store.read(|c| history(c, p)).unwrap();
+        assert!(
+            matches!(history[0], HistoryEntry::Manual { card_id: 4, ref reason, .. } if reason.as_deref() == Some("premio"))
+        );
+        assert!(matches!(
+            history[1],
+            HistoryEntry::Import {
+                episode: 2,
+                new_cards: 1,
+                distinct: 2,
+                ..
+            }
+        ));
+    }
+
+    #[test]
+    fn manual_changes_cannot_go_below_zero_and_can_be_undone() {
+        let (_dir, store) = test_store();
+        let p = store
+            .write(|tx| profile::create(tx, "P", FormatPreset::Edison))
+            .unwrap();
+        store
+            .write(|tx| Ok(add_import(tx, p, 1, &[(1, 2)])))
+            .unwrap();
+        assert!(store.write(|tx| add_manual(tx, p, 1, -3, None)).is_err());
+        let minus = store.write(|tx| add_manual(tx, p, 1, -2, None)).unwrap();
+        assert!(!store.read(|c| owned(c, p)).unwrap().contains_key(&1));
+        store.write(|tx| undo_manual(tx, p, minus)).unwrap();
+        assert_eq!(store.read(|c| owned(c, p)).unwrap()[&1].qty, 2);
+    }
+
+    #[test]
+    fn undoing_an_import_reports_decks_left_short() {
+        let (_dir, store) = test_store();
+        let p = store
+            .write(|tx| profile::create(tx, "P", FormatPreset::Edison))
+            .unwrap();
+        store
+            .write(|tx| Ok(add_import(tx, p, 1, &[(1, 1)])))
+            .unwrap();
+        let second = store
+            .write(|tx| Ok(add_import(tx, p, 2, &[(1, 2), (5, 1)])))
+            .unwrap();
+        store
+            .write(|tx| {
+                tx.execute("INSERT INTO decks(profile_id, name, created_at, updated_at) VALUES (?1, 'Drago', 0, 0)", [p])?;
+                let deck = tx.last_insert_rowid();
+                for (pos, card) in [1, 1, 1, 5].iter().enumerate() {
+                    let pos = i64::try_from(pos).unwrap();
+                    tx.execute("INSERT INTO deck_cards VALUES (?1, 'main', ?2, ?3)", params![deck, pos, card])?;
+                }
+                Ok(())
+            })
+            .unwrap();
+
+        let impact = store.read(|c| undo_impact(c, p, second)).unwrap();
+        assert_eq!(impact.len(), 1);
+        assert_eq!((impact[0].name.as_str(), impact[0].missing), ("Drago", 3));
+
+        store.write(|tx| undo_import(tx, p, second)).unwrap();
+        let owned = store.read(|c| owned(c, p)).unwrap();
+        assert_eq!(owned[&1].qty, 1);
+        assert!(!owned.contains_key(&5));
+    }
+}

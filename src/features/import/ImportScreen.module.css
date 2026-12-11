@@ -1,0 +1,185 @@
+.muted {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.steps {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--text-muted);
+}
+
+.drop {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 26px 18px;
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+  text-align: center;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.drop[data-dragging="true"] {
+  border-color: var(--accent);
+  background: rgb(63 200 242 / 8%);
+}
+
+.drop[data-loaded="true"] {
+  border-style: solid;
+  justify-items: start;
+  text-align: left;
+}
+
+.sets {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sets legend,
+.field span {
+  margin-bottom: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.set {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.set[data-checked="true"] {
+  border-color: var(--accent);
+  background: rgb(63 200 242 / 8%);
+}
+
+.set input {
+  accent-color: var(--accent);
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+}
+
+.field {
+  display: grid;
+}
+
+.grow {
+  flex: 1;
+}
+
+.field input {
+  width: 100%;
+  min-width: 80px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px var(--font-body);
+}
+
+.field input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.checks {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.checks li {
+  padding-left: 18px;
+  position: relative;
+}
+
+.checks li::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--spell);
+}
+
+.checks li[data-tone="warning"]::before {
+  background: #ffc94d;
+}
+
+.checks li[data-tone="info"]::before {
+  background: var(--accent);
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.rarities {
+  display: flex;
+  gap: 10px;
+}
+
+.rarity {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rarity b {
+  padding: 2px 6px;
+  border-radius: 3px;
+  color: #fff;
+  font: 700 11px / 1 var(--font-display);
+  text-shadow: 0 1px 1px rgb(0 0 0 / 55%);
+}
+
+.rarity[data-rarity="UR"] b {
+  background: linear-gradient(var(--rarity-ur-from), var(--rarity-ur-to));
+}
+
+.rarity[data-rarity="SR"] b {
+  background: linear-gradient(var(--rarity-sr-from), var(--rarity-sr-to));
+}
+
+.rarity[data-rarity="R"] b {
+  background: linear-gradient(var(--rarity-r-from), var(--rarity-r-to));
+}
+
+.rarity[data-rarity="N"] b {
+  background: linear-gradient(var(--rarity-n-from), var(--rarity-n-to));
+}

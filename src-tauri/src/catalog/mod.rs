@@ -6,6 +6,8 @@ pub mod store;
 
 use std::{collections::HashMap, path::Path};
 
+use crate::text;
+
 use serde::Serialize;
 use ts_rs::TS;
 
@@ -84,6 +86,9 @@ pub struct Catalog {
     cards: Vec<Card>,
     index: HashMap<u32, usize>,
     aliases: HashMap<u32, u32>,
+    search_names: Vec<String>,
+    sets: Vec<SetInfo>,
+    card_sets: HashMap<u32, Vec<usize>>,
 }
 
 impl Catalog {
@@ -95,12 +100,78 @@ impl Catalog {
             .enumerate()
             .map(|(i, card)| (card.id, i))
             .collect();
+        let search_names = cards
+            .iter()
+            .map(|card| {
+                let it = card.name_it.as_deref().map_or_default(text::normalize);
+                format!("{it}\u{1f}{}", text::normalize(&card.name_en))
+            })
+            .collect();
         Self {
             db_version,
             cards,
             index,
             aliases,
+            search_names,
+            ..Self::default()
         }
+    }
+
+    /// `card_sets` pairs a card with the name of a set it was printed in.
+    #[must_use]
+    pub fn with_sets(mut self, sets: Vec<SetInfo>, card_sets: &[(u32, String)]) -> Self {
+        let by_name: HashMap<&str, usize> = sets
+            .iter()
+            .enumerate()
+            .map(|(i, set)| (set.name.as_str(), i))
+            .collect();
+        let mut index: HashMap<u32, Vec<usize>> = HashMap::new();
+        for (card, set_name) in card_sets {
+            if let Some(&set) = by_name.get(set_name.as_str()) {
+                let entry = index.entry(*card).or_default();
+                if !entry.contains(&set) {
+                    entry.push(set);
+                }
+            }
+        }
+        self.card_sets = index;
+        self.sets = sets;
+        self
+    }
+
+    pub fn sets_of(&self, card: u32) -> impl Iterator<Item = &SetInfo> {
+        self.card_sets
+            .get(&card)
+            .into_iter()
+            .flatten()
+            .map(|&i| &self.sets[i])
+    }
+
+    /// Cards whose Italian or English name contains every word of `query`; names starting with
+    /// the query come first, then shorter names.
+    #[must_use]
+    pub fn find_by_name(&self, query: &str, limit: usize) -> Vec<&Card> {
+        let query = text::normalize(query);
+        if query.is_empty() {
+            return Vec::new();
+        }
+        let words: Vec<&str> = query.split(' ').collect();
+        let mut found: Vec<(bool, usize, &Card)> = self
+            .search_names
+            .iter()
+            .zip(&self.cards)
+            .filter(|(name, _)| words.iter().all(|word| name.contains(word)))
+            .map(|(name, card)| {
+                let starts = name.starts_with(&query) || name.contains(&format!("\u{1f}{query}"));
+                (!starts, name.len(), card)
+            })
+            .collect();
+        found.sort_unstable_by_key(|&(later, len, card)| (later, len, card.id));
+        found
+            .into_iter()
+            .take(limit)
+            .map(|(_, _, card)| card)
+            .collect()
     }
 
     #[must_use]

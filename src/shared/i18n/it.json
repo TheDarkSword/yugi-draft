@@ -45,5 +45,136 @@
     "minutes_other": "{{count}} minuti",
     "hours_one": "{{count}} ora",
     "hours_other": "{{count}} ore"
+  },
+  "common": {
+    "cancel": "Annulla",
+    "save": "Salva",
+    "close": "Chiudi"
+  },
+  "errors": {
+    "io": "Impossibile leggere o scrivere il file ({{message}}).",
+    "invalidData": "Dati non validi: {{message}}.",
+    "notReady": "Il programma sta ancora preparando i dati: riprova tra poco.",
+    "notFound": "Elemento non trovato ({{message}}).",
+    "database": "Errore del database: {{message}}."
+  },
+  "shell": {
+    "navigation": "Sezioni",
+    "profileLine": "Episodio {{episode}} · {{cards, number}} carte",
+    "tabs": {
+      "collection": "Collezione e storico",
+      "profiles": "Profili",
+      "import": "Importa box"
+    }
+  },
+  "cards": {
+    "new": "NEW"
+  },
+  "presets": {
+    "edison": {
+      "name": "Edison",
+      "description": "Banlist di marzo 2010 · 132 carte limitate"
+    },
+    "goat": {
+      "name": "Goat",
+      "description": "Banlist di aprile 2005 · 73 carte limitate"
+    },
+    "unlimited": {
+      "name": "Unlimited",
+      "description": "Nessun limite: qualsiasi carta"
+    }
+  },
+  "profiles": {
+    "title": "Profili",
+    "inUse": "IN USO",
+    "meta": "Banlist {{preset}} · Ep. {{episode}} · {{cards, number}} carte · {{decks}} deck · usato il {{date}}",
+    "open": "Apri",
+    "rename": "Rinomina",
+    "archive": "Archivia",
+    "archived": "Archiviati",
+    "archivedMeta": "Ep. {{episode}} · {{cards, number}} carte",
+    "restore": "Ripristina",
+    "delete": "Elimina",
+    "deleteTitle": "Eliminare il profilo «{{name}}»?",
+    "deleteBody": "Verranno eliminati la collezione ({{cards, number}} carte), lo storico, la banlist e {{decks}} deck. Prima di procedere il programma salva un backup automatico.",
+    "deleteConfirm": "Elimina il profilo",
+    "firstTitle": "Crea il primo profilo",
+    "firstIntro": "Un profilo è una Progression Series: collezione, storico degli import, deck e banlist. Puoi averne più di uno e passare dall'uno all'altro.",
+    "newTitle": "Nuovo profilo",
+    "name": "Nome della serie",
+    "namePlaceholder": "Progression Edison",
+    "banlist": "Banlist",
+    "banlistCopy": "La banlist diventa una copia del profilo: potrai modificarla quando vuoi senza toccare gli altri profili.",
+    "create": "Crea profilo"
+  },
+  "import": {
+    "title": "Importa un box",
+    "profile": "Profilo: {{name}}",
+    "step1": "Apri il box sul simulatore di YGOPRODeck.",
+    "step2": "Premi “Download as .YDK”.",
+    "step3": "Trascina qui il file draft.ydk, oppure sceglilo.",
+    "dropHere": "Trascina qui draft.ydk",
+    "choose": "Scegli il file",
+    "change": "Cambia file",
+    "read": "{{copies}} codici letti · #main {{main}} · #extra {{extra}}",
+    "set": "Set riconosciuto",
+    "covered": "{{covered}} carte su {{total}} fanno parte di questo set",
+    "episode": "Episodio",
+    "note": "Nota (facoltativa)",
+    "confirm": "Conferma import · {{cards}} carte",
+    "done": "Box importato: episodio {{episode}}, {{cards}} carte.",
+    "preview": "Anteprima",
+    "previewHint": "Ordinate per rarità Master Duel · le carte nuove per il profilo sono segnate NEW",
+    "stats": {
+      "copies": "carte nel box",
+      "new": "carte nuove per il profilo",
+      "duplicates": "doppioni o copie in più",
+      "after": "carte in collezione dopo l'import"
+    },
+    "checks": {
+      "already": "Questo file risulta già importato (episodio {{episode}}, {{date}}).",
+      "notAlready": "Nessun box identico già importato in questo profilo.",
+      "unknown_one": "{{count}} codice sconosciuto ({{codes}}): verrà ignorato.",
+      "unknown_other": "{{count}} codici sconosciuti ({{codes}}): verranno ignorati.",
+      "noUnknown": "Nessun codice sconosciuto: tutte le carte sono nel database.",
+      "alternatives_one": "{{count}} codice di un'illustrazione alternativa ricondotto alla carta base ({{example}}).",
+      "alternatives_other": "{{count}} codici di illustrazioni alternative ricondotti alla carta base (es. {{example}}).",
+      "images_one": "{{count}} immagine mancante: verrà scaricata subito dopo l'import.",
+      "images_other": "{{count}} immagini mancanti: verranno scaricate subito dopo l'import."
+    }
+  },
+  "collection": {
+    "history": "Storico",
+    "title": "Collezione",
+    "total": "carte in totale",
+    "distinct": "carte diverse",
+    "imports": "box importati",
+    "decks": "deck salvati",
+    "created": "{{date}} · Profilo creato con la banlist {{preset}}",
+    "episode": "Ep. {{episode}}",
+    "importLine": "{{cards, number}} carte · {{fresh, number}} nuove",
+    "note": "nota: “{{note}}”",
+    "showCards": "Vedi carte",
+    "hideCards": "Nascondi carte",
+    "undoImport": "Annulla import",
+    "undoTitle": "Annullare l'import dell'episodio {{episode}} {{set}}?",
+    "undoBody": "Verranno tolte {{cards, number}} carte dalla collezione.",
+    "undoDecks": "Questi deck usano carte del box e resteranno con carte mancanti (non vengono modificati):",
+    "undoDeck": "{{name}}: {{missing}} carte mancanti",
+    "undoBackup": "Prima di procedere il programma salva un backup automatico della collezione.",
+    "undoKeep": "Mantieni il box",
+    "undoConfirm": "Annulla import",
+    "manual": "Modifica manuale",
+    "undoManual": "Annulla modifica",
+    "manualTitle": "Modifica manuale",
+    "manualHint": "Aggiungi o togli copie di una carta. Resta nello storico e si può annullare.",
+    "searchCard": "Cerca una carta per nome",
+    "owned": "possedute: {{count}}",
+    "changeCard": "Cambia carta",
+    "reason": "Motivo (facoltativo)",
+    "record": "Registra modifica",
+    "newTitle": "Ep. {{episode}} · {{set}}",
+    "newCount_one": "{{count}} carta nuova con l'ultimo box",
+    "newCount_other": "{{count}} carte nuove con l'ultimo box"
   }
 }

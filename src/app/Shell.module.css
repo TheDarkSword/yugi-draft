@@ -1,0 +1,114 @@
+.shell {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  height: 100%;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 60px;
+  padding: 0 20px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.profile {
+  display: grid;
+  line-height: 1.25;
+}
+
+.profile strong {
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.profile span {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-left: 12px;
+}
+
+.tab,
+.importButton {
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font: 600 13px / 1 var(--font-body);
+  cursor: pointer;
+}
+
+.importButton {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #04121c;
+}
+
+.tab:focus-visible,
+.importButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tab:disabled,
+.importButton:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.tab[aria-current="page"] {
+  border-color: var(--border);
+  background: var(--panel-raised);
+  color: var(--text);
+}
+
+.tab:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.importButton:hover:not(:disabled) {
+  background: #7fd8f7;
+}
+
+.notice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+  background: rgb(63 200 242 / 12%);
+  border-bottom: 1px solid rgb(63 200 242 / 30%);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.notice button {
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.main {
+  min-height: 0;
+  overflow: auto;
+}

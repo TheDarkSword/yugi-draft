@@ -17,9 +17,10 @@ use crate::{
         sources::{self, SourceError, SourceProgress, SourceStore},
         store::{self, CatalogMeta},
     },
-    images::{IMAGE_BASE, ImageProgress, ImageService},
+    images::{IMAGE_BASE, ImageProgress, ImageService, queue::Priority},
     net::{self, Http, YGOPRODECK_REQUESTS_PER_SECOND},
     paths::DataPaths,
+    profiles::{UserStore, collection, profile},
 };
 
 pub const STATUS_EVENT: &str = "sync-status";
@@ -63,6 +64,7 @@ pub struct SyncStatus {
 pub struct AppState {
     catalog: RwLock<Option<Arc<Catalog>>>,
     images: OnceLock<Arc<ImageService>>,
+    user: OnceLock<Arc<UserStore>>,
     stage: Mutex<Option<Stage>>,
     dirty: AtomicBool,
 }
@@ -79,6 +81,41 @@ impl AppState {
     #[must_use]
     pub fn images(&self) -> Option<Arc<ImageService>> {
         self.images.get().cloned()
+    }
+
+    #[must_use]
+    pub fn user(&self) -> Option<Arc<UserStore>> {
+        self.user.get().cloned()
+    }
+
+    /// Download order for the active profile: owned cards first, then the cards of its format.
+    pub fn prioritize_profile_images(&self) {
+        let (Some(images), Some(catalog), Some(user)) =
+            (self.images(), self.catalog(), self.user())
+        else {
+            return;
+        };
+        let wanted = user.read(|conn| {
+            let Some(id) = profile::active_id(conn)? else {
+                return Ok(None);
+            };
+            let preset = profile::get(conn, id)?.preset;
+            Ok(Some((
+                collection::owned(conn, id)?.into_keys().collect::<Vec<_>>(),
+                preset,
+            )))
+        });
+        let Ok(Some((owned, preset))) = wanted else {
+            return;
+        };
+        if let Some(format) = preset.catalog_format() {
+            let in_format = catalog
+                .cards()
+                .iter()
+                .filter(|c| c.formats.iter().any(|f| f == format));
+            images.prioritize(in_format.map(|c| c.id), Priority::Format);
+        }
+        images.prioritize(owned, Priority::Owned);
     }
 
     #[must_use]
@@ -130,6 +167,12 @@ pub fn start(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     let version = app.package_info().version.to_string();
     let user_agent = format!("Yugi-Draft/{version} (+https://github.com/TheDarkSword/yugi-draft)");
     let http = Arc::new(Http::new(&user_agent, YGOPRODECK_REQUESTS_PER_SECOND)?);
+    match UserStore::open(&paths.user_db(), &paths.backups()) {
+        Ok(user) => {
+            let _ = app.state::<AppState>().user.set(Arc::new(user));
+        }
+        Err(err) => log::error!("user database: {err}"),
+    }
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         let state = app.state::<AppState>();
@@ -182,6 +225,7 @@ async fn keep_catalog_current(
             Some(catalog) => {
                 state.set_catalog(catalog.clone());
                 images.sync_with(&catalog).await;
+                state.prioritize_profile_images();
             }
             None => local = None,
         }
@@ -200,6 +244,7 @@ async fn keep_catalog_current(
                 state.set_catalog(catalog.clone());
                 state.set_stage(Stage::UpToDate);
                 images.sync_with(&catalog).await;
+                state.prioritize_profile_images();
                 return;
             }
             Ok(None) => {

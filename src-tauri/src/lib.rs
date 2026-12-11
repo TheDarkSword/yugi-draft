@@ -5,7 +5,10 @@ pub mod error;
 pub mod images;
 pub mod net;
 pub mod paths;
+pub mod profiles;
 pub mod sync;
+pub mod text;
+pub mod views;
 pub mod ydk;
 
 use tauri::Manager;
@@ -29,6 +32,7 @@ pub fn run() {
                 .max_file_size(2_000_000)
                 .build(),
         )
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .manage(sync::AppState::default())
@@ -44,7 +48,24 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::app_info,
             commands::sync_status,
-            commands::verify_images
+            commands::verify_images,
+            commands::profiles::profiles_list,
+            commands::profiles::profile_create,
+            commands::profiles::profile_rename,
+            commands::profiles::profile_set_archived,
+            commands::profiles::profile_delete,
+            commands::profiles::profile_activate,
+            commands::collection::collection_overview,
+            commands::collection::collection_history,
+            commands::collection::import_cards,
+            commands::collection::import_preview,
+            commands::collection::import_confirm,
+            commands::collection::import_undo_impact,
+            commands::collection::import_undo,
+            commands::collection::manual_change,
+            commands::collection::manual_undo,
+            commands::collection::cards_find,
+            commands::collection::cards_lookup
         ])
         .build(tauri::generate_context!())
         .expect("failed to build Tauri");

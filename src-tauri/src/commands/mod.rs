@@ -1,3 +1,6 @@
+pub mod collection;
+pub mod profiles;
+
 use serde::Serialize;
 use tauri::State;
 use ts_rs::TS;
@@ -39,6 +42,10 @@ pub fn sync_status(state: State<'_, AppState>) -> SyncStatus {
 
 #[tauri::command]
 pub async fn verify_images(state: State<'_, AppState>) -> AppResult<VerifyReport> {
-    let images = state.images().ok_or(AppError::NotReady)?;
+    let images = ready(state.images())?;
     Ok(images.verify_all().await)
+}
+
+fn ready<T>(value: Option<T>) -> AppResult<T> {
+    value.ok_or(AppError::NotReady)
 }

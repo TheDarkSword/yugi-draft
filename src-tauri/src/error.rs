@@ -9,6 +9,24 @@ pub enum AppError {
     InvalidData(String),
     #[error("not ready yet")]
     NotReady,
+    #[error("{0} not found")]
+    NotFound(String),
+    #[error("database error: {0}")]
+    Database(String),
+}
+
+impl From<crate::profiles::UserError> for AppError {
+    fn from(err: crate::profiles::UserError) -> Self {
+        use crate::profiles::UserError;
+        match err {
+            UserError::Io(err) => Self::Io(err),
+            UserError::NotFound(what) => Self::NotFound(what.to_owned()),
+            UserError::Invalid(message) => Self::InvalidData(message),
+            err @ (UserError::Sqlite(_) | UserError::Migration(_)) => {
+                Self::Database(err.to_string())
+            }
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
@@ -18,6 +36,8 @@ pub enum ErrorKind {
     Io,
     InvalidData,
     NotReady,
+    NotFound,
+    Database,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
@@ -33,6 +53,8 @@ impl From<&AppError> for ErrorPayload {
             AppError::Io(_) => ErrorKind::Io,
             AppError::InvalidData(_) => ErrorKind::InvalidData,
             AppError::NotReady => ErrorKind::NotReady,
+            AppError::NotFound(_) => ErrorKind::NotFound,
+            AppError::Database(_) => ErrorKind::Database,
         };
         Self {
             kind,

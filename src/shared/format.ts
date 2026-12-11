@@ -27,3 +27,13 @@ export function formatDuration(seconds: number, t: TFunction): string {
   if (seconds < 3600) return t("time.minutes", { count: Math.round(seconds / 60) });
   return t("time.hours", { count: Math.round(seconds / 3600) });
 }
+
+export function formatDate(seconds: number, language: string): string {
+  return new Intl.DateTimeFormat(locale(language), { dateStyle: "short" }).format(seconds * 1000);
+}
+
+export function formatMonth(isoDate: string, language = "it"): string {
+  const date = new Date(`${isoDate}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return isoDate;
+  return new Intl.DateTimeFormat(locale(language), { month: "long", year: "numeric" }).format(date);
+}

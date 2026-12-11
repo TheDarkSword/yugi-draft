@@ -26,6 +26,16 @@ impl DataPaths {
     }
 
     #[must_use]
+    pub fn user_db(&self) -> PathBuf {
+        self.root.join("user.sqlite")
+    }
+
+    #[must_use]
+    pub fn backups(&self) -> PathBuf {
+        self.root.join("backups")
+    }
+
+    #[must_use]
     pub fn full_images(&self) -> PathBuf {
         self.root.join("images").join("full")
     }
