@@ -1,0 +1,26 @@
+:root {
+  --bg: #0a1020;
+  --panel: #0f1830;
+  --panel-raised: #15203d;
+  --border: #22305a;
+  --accent: #3fc8f2;
+  --text: #e6ecf5;
+  --text-muted: #8a9bb8;
+
+  --rarity-n-from: #c9cdd4;
+  --rarity-n-to: #7e848e;
+  --rarity-r-from: #5c9bff;
+  --rarity-r-to: #1f55d6;
+  --rarity-sr-from: #ffc94d;
+  --rarity-sr-to: #e8771a;
+  --rarity-ur-from: #b38bff;
+  --rarity-ur-to: #6a35e0;
+
+  --monster: #e76624;
+  --spell: #00a888;
+  --trap: #9887ef;
+
+  --font-display: "Rajdhani", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --radius: 6px;
+}
