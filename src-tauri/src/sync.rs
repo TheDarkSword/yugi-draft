@@ -95,10 +95,7 @@ impl AppState {
                 .unwrap_or_else(PoisonError::into_inner)
                 .clone()
                 .unwrap_or(Stage::Starting),
-            images: self
-                .images()
-                .map(|images| images.progress())
-                .unwrap_or_default(),
+            images: self.images().map_or_default(|images| images.progress()),
         }
     }
 
