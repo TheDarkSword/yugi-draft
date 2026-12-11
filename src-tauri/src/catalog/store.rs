@@ -2,7 +2,7 @@ use std::{collections::HashMap, path::Path};
 
 use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
 
-use super::{Card, Catalog, Merged, Rarity};
+use super::{BuildError, Card, Catalog, Merged, Rarity};
 
 pub const SCHEMA_VERSION: i64 = 1;
 
@@ -52,11 +52,9 @@ pub struct CatalogMeta {
 
 /// Writes a complete catalog into a new file. Meant for a temporary path that replaces the
 /// live catalog only once this returns.
-pub fn write(path: &Path, merged: &Merged, cdb_etag: Option<&str>) -> rusqlite::Result<()> {
+pub fn write(path: &Path, merged: &Merged, cdb_etag: Option<&str>) -> Result<(), BuildError> {
     match std::fs::remove_file(path) {
-        Err(err) if err.kind() != std::io::ErrorKind::NotFound => {
-            return Err(rusqlite::Error::InvalidPath(path.to_owned()));
-        }
+        Err(err) if err.kind() != std::io::ErrorKind::NotFound => return Err(err.into()),
         _ => {}
     }
     let mut conn = Connection::open(path)?;
@@ -116,9 +114,12 @@ pub fn write(path: &Path, merged: &Merged, cdb_etag: Option<&str>) -> rusqlite::
     tx.pragma_update(None, "user_version", SCHEMA_VERSION)?;
     tx.commit()?;
     conn.close().map_err(|(_, err)| err)?;
-    std::fs::File::open(path)
-        .and_then(|file| file.sync_all())
-        .map_err(|_| rusqlite::Error::InvalidPath(path.to_owned()))
+    // Windows only flushes a file opened for writing.
+    std::fs::OpenOptions::new()
+        .write(true)
+        .open(path)?
+        .sync_all()?;
+    Ok(())
 }
 
 /// `None` when the file is missing, unreadable or from another schema version: it gets rebuilt.
