@@ -7,6 +7,8 @@ pub enum AppError {
     Io(#[from] std::io::Error),
     #[error("invalid data: {0}")]
     InvalidData(String),
+    #[error("not ready yet")]
+    NotReady,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
@@ -15,6 +17,7 @@ pub enum AppError {
 pub enum ErrorKind {
     Io,
     InvalidData,
+    NotReady,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
@@ -29,6 +32,7 @@ impl From<&AppError> for ErrorPayload {
         let kind = match err {
             AppError::Io(_) => ErrorKind::Io,
             AppError::InvalidData(_) => ErrorKind::InvalidData,
+            AppError::NotReady => ErrorKind::NotReady,
         };
         Self {
             kind,

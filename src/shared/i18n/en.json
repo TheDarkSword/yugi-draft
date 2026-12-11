@@ -1,0 +1,49 @@
+{
+  "prep": {
+    "title": "Preparing data",
+    "subtitle": "Downloading the card database and images from YGOPRODeck. If you close the program, it picks up from here next time.",
+    "steps": {
+      "mdpro3": "MDPro3 codes and names",
+      "cards": "Card database",
+      "italian": "Italian texts",
+      "sets": "Sets and Master Duel rarities",
+      "catalog": "Catalog",
+      "images": "High quality images"
+    },
+    "state": {
+      "waiting": "Waiting",
+      "checking": "Checking version…",
+      "reused": "Already downloaded",
+      "done": "Done",
+      "building": "Building…"
+    },
+    "catalogReady": "{{count, number}} cards · version {{version}}",
+    "received": "{{received}} of {{total}}",
+    "receivedUnknown": "{{received}} downloaded",
+    "checkingImages": "Checking images already on disk…",
+    "resumed": "Download resumed where it stopped: {{count, number}} images were already complete.",
+    "imageStats": "{{percent}}% · {{size}} of about {{totalSize}}",
+    "eta": "about {{time}} left",
+    "speed": "{{speed}}/s",
+    "unavailable_one": "{{count}} image is not available on YGOPRODeck.",
+    "unavailable_other": "{{count, number}} images are not available on YGOPRODeck.",
+    "offline": "No connection: resuming as soon as it is back.",
+    "failed": "Download failed ({{message}}). Retrying in {{seconds}} seconds.",
+    "canUse": "You can already use the program: missing images keep arriving in the background.",
+    "goToApp": "Go to the program"
+  },
+  "header": {
+    "images": "Images {{ready, number}} / {{total, number}}",
+    "imagesDone": "Images complete",
+    "offline": "Offline",
+    "updating": "Updating data…"
+  },
+  "time": {
+    "seconds_one": "{{count}} second",
+    "seconds_other": "{{count}} seconds",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours"
+  }
+}

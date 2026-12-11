@@ -1,20 +1,68 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
-import type { AppInfo } from "../shared/bindings/AppInfo";
+import { useSyncStore } from "../features/sync/syncStore";
+import type { SyncStatus } from "../shared/bindings/SyncStatus";
 import { App } from "./App";
+
+const images = {
+  total: 10,
+  ready: 10,
+  unavailable: 0,
+  resumedFrom: 0,
+  bytesReady: 0,
+  bytesPerSecond: 0,
+  etaSeconds: null,
+  checking: false,
+  offline: false,
+  recent: [],
+};
+
+function backend(status: SyncStatus) {
+  mockIPC((cmd) => {
+    switch (cmd) {
+      case "sync_status":
+        return status;
+      case "app_info":
+        return { name: "Yugi-Draft", version: "9.9.9" };
+      case "plugin:event|listen":
+        return 1;
+      default:
+        return undefined;
+    }
+  });
+}
 
 afterEach(() => {
   cleanup();
   clearMocks();
+  useSyncStore.setState({ status: null, screen: "pending" });
 });
 
-it("shows the version returned by the backend", async () => {
-  const info: AppInfo = { name: "Yugi-Draft", version: "9.9.9" };
-  mockIPC((cmd) => (cmd === "app_info" ? info : undefined));
-
+it("shows the preparation screen until the first catalog is ready", async () => {
+  backend({ catalogCards: null, dbVersion: null, stage: { kind: "checking" }, images });
   render(<App />);
+  expect(await screen.findByRole("heading", { name: "Preparazione dei dati" })).toBeDefined();
+  expect(screen.getByRole("button", { name: "Vai al programma" })).toHaveProperty("disabled", true);
+});
 
-  expect(screen.getByText("Yugi-Draft")).toBeDefined();
+it("opens the download screen while images are missing, until the user moves on", async () => {
+  backend({
+    catalogCards: 14724,
+    dbVersion: "148.25",
+    stage: { kind: "upToDate" },
+    images: { ...images, ready: 4 },
+  });
+  render(<App />);
+  const goOn = await screen.findByRole("button", { name: "Vai al programma" });
+  expect(goOn).toHaveProperty("disabled", false);
+  fireEvent.click(goOn);
   expect(await screen.findByText("v9.9.9")).toBeDefined();
+});
+
+it("goes straight to the program when everything is on disk", async () => {
+  backend({ catalogCards: 14724, dbVersion: "148.25", stage: { kind: "upToDate" }, images });
+  render(<App />);
+  expect(await screen.findByText("v9.9.9")).toBeDefined();
+  expect(screen.queryByRole("heading", { name: "Preparazione dei dati" })).toBeNull();
 });

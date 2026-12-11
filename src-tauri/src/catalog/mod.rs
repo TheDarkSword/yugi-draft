@@ -1,0 +1,248 @@
+mod api;
+mod cdb;
+mod merge;
+pub mod sources;
+pub mod store;
+
+use std::{collections::HashMap, path::Path};
+
+use serde::Serialize;
+use ts_rs::TS;
+
+pub use api::{ApiCard, ApiCardText, ApiDbVersion, ApiSet, CardInfo};
+pub use cdb::CdbRow;
+pub use merge::{CardSet, Merged, SetInfo, Sources, merge};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, TS)]
+#[ts(export)]
+pub enum Rarity {
+    N,
+    R,
+    SR,
+    UR,
+}
+
+impl Rarity {
+    #[must_use]
+    pub fn from_master_duel(name: &str) -> Option<Self> {
+        match name {
+            "Common" => Some(Self::N),
+            "Rare" => Some(Self::R),
+            "Super Rare" => Some(Self::SR),
+            "Ultra Rare" => Some(Self::UR),
+            _ => None,
+        }
+    }
+
+    #[must_use]
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::N => "N",
+            Self::R => "R",
+            Self::SR => "SR",
+            Self::UR => "UR",
+        }
+    }
+
+    #[must_use]
+    pub fn from_code(code: &str) -> Option<Self> {
+        [Self::N, Self::R, Self::SR, Self::UR]
+            .into_iter()
+            .find(|r| r.code() == code)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Card {
+    pub id: u32,
+    pub name_en: String,
+    pub name_it: Option<String>,
+    pub desc_en: String,
+    pub desc_it: Option<String>,
+    pub type_line: String,
+    pub frame_type: String,
+    pub race: Option<String>,
+    pub attribute: Option<String>,
+    pub archetype: Option<String>,
+    pub level: Option<u8>,
+    pub atk: Option<i32>,
+    pub def: Option<i32>,
+    pub scale: Option<u8>,
+    pub link_val: Option<u8>,
+    pub link_markers: Vec<String>,
+    pub md_rarity: Option<Rarity>,
+    pub formats: Vec<String>,
+    pub tcg_date: Option<String>,
+    pub rule_code: Option<u32>,
+    pub image_id: u32,
+    pub in_cdb: bool,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct Catalog {
+    db_version: String,
+    cards: Vec<Card>,
+    index: HashMap<u32, usize>,
+    aliases: HashMap<u32, u32>,
+}
+
+impl Catalog {
+    #[must_use]
+    pub fn new(db_version: String, mut cards: Vec<Card>, aliases: HashMap<u32, u32>) -> Self {
+        cards.sort_unstable_by_key(|card| card.id);
+        let index = cards
+            .iter()
+            .enumerate()
+            .map(|(i, card)| (card.id, i))
+            .collect();
+        Self {
+            db_version,
+            cards,
+            index,
+            aliases,
+        }
+    }
+
+    #[must_use]
+    pub fn db_version(&self) -> &str {
+        &self.db_version
+    }
+
+    #[must_use]
+    pub fn cards(&self) -> &[Card] {
+        &self.cards
+    }
+
+    #[must_use]
+    pub fn card(&self, id: u32) -> Option<&Card> {
+        self.index.get(&id).map(|&i| &self.cards[i])
+    }
+
+    /// Base code of any code found in a `.ydk`, alternative artworks included.
+    #[must_use]
+    pub fn base(&self, code: u32) -> Option<u32> {
+        if self.index.contains_key(&code) {
+            Some(code)
+        } else {
+            self.aliases.get(&code).copied()
+        }
+    }
+
+    /// Code that copy limits and banlists count against (the engine's `rule_code`).
+    #[must_use]
+    pub fn duel_code(&self, base: u32) -> u32 {
+        self.card(base)
+            .and_then(|card| card.rule_code)
+            .unwrap_or(base)
+    }
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum BuildError {
+    #[error(transparent)]
+    Sources(#[from] sources::SourceError),
+    #[error(transparent)]
+    Sqlite(#[from] rusqlite::Error),
+    #[error(transparent)]
+    Io(#[from] std::io::Error),
+}
+
+/// Builds the catalog from the downloaded sources into a temporary file, then swaps it in with a
+/// rename: an interruption leaves the previous catalog untouched. Blocking.
+pub fn rebuild(
+    store: &sources::SourceStore,
+    db_version: &str,
+    cdb_etag: Option<&str>,
+    target: &Path,
+) -> Result<Catalog, BuildError> {
+    let merged = merge(&sources::load(store, db_version)?);
+    for warning in &merged.warnings {
+        log::warn!("catalog: {warning}");
+    }
+    let building = target.with_extension("sqlite.building");
+    store::write(&building, &merged, cdb_etag)?;
+    std::fs::rename(&building, target)?;
+    store.remove_other_versions(db_version)?;
+    Ok(store::load(target)?)
+}
+
+#[cfg(test)]
+impl Card {
+    pub fn sample(id: u32, tcg_date: Option<&str>) -> Self {
+        Self {
+            id,
+            name_en: format!("Card {id}"),
+            name_it: None,
+            desc_en: String::new(),
+            desc_it: None,
+            type_line: "Normal Monster".into(),
+            frame_type: "normal".into(),
+            race: None,
+            attribute: None,
+            archetype: None,
+            level: None,
+            atk: None,
+            def: None,
+            scale: None,
+            link_val: None,
+            link_markers: vec![],
+            md_rarity: None,
+            formats: vec![],
+            tcg_date: tcg_date.map(str::to_owned),
+            rule_code: None,
+            image_id: id,
+            in_cdb: true,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[ignore = "needs YUGI_DRAFT_SOURCES pointing to downloaded sources"]
+    fn builds_from_real_sources() {
+        let root = std::env::var("YUGI_DRAFT_SOURCES").unwrap();
+        let store = sources::SourceStore::new(&root);
+        let version = std::env::var("YUGI_DRAFT_DB_VERSION").unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let target = dir.path().join("catalog.sqlite");
+
+        let start = std::time::Instant::now();
+        let merged = merge(&sources::load(&store, &version).unwrap());
+        let merged_in = start.elapsed();
+        store::write(&target, &merged, None).unwrap();
+        let written_in = start.elapsed();
+        let catalog = store::load(&target).unwrap();
+        let loaded_in = start.elapsed();
+
+        let edison = catalog
+            .cards()
+            .iter()
+            .filter(|c| c.formats.iter().any(|f| f == "Edison"));
+        let (edison_total, edison_no_it) = edison.fold((0, 0), |(t, n), c| {
+            (t + 1, n + usize::from(c.name_it.is_none()))
+        });
+        println!(
+            "cards {} · aliases {} · not in cdb {} · without Italian {} · Edison {edison_total} (no Italian {edison_no_it}) · warnings {}",
+            catalog.cards().len(),
+            merged.aliases.len(),
+            catalog.cards().iter().filter(|c| !c.in_cdb).count(),
+            catalog
+                .cards()
+                .iter()
+                .filter(|c| c.name_it.is_none())
+                .count(),
+            merged.warnings.len(),
+        );
+        println!("merge {merged_in:?} · write {written_in:?} · load {loaded_in:?}");
+        for warning in merged.warnings.iter().take(5) {
+            println!("  {warning}");
+        }
+        assert_eq!(catalog.base(46_986_420), Some(46_986_414));
+        assert_eq!(catalog.base(83_764_719), Some(83_764_718));
+        assert_eq!(catalog.duel_code(80_316_585), 76_812_113);
+        assert_eq!(catalog.base(5_405_695), None);
+    }
+}

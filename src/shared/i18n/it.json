@@ -1,0 +1,49 @@
+{
+  "prep": {
+    "title": "Preparazione dei dati",
+    "subtitle": "Scarico il database delle carte e le immagini da YGOPRODeck. Se chiudi il programma, alla riapertura riparto da qui.",
+    "steps": {
+      "mdpro3": "Codici e nomi di MDPro3",
+      "cards": "Database delle carte",
+      "italian": "Testi in italiano",
+      "sets": "Set e rarità Master Duel",
+      "catalog": "Catalogo",
+      "images": "Immagini in alta qualità"
+    },
+    "state": {
+      "waiting": "In attesa",
+      "checking": "Controllo della versione…",
+      "reused": "Già scaricato",
+      "done": "Completato",
+      "building": "Costruzione in corso…"
+    },
+    "catalogReady": "{{count, number}} carte · versione {{version}}",
+    "received": "{{received}} di {{total}}",
+    "receivedUnknown": "{{received}} scaricati",
+    "checkingImages": "Controllo delle immagini già presenti…",
+    "resumed": "Download ripreso dove si era interrotto: {{count, number}} immagini erano già complete.",
+    "imageStats": "{{percent}}% · {{size}} di circa {{totalSize}}",
+    "eta": "circa {{time}} rimanenti",
+    "speed": "{{speed}}/s",
+    "unavailable_one": "{{count}} immagine non è disponibile su YGOPRODeck.",
+    "unavailable_other": "{{count, number}} immagini non sono disponibili su YGOPRODeck.",
+    "offline": "Connessione assente: riprendo appena torna.",
+    "failed": "Download non riuscito ({{message}}). Riprovo tra {{seconds}} secondi.",
+    "canUse": "Puoi già usare il programma: le immagini che mancano arrivano in background.",
+    "goToApp": "Vai al programma"
+  },
+  "header": {
+    "images": "Immagini {{ready, number}} / {{total, number}}",
+    "imagesDone": "Immagini complete",
+    "offline": "Offline",
+    "updating": "Aggiornamento dati…"
+  },
+  "time": {
+    "seconds_one": "{{count}} secondo",
+    "seconds_other": "{{count}} secondi",
+    "minutes_one": "{{count}} minuto",
+    "minutes_other": "{{count}} minuti",
+    "hours_one": "{{count}} ora",
+    "hours_other": "{{count}} ore"
+  }
+}

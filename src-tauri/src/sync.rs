@@ -1,0 +1,272 @@
+use std::{
+    path::{Path, PathBuf},
+    sync::{
+        Arc, Mutex, OnceLock, PoisonError, RwLock,
+        atomic::{AtomicBool, Ordering},
+    },
+    time::Duration,
+};
+
+use serde::Serialize;
+use tauri::{AppHandle, Emitter, Manager};
+use ts_rs::TS;
+
+use crate::{
+    catalog::{
+        self, BuildError, Catalog,
+        sources::{self, SourceError, SourceProgress, SourceStore},
+        store::{self, CatalogMeta},
+    },
+    images::{IMAGE_BASE, ImageProgress, ImageService},
+    net::{self, Http, YGOPRODECK_REQUESTS_PER_SECOND},
+    paths::DataPaths,
+};
+
+pub const STATUS_EVENT: &str = "sync-status";
+const EMIT_INTERVAL: Duration = Duration::from_millis(200);
+const FIRST_RUN_RETRY: Duration = Duration::from_secs(30);
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(
+    tag = "kind",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
+#[ts(export)]
+pub enum Stage {
+    Starting,
+    Checking,
+    Downloading {
+        progress: SourceProgress,
+    },
+    Building,
+    UpToDate,
+    Offline,
+    Failed {
+        message: String,
+        retry_in_seconds: u32,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct SyncStatus {
+    /// Cards in the catalog in use; `None` until the first catalog is ready.
+    pub catalog_cards: Option<u32>,
+    pub db_version: Option<String>,
+    pub stage: Stage,
+    pub images: ImageProgress,
+}
+
+#[derive(Default)]
+pub struct AppState {
+    catalog: RwLock<Option<Arc<Catalog>>>,
+    images: OnceLock<Arc<ImageService>>,
+    stage: Mutex<Option<Stage>>,
+    dirty: AtomicBool,
+}
+
+impl AppState {
+    #[must_use]
+    pub fn catalog(&self) -> Option<Arc<Catalog>> {
+        self.catalog
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
+    #[must_use]
+    pub fn images(&self) -> Option<Arc<ImageService>> {
+        self.images.get().cloned()
+    }
+
+    #[must_use]
+    pub fn status(&self) -> SyncStatus {
+        let catalog = self.catalog();
+        SyncStatus {
+            catalog_cards: catalog
+                .as_ref()
+                .map(|c| u32::try_from(c.cards().len()).unwrap_or(u32::MAX)),
+            db_version: catalog.map(|c| c.db_version().to_owned()),
+            stage: self
+                .stage
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .clone()
+                .unwrap_or(Stage::Starting),
+            images: self
+                .images()
+                .map(|images| images.progress())
+                .unwrap_or_default(),
+        }
+    }
+
+    fn set_stage(&self, stage: Stage) {
+        *self.stage.lock().unwrap_or_else(PoisonError::into_inner) = Some(stage);
+        self.mark_dirty();
+    }
+
+    fn set_catalog(&self, catalog: Arc<Catalog>) {
+        *self.catalog.write().unwrap_or_else(PoisonError::into_inner) = Some(catalog);
+        self.mark_dirty();
+    }
+
+    fn mark_dirty(&self) {
+        self.dirty.store(true, Ordering::Release);
+    }
+}
+
+#[derive(Debug, thiserror::Error)]
+enum UpdateError {
+    #[error(transparent)]
+    Source(#[from] SourceError),
+    #[error(transparent)]
+    Build(#[from] BuildError),
+    #[error("catalog build stopped: {0}")]
+    Join(#[from] tauri::Error),
+}
+
+pub fn start(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
+    let paths = DataPaths::new(app.path().app_local_data_dir()?);
+    paths.create_dirs()?;
+    let version = app.package_info().version.to_string();
+    let user_agent = format!("Yugi-Draft/{version} (+https://github.com/TheDarkSword/yugi-draft)");
+    let http = Arc::new(Http::new(&user_agent, YGOPRODECK_REQUESTS_PER_SECOND)?);
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        let state = app.state::<AppState>();
+        let notifier = app.clone();
+        let images = match ImageService::start(paths.clone(), http.clone(), IMAGE_BASE, move || {
+            notifier.state::<AppState>().mark_dirty();
+        }) {
+            Ok(images) => images,
+            Err(err) => {
+                log::error!("image registry: {err}");
+                state.set_stage(Stage::Failed {
+                    message: err.to_string(),
+                    retry_in_seconds: 0,
+                });
+                return;
+            }
+        };
+        let _ = state.images.set(images.clone());
+        tokio::spawn(emit_status(app.clone()));
+        keep_catalog_current(&state, &paths, &http, &images).await;
+    });
+    Ok(())
+}
+
+async fn emit_status(app: AppHandle) {
+    let mut ticker = tokio::time::interval(EMIT_INTERVAL);
+    loop {
+        ticker.tick().await;
+        let state = app.state::<AppState>();
+        if state.dirty.swap(false, Ordering::AcqRel)
+            && let Err(err) = app.emit(STATUS_EVENT, state.status())
+        {
+            log::warn!("status event: {err}");
+        }
+    }
+}
+
+/// Uses the local catalog right away, then checks for a newer database. On the very first run
+/// there is nothing to fall back on, so it keeps retrying until the download succeeds.
+async fn keep_catalog_current(
+    state: &AppState,
+    paths: &DataPaths,
+    http: &Http,
+    images: &Arc<ImageService>,
+) {
+    let catalog_path = paths.catalog_db();
+    let mut local = store::read_meta(&catalog_path);
+    if local.is_some() {
+        match load(&catalog_path).await {
+            Some(catalog) => {
+                state.set_catalog(catalog.clone());
+                images.sync_with(&catalog).await;
+            }
+            None => local = None,
+        }
+    }
+    let store = SourceStore::new(paths.sources());
+    loop {
+        let report = |stage: Stage| state.set_stage(stage);
+        match update(http, &store, &catalog_path, local.as_ref(), &report).await {
+            Ok(Some(catalog)) => {
+                let catalog = Arc::new(catalog);
+                log::info!(
+                    "catalog {} ready: {} cards",
+                    catalog.db_version(),
+                    catalog.cards().len()
+                );
+                state.set_catalog(catalog.clone());
+                state.set_stage(Stage::UpToDate);
+                images.sync_with(&catalog).await;
+                return;
+            }
+            Ok(None) => {
+                state.set_stage(Stage::UpToDate);
+                return;
+            }
+            Err(err) if state.catalog().is_some() => {
+                log::warn!("catalog check failed, working offline: {err}");
+                state.set_stage(Stage::Offline);
+                return;
+            }
+            Err(err) => {
+                log::error!("first catalog download failed: {err}");
+                state.set_stage(Stage::Failed {
+                    message: err.to_string(),
+                    retry_in_seconds: u32::try_from(FIRST_RUN_RETRY.as_secs()).unwrap_or(u32::MAX),
+                });
+                tokio::time::sleep(FIRST_RUN_RETRY).await;
+            }
+        }
+    }
+}
+
+async fn load(path: &Path) -> Option<Arc<Catalog>> {
+    let path = path.to_owned();
+    match tauri::async_runtime::spawn_blocking(move || store::load(&path)).await {
+        Ok(Ok(catalog)) => Some(Arc::new(catalog)),
+        Ok(Err(err)) => {
+            log::warn!("local catalog unreadable, rebuilding: {err}");
+            None
+        }
+        Err(err) => {
+            log::warn!("local catalog load stopped: {err}");
+            None
+        }
+    }
+}
+
+async fn update(
+    http: &Http,
+    store: &SourceStore,
+    catalog_path: &Path,
+    local: Option<&CatalogMeta>,
+    report: &(dyn Fn(Stage) + Sync),
+) -> Result<Option<Catalog>, UpdateError> {
+    report(Stage::Checking);
+    let retry = if local.is_some() {
+        net::QUICK_RETRY
+    } else {
+        net::PATIENT_RETRY
+    };
+    let db_version = sources::remote_db_version(http, retry).await?;
+    let progress = |progress: SourceProgress| report(Stage::Downloading { progress });
+    let cdb_etag = sources::refresh_cdb(http, store, &progress).await?;
+    if local.is_some_and(|meta| meta.db_version == db_version && meta.cdb_etag == cdb_etag) {
+        return Ok(None);
+    }
+    log::info!("updating catalog to database {db_version}");
+    sources::download_ygoprodeck(http, store, &db_version, &progress).await?;
+    report(Stage::Building);
+    let (store, target): (SourceStore, PathBuf) = (store.clone(), catalog_path.to_owned());
+    let catalog = tauri::async_runtime::spawn_blocking(move || {
+        catalog::rebuild(&store, &db_version, cdb_etag.as_deref(), &target)
+    })
+    .await??;
+    Ok(Some(catalog))
+}
