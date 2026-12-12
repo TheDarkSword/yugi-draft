@@ -12,6 +12,7 @@ import { ExportButton } from "./ExportButton";
 export function DeckBar() {
   const { t } = useTranslation();
   const { deckId, past, future, save, undo, redo } = useDeckStore();
+  const openAnalysis = useAppStore((state) => state.openAnalysis);
 
   return (
     <div className={styles.bar}>
@@ -69,6 +70,8 @@ export function DeckBar() {
                 <path d="M20 9H10a6 6 0 000 12h3" />
               </svg>
             </Button>
+            <Button onClick={() => openAnalysis("hand")}>{t("analysis.testHand")}</Button>
+            <Button onClick={() => openAnalysis("stats")}>{t("analysis.stats")}</Button>
             <ExportButton />
           </div>
         </>

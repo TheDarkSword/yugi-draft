@@ -23,6 +23,8 @@ const deckCard = (id: number, extra: Partial<DeckCard> = {}): DeckCard => ({
   rarity: "N",
   category: "monster",
   level: 4,
+  attribute: "LIGHT",
+  race: "Dragon",
   duelCode: id,
   owned: 3,
   max: 3,

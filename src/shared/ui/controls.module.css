@@ -273,3 +273,20 @@
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
+
+.segmented[data-accent="true"] {
+  padding: 3px;
+  border-radius: 8px;
+}
+
+.segmented[data-accent="true"] button {
+  padding: 8px 12px;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+}
+
+.segmented[data-accent="true"] button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}

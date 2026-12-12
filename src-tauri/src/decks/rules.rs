@@ -29,6 +29,9 @@ pub struct DeckCard {
     pub rarity: Option<Rarity>,
     pub category: Category,
     pub level: Option<u8>,
+    pub attribute: Option<String>,
+    /// Monster type, or Spell/Trap kind (`Quick-Play`, `Counter`, …).
+    pub race: Option<String>,
     /// Copies of every card with the same code count together ("treated as" names).
     pub duel_code: u32,
     pub owned: u32,
@@ -116,6 +119,8 @@ impl<'a> Rules<'a> {
             rarity: card.md_rarity,
             category: category(card)?,
             level: card.level.or(card.link_val),
+            attribute: card.attribute.clone(),
+            race: card.race.clone(),
             duel_code: rule.duel_code,
             owned: rule.owned,
             max: rule.max,

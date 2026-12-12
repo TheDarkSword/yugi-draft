@@ -3,7 +3,7 @@ import { commands, errorPayload } from "../shared/api/commands";
 import type { CollectionOverview } from "../shared/bindings/CollectionOverview";
 import type { Profile } from "../shared/bindings/Profile";
 
-export type Route = "cards" | "collection" | "import" | "profiles" | "settings";
+export type Route = "cards" | "collection" | "import" | "profiles" | "settings" | "analysis";
 
 export type Notice = { text: string; action?: { label: string; run: () => void } };
 
@@ -13,6 +13,8 @@ type AppState = {
   overview: CollectionOverview | null;
   hasProfile: boolean | null;
   notice: Notice | null;
+  analysisFocus: "hand" | "stats";
+  openAnalysis: (focus: "hand" | "stats") => void;
   navigate: (route: Route) => void;
   refresh: () => Promise<void>;
   showNotice: (text: string | null, action?: Notice["action"]) => void;
@@ -24,6 +26,8 @@ export const useAppStore = create<AppState>((set) => ({
   overview: null,
   hasProfile: null,
   notice: null,
+  analysisFocus: "hand",
+  openAnalysis: (analysisFocus) => set({ route: "analysis", analysisFocus, notice: null }),
   navigate: (route) => set({ route, notice: null }),
   showNotice: (text, action) =>
     set({ notice: text === null ? null : action ? { text, action } : { text } }),

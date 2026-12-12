@@ -5,12 +5,13 @@ type Props<T> = {
   value: T;
   options: { value: T; label: string }[];
   onChange: (value: T) => void;
+  accent?: boolean;
 };
 
 /** A row of mutually exclusive buttons, as in the mockup's settings and banlist. */
-export function Segmented<T>({ label, value, options, onChange }: Props<T>) {
+export function Segmented<T>({ label, value, options, onChange, accent = false }: Props<T>) {
   return (
-    <fieldset className={styles.segmented} aria-label={label}>
+    <fieldset className={styles.segmented} data-accent={accent} aria-label={label}>
       {options.map((option) => (
         <button
           key={String(option.value)}

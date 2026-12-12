@@ -1,9 +1,21 @@
 import styles from "./controls.module.css";
 
-type Props = { value: number; min?: number; label: string; onChange: (value: number) => void };
+type Props = {
+  value: number;
+  min?: number;
+  max?: number;
+  label: string;
+  onChange: (value: number) => void;
+};
 
-export function NumberField({ value, min = 0, label, onChange }: Props) {
-  const set = (next: number) => onChange(Math.max(min, next));
+export function NumberField({
+  value,
+  min = 0,
+  max = Number.MAX_SAFE_INTEGER,
+  label,
+  onChange,
+}: Props) {
+  const set = (next: number) => onChange(Math.min(max, Math.max(min, next)));
   return (
     <div className={styles.number}>
       <button
@@ -30,6 +42,7 @@ export function NumberField({ value, min = 0, label, onChange }: Props) {
         className={styles.step}
         aria-label={`${label} +`}
         onClick={() => set(value + 1)}
+        disabled={value >= max}
       >
         +
       </button>
