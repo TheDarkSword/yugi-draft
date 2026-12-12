@@ -1,0 +1,102 @@
+use serde::Serialize;
+use tauri::State;
+use ts_rs::TS;
+
+use super::ready;
+use crate::{
+    error::{AppError, AppResult},
+    profiles::{
+        collection::{self, ImportOption},
+        profile,
+    },
+    search::{Category, Context, Query, SearchResult},
+    sync::AppState,
+    views::{self, CardDetail},
+};
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct SearchFacets {
+    pub monster_races: Vec<String>,
+    pub spell_trap_types: Vec<String>,
+    pub archetypes: Vec<String>,
+    pub imports: Vec<ImportOption>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct OwnedCard {
+    pub detail: CardDetail,
+    pub owned: u32,
+    pub limit: Option<u8>,
+    /// `None` when not owned; `Some(None)` when the first copy was added by hand.
+    pub obtained: Option<Option<ImportOption>>,
+}
+
+#[tauri::command]
+pub async fn search(state: State<'_, AppState>, query: Query) -> AppResult<SearchResult> {
+    let index = ready(state.index())?;
+    let user = ready(state.user())?;
+    let (data, preset) = user.read(|conn| {
+        let id =
+            profile::active_id(conn)?.ok_or(crate::profiles::UserError::NotFound("profile"))?;
+        Ok((
+            collection::search_data(conn, id, &query.imports)?,
+            profile::get(conn, id)?.preset,
+        ))
+    })?;
+    let context = Context {
+        owned: data.owned,
+        new_cards: data.new_cards.into_iter().collect(),
+        limits: data.limits,
+        import_cards: data.import_cards.into_iter().collect(),
+        format: preset.catalog_format(),
+    };
+    let result = index.run(&query, &context);
+    log::debug!("search: {} hits in {} µs", result.hits.len(), result.micros);
+    Ok(result)
+}
+
+#[tauri::command]
+pub async fn search_facets(state: State<'_, AppState>) -> AppResult<SearchFacets> {
+    let index = ready(state.index())?;
+    let user = ready(state.user())?;
+    let imports = user.read(|conn| match profile::active_id(conn)? {
+        Some(id) => collection::import_options(conn, id),
+        None => Ok(Vec::new()),
+    })?;
+    Ok(SearchFacets {
+        monster_races: index.races(Category::Monster),
+        spell_trap_types: index.races(Category::Spell),
+        archetypes: index.archetypes(),
+        imports,
+    })
+}
+
+#[tauri::command]
+pub async fn card_detail(state: State<'_, AppState>, id: u32) -> AppResult<OwnedCard> {
+    let catalog = ready(state.catalog())?;
+    let user = ready(state.user())?;
+    let detail =
+        views::card_detail(&catalog, id).ok_or_else(|| AppError::NotFound("card".into()))?;
+    let duel_code = catalog.duel_code(id);
+    Ok(user.read(|conn| {
+        let Some(profile_id) = profile::active_id(conn)? else {
+            return Ok(OwnedCard {
+                detail,
+                owned: 0,
+                limit: None,
+                obtained: None,
+            });
+        };
+        let data = collection::search_data(conn, profile_id, &[])?;
+        Ok(OwnedCard {
+            owned: data.owned.get(&id).map_or(0, |&(qty, _)| qty),
+            limit: data.limits.get(&duel_code).copied(),
+            obtained: collection::first_obtained(conn, profile_id, id)?,
+            detail,
+        })
+    })?)
+}

@@ -64,7 +64,8 @@
     "tabs": {
       "collection": "Collection and history",
       "profiles": "Profiles",
-      "import": "Import box"
+      "import": "Import box",
+      "cards": "Cards"
     }
   },
   "cards": {
@@ -176,5 +177,139 @@
     "newTitle": "Ep. {{episode}} · {{set}}",
     "newCount_one": "{{count}} new card with the last box",
     "newCount_other": "{{count}} new cards with the last box"
+  },
+  "values": {
+    "attribute": {
+      "LIGHT": "LIGHT",
+      "DARK": "DARK",
+      "EARTH": "EARTH",
+      "WATER": "WATER",
+      "FIRE": "FIRE",
+      "WIND": "WIND",
+      "DIVINE": "DIVINE"
+    },
+    "race": {
+      "Aqua": "Aqua",
+      "Beast": "Beast",
+      "Beast-Warrior": "Beast-Warrior",
+      "Creator-God": "Creator-God",
+      "Cyberse": "Cyberse",
+      "Dinosaur": "Dinosaur",
+      "Divine-Beast": "Divine-Beast",
+      "Dragon": "Dragon",
+      "Fairy": "Fairy",
+      "Fiend": "Fiend",
+      "Fish": "Fish",
+      "Illusion": "Illusion",
+      "Insect": "Insect",
+      "Machine": "Machine",
+      "Plant": "Plant",
+      "Psychic": "Psychic",
+      "Pyro": "Pyro",
+      "Reptile": "Reptile",
+      "Rock": "Rock",
+      "Sea Serpent": "Sea Serpent",
+      "Spellcaster": "Spellcaster",
+      "Thunder": "Thunder",
+      "Warrior": "Warrior",
+      "Winged Beast": "Winged Beast",
+      "Wyrm": "Wyrm",
+      "Zombie": "Zombie"
+    },
+    "spellTrap": {
+      "Normal": "Normal",
+      "Continuous": "Continuous",
+      "Quick-Play": "Quick-Play",
+      "Field": "Field",
+      "Equip": "Equip",
+      "Ritual": "Ritual",
+      "Counter": "Counter"
+    }
+  },
+  "search": {
+    "title": "Card search",
+    "placeholder": "Search by name",
+    "inEffect": "Search card text too",
+    "filters": "Filters",
+    "filtersCount": "Filters ({{count}})",
+    "sortLabel": "Sort:",
+    "sort": {
+      "default": "Default",
+      "name": "Name",
+      "atk": "ATK",
+      "def": "DEF",
+      "level": "Level",
+      "rarity": "Rarity",
+      "obtained": "Date obtained",
+      "quantity": "Quantity"
+    },
+    "ascending": "Ascending",
+    "descending": "Descending",
+    "wholeFormat": "Show the whole format",
+    "removeChip": "Remove filter {{label}}",
+    "clear": "Clear",
+    "count": "{{count, number}} cards · {{copies, number}} copies",
+    "show": "Show {{count, number}} cards",
+    "add": "Add",
+    "archetype": "Archetype",
+    "onlyNew": "New only",
+    "importOption": "Ep. {{episode}} · {{set}}",
+    "groups": {
+      "categories": "Category",
+      "monsterTypes": "Monster type",
+      "abilities": "Ability",
+      "attributes": "Attribute",
+      "races": "Type",
+      "spellTrapTypes": "Spells and traps",
+      "rarities": "Master Duel rarity",
+      "limits": "Banlist",
+      "imports": "Obtained from",
+      "other": "Other",
+      "ranges": "Values"
+    },
+    "categories": {
+      "monster": "Monster",
+      "spell": "Spell",
+      "trap": "Trap"
+    },
+    "monsterTypes": {
+      "normal": "Normal",
+      "effect": "Effect",
+      "ritual": "Ritual",
+      "fusion": "Fusion",
+      "synchro": "Synchro",
+      "xyz": "Xyz",
+      "pendulum": "Pendulum",
+      "link": "Link"
+    },
+    "abilities": {
+      "tuner": "Tuner",
+      "flip": "Flip",
+      "gemini": "Gemini",
+      "spirit": "Spirit",
+      "toon": "Toon",
+      "union": "Union"
+    },
+    "limit": {
+      "0": "Forbidden",
+      "1": "Limited",
+      "2": "Semi-limited",
+      "3": "Unlimited"
+    },
+    "range": {
+      "level": "Level",
+      "atk": "ATK",
+      "def": "DEF",
+      "owned": "Copies"
+    }
+  },
+  "detail": {
+    "empty": "Select a card to see its details.",
+    "owned": "Owned",
+    "limit": "Banlist",
+    "obtained": "Obtained in",
+    "byHand": "added by hand",
+    "treatedAs": "This card's name is always treated as “{{name}}”: they count together for copies and banlist.",
+    "notExportable": "This card does not exist in MDPro3: it cannot be exported in a deck."
   }
 }

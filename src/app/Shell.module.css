@@ -112,3 +112,7 @@
   min-height: 0;
   overflow: auto;
 }
+
+.main:has(> [data-fill]) {
+  overflow: hidden;
+}

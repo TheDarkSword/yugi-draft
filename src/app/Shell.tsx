@@ -3,12 +3,13 @@ import { useTranslation } from "react-i18next";
 import { CollectionScreen } from "../features/collection/CollectionScreen";
 import { ImportScreen } from "../features/import/ImportScreen";
 import { ProfilesScreen } from "../features/profiles/ProfilesScreen";
+import { CardsScreen } from "../features/search/CardsScreen";
 import { SyncBadge } from "../features/sync/SyncBadge";
 import type { SyncStatus } from "../shared/bindings/SyncStatus";
 import { type Route, useAppStore } from "./appStore";
 import styles from "./Shell.module.css";
 
-const tabs: Exclude<Route, "import">[] = ["collection", "profiles"];
+const tabs: Exclude<Route, "import">[] = ["cards", "collection", "profiles"];
 
 export function Shell({ status }: { status: SyncStatus }) {
   const { t } = useTranslation();
@@ -71,8 +72,10 @@ export function Shell({ status }: { status: SyncStatus }) {
           <ProfilesScreen firstProfile={hasProfile === false} />
         ) : route === "import" ? (
           <ImportScreen />
-        ) : (
+        ) : route === "collection" ? (
           <CollectionScreen />
+        ) : (
+          <CardsScreen />
         )}
       </main>
     </div>

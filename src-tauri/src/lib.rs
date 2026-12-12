@@ -6,6 +6,7 @@ pub mod images;
 pub mod net;
 pub mod paths;
 pub mod profiles;
+pub mod search;
 pub mod sync;
 pub mod text;
 pub mod views;
@@ -65,7 +66,10 @@ pub fn run() {
             commands::collection::manual_change,
             commands::collection::manual_undo,
             commands::collection::cards_find,
-            commands::collection::cards_lookup
+            commands::collection::cards_lookup,
+            commands::search::search,
+            commands::search::search_facets,
+            commands::search::card_detail
         ])
         .build(tauri::generate_context!())
         .expect("failed to build Tauri");

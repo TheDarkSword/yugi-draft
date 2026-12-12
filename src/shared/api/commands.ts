@@ -9,7 +9,11 @@ import type { FormatPreset } from "../bindings/FormatPreset";
 import type { HistoryEntry } from "../bindings/HistoryEntry";
 import type { ImportPreview } from "../bindings/ImportPreview";
 import type { ImportRequest } from "../bindings/ImportRequest";
+import type { OwnedCard } from "../bindings/OwnedCard";
 import type { Profile } from "../bindings/Profile";
+import type { Query } from "../bindings/Query";
+import type { SearchFacets } from "../bindings/SearchFacets";
+import type { SearchResult } from "../bindings/SearchResult";
 import type { SyncStatus } from "../bindings/SyncStatus";
 import type { VerifyReport } from "../bindings/VerifyReport";
 
@@ -39,6 +43,10 @@ export const commands = {
   manualUndo: (movementId: number) => invoke<void>("manual_undo", { movementId }),
   cardsFind: (query: string) => invoke<CardEntry[]>("cards_find", { query }),
   cardsLookup: (ids: number[]) => invoke<CardEntry[]>("cards_lookup", { ids }),
+
+  search: (query: Query) => invoke<SearchResult>("search", { query }),
+  searchFacets: () => invoke<SearchFacets>("search_facets"),
+  cardDetail: (id: number) => invoke<OwnedCard>("card_detail", { id }),
 } as const;
 
 export const events = {

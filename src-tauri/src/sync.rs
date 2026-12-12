@@ -21,6 +21,7 @@ use crate::{
     net::{self, Http, YGOPRODECK_REQUESTS_PER_SECOND},
     paths::DataPaths,
     profiles::{UserStore, collection, profile},
+    search,
 };
 
 pub const STATUS_EVENT: &str = "sync-status";
@@ -63,6 +64,7 @@ pub struct SyncStatus {
 #[derive(Default)]
 pub struct AppState {
     catalog: RwLock<Option<Arc<Catalog>>>,
+    index: RwLock<Option<Arc<search::Index>>>,
     images: OnceLock<Arc<ImageService>>,
     user: OnceLock<Arc<UserStore>>,
     stage: Mutex<Option<Stage>>,
@@ -73,6 +75,14 @@ impl AppState {
     #[must_use]
     pub fn catalog(&self) -> Option<Arc<Catalog>> {
         self.catalog
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
+    #[must_use]
+    pub fn index(&self) -> Option<Arc<search::Index>> {
+        self.index
             .read()
             .unwrap_or_else(PoisonError::into_inner)
             .clone()
@@ -141,7 +151,14 @@ impl AppState {
         self.mark_dirty();
     }
 
-    fn set_catalog(&self, catalog: Arc<Catalog>) {
+    /// Builds the search index off the async threads, then publishes catalog and index together.
+    async fn set_catalog(&self, catalog: Arc<Catalog>) {
+        let source = catalog.clone();
+        let index = tauri::async_runtime::spawn_blocking(move || search::Index::build(&source))
+            .await
+            .map(Arc::new)
+            .ok();
+        *self.index.write().unwrap_or_else(PoisonError::into_inner) = index;
         *self.catalog.write().unwrap_or_else(PoisonError::into_inner) = Some(catalog);
         self.mark_dirty();
     }
@@ -223,7 +240,7 @@ async fn keep_catalog_current(
     if local.is_some() {
         match load(&catalog_path).await {
             Some(catalog) => {
-                state.set_catalog(catalog.clone());
+                state.set_catalog(catalog.clone()).await;
                 images.sync_with(&catalog).await;
                 state.prioritize_profile_images();
             }
@@ -241,7 +258,7 @@ async fn keep_catalog_current(
                     catalog.db_version(),
                     catalog.cards().len()
                 );
-                state.set_catalog(catalog.clone());
+                state.set_catalog(catalog.clone()).await;
                 state.set_stage(Stage::UpToDate);
                 images.sync_with(&catalog).await;
                 state.prioritize_profile_images();

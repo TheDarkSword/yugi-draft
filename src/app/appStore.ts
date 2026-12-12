@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { commands, errorPayload } from "../shared/api/commands";
 import type { CollectionOverview } from "../shared/bindings/CollectionOverview";
 
-export type Route = "collection" | "import" | "profiles";
+export type Route = "cards" | "collection" | "import" | "profiles";
 
 type AppState = {
   route: Route;
@@ -15,7 +15,7 @@ type AppState = {
 };
 
 export const useAppStore = create<AppState>((set) => ({
-  route: "collection",
+  route: "cards",
   overview: null,
   hasProfile: null,
   notice: null,

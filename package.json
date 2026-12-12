@@ -20,6 +20,7 @@
     "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {
+    "@tanstack/react-virtual": "3.14.34",
     "@tauri-apps/api": "2.13.0",
     "@tauri-apps/plugin-dialog": "2.9.0",
     "@tauri-apps/plugin-process": "2.4.0",

@@ -1,5 +1,6 @@
 pub mod collection;
 pub mod profiles;
+pub mod search;
 
 use serde::Serialize;
 use tauri::State;

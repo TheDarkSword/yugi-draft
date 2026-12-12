@@ -64,7 +64,8 @@
     "tabs": {
       "collection": "Collezione e storico",
       "profiles": "Profili",
-      "import": "Importa box"
+      "import": "Importa box",
+      "cards": "Carte"
     }
   },
   "cards": {
@@ -176,5 +177,139 @@
     "newTitle": "Ep. {{episode}} · {{set}}",
     "newCount_one": "{{count}} carta nuova con l'ultimo box",
     "newCount_other": "{{count}} carte nuove con l'ultimo box"
+  },
+  "values": {
+    "attribute": {
+      "LIGHT": "LUCE",
+      "DARK": "OSCURITÀ",
+      "EARTH": "TERRA",
+      "WATER": "ACQUA",
+      "FIRE": "FUOCO",
+      "WIND": "VENTO",
+      "DIVINE": "DIVINO"
+    },
+    "race": {
+      "Aqua": "Acqua",
+      "Beast": "Bestia",
+      "Beast-Warrior": "Guerriero-Bestia",
+      "Creator-God": "Divinità Creatrice",
+      "Cyberse": "Cyberso",
+      "Dinosaur": "Dinosauro",
+      "Divine-Beast": "Divinità-Bestia",
+      "Dragon": "Drago",
+      "Fairy": "Fata",
+      "Fiend": "Demone",
+      "Fish": "Pesce",
+      "Illusion": "Illusione",
+      "Insect": "Insetto",
+      "Machine": "Macchina",
+      "Plant": "Pianta",
+      "Psychic": "Psichico",
+      "Pyro": "Pyro",
+      "Reptile": "Rettile",
+      "Rock": "Roccia",
+      "Sea Serpent": "Serpente Marino",
+      "Spellcaster": "Incantatore",
+      "Thunder": "Tuono",
+      "Warrior": "Guerriero",
+      "Winged Beast": "Bestia Alata",
+      "Wyrm": "Wyrm",
+      "Zombie": "Zombie"
+    },
+    "spellTrap": {
+      "Normal": "Normale",
+      "Continuous": "Continua",
+      "Quick-Play": "Rapida",
+      "Field": "Terreno",
+      "Equip": "Equipaggiamento",
+      "Ritual": "Rituale",
+      "Counter": "Contro"
+    }
+  },
+  "search": {
+    "title": "Ricerca carte",
+    "placeholder": "Cerca per nome",
+    "inEffect": "Cerca anche nel testo",
+    "filters": "Filtri",
+    "filtersCount": "Filtri ({{count}})",
+    "sortLabel": "Ordina:",
+    "sort": {
+      "default": "Predefinito",
+      "name": "Nome",
+      "atk": "ATK",
+      "def": "DEF",
+      "level": "Livello",
+      "rarity": "Rarità",
+      "obtained": "Data di ottenimento",
+      "quantity": "Quantità"
+    },
+    "ascending": "Crescente",
+    "descending": "Decrescente",
+    "wholeFormat": "Mostra tutto il formato",
+    "removeChip": "Togli filtro {{label}}",
+    "clear": "Azzera",
+    "count": "{{count, number}} carte · {{copies, number}} copie",
+    "show": "Mostra {{count, number}} carte",
+    "add": "Aggiungi",
+    "archetype": "Archetipo",
+    "onlyNew": "Solo nuove",
+    "importOption": "Ep. {{episode}} · {{set}}",
+    "groups": {
+      "categories": "Categoria",
+      "monsterTypes": "Tipo di mostro",
+      "abilities": "Abilità",
+      "attributes": "Attributo",
+      "races": "Tipo",
+      "spellTrapTypes": "Magie e trappole",
+      "rarities": "Rarità Master Duel",
+      "limits": "Banlist",
+      "imports": "Provenienza",
+      "other": "Altro",
+      "ranges": "Valori"
+    },
+    "categories": {
+      "monster": "Mostro",
+      "spell": "Magia",
+      "trap": "Trappola"
+    },
+    "monsterTypes": {
+      "normal": "Normale",
+      "effect": "Effetto",
+      "ritual": "Rituale",
+      "fusion": "Fusione",
+      "synchro": "Synchro",
+      "xyz": "Xyz",
+      "pendulum": "Pendulum",
+      "link": "Link"
+    },
+    "abilities": {
+      "tuner": "Tuner",
+      "flip": "Scoperta",
+      "gemini": "Gemello",
+      "spirit": "Spirito",
+      "toon": "Toon",
+      "union": "Union"
+    },
+    "limit": {
+      "0": "Proibita",
+      "1": "Limitata",
+      "2": "Semi-limitata",
+      "3": "Senza limiti"
+    },
+    "range": {
+      "level": "Livello",
+      "atk": "ATK",
+      "def": "DEF",
+      "owned": "Copie"
+    }
+  },
+  "detail": {
+    "empty": "Seleziona una carta per vederne i dettagli.",
+    "owned": "Possedute",
+    "limit": "Banlist",
+    "obtained": "Ottenuta in",
+    "byHand": "aggiunta a mano",
+    "treatedAs": "Il nome di questa carta è sempre considerato «{{name}}»: conta insieme a quella per le copie e la banlist.",
+    "notExportable": "Questa carta non esiste in MDPro3: non potrà essere esportata in un deck."
   }
 }

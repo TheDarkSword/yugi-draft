@@ -402,3 +402,154 @@ mod tests {
         assert!(!owned.contains_key(&5));
     }
 }
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SearchData {
+    /// Owned copies and the id of the first movement that brought the card, for "obtained" order.
+    pub owned: HashMap<u32, (u32, u32)>,
+    pub new_cards: Vec<u32>,
+    pub limits: HashMap<u32, u8>,
+    pub import_cards: Vec<u32>,
+}
+
+/// New cards are the ones first obtained with the latest import.
+pub fn search_data(conn: &Connection, profile_id: u32, imports: &[u32]) -> UserResult<SearchData> {
+    let mut data = SearchData::default();
+    let mut stmt = conn.prepare(
+        "SELECT c.card_id, c.qty, (SELECT MIN(m.id) FROM movements m
+                                    WHERE m.profile_id = c.profile_id AND m.card_id = c.card_id AND m.qty > 0)
+         FROM collection c WHERE c.profile_id = ?1",
+    )?;
+    for row in stmt.query_map([profile_id], |r| {
+        Ok((r.get(0)?, r.get(1)?, r.get::<_, Option<u32>>(2)?))
+    })? {
+        let (card, qty, first) = row?;
+        data.owned.insert(card, (qty, first.unwrap_or(u32::MAX)));
+    }
+    if let Some(latest) = latest_import(conn, profile_id)? {
+        let mut stmt = conn.prepare(
+            "SELECT card_id FROM collection WHERE profile_id = ?1 AND first_import_id = ?2",
+        )?;
+        data.new_cards = stmt
+            .query_map(params![profile_id, latest], |r| r.get(0))?
+            .collect::<rusqlite::Result<_>>()?;
+    }
+    let mut stmt =
+        conn.prepare("SELECT card_id, max_copies FROM banlist_entries WHERE profile_id = ?1")?;
+    data.limits = stmt
+        .query_map([profile_id], |r| Ok((r.get(0)?, r.get(1)?)))?
+        .collect::<rusqlite::Result<_>>()?;
+    let mut stmt = conn.prepare(
+        "SELECT DISTINCT card_id FROM movements WHERE profile_id = ?1 AND import_id = ?2",
+    )?;
+    for import in imports {
+        for card in stmt.query_map(params![profile_id, import], |r| r.get(0))? {
+            data.import_cards.push(card?);
+        }
+    }
+    Ok(data)
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct ImportOption {
+    pub id: u32,
+    pub episode: u32,
+    pub set_code: Option<String>,
+}
+
+pub fn import_options(conn: &Connection, profile_id: u32) -> UserResult<Vec<ImportOption>> {
+    let mut stmt = conn.prepare(
+        "SELECT id, episode, set_code FROM imports WHERE profile_id = ?1 ORDER BY episode, id",
+    )?;
+    let options = stmt
+        .query_map([profile_id], |r| {
+            Ok(ImportOption {
+                id: r.get(0)?,
+                episode: r.get(1)?,
+                set_code: r.get(2)?,
+            })
+        })?
+        .collect::<rusqlite::Result<_>>()?;
+    Ok(options)
+}
+
+/// Episode and set of the import that first brought `card_id`; `None` inside when it came by hand.
+pub fn first_obtained(
+    conn: &Connection,
+    profile_id: u32,
+    card_id: u32,
+) -> UserResult<Option<Option<ImportOption>>> {
+    let row: Option<Option<u32>> = conn
+        .query_row(
+            "SELECT first_import_id FROM collection WHERE profile_id = ?1 AND card_id = ?2",
+            params![profile_id, card_id],
+            |r| r.get(0),
+        )
+        .optional()?;
+    let Some(first) = row else { return Ok(None) };
+    let Some(import) = first else {
+        return Ok(Some(None));
+    };
+    let option = conn
+        .query_row(
+            "SELECT id, episode, set_code FROM imports WHERE id = ?1",
+            [import],
+            |r| {
+                Ok(ImportOption {
+                    id: r.get(0)?,
+                    episode: r.get(1)?,
+                    set_code: r.get(2)?,
+                })
+            },
+        )
+        .optional()?;
+    Ok(Some(option))
+}
+
+#[cfg(test)]
+mod search_data_tests {
+    use super::*;
+    use crate::profiles::{
+        profile::{self, FormatPreset},
+        test_store,
+    };
+
+    #[test]
+    fn gathers_what_the_search_needs() {
+        let (_dir, store) = test_store();
+        let p = store
+            .write(|tx| profile::create(tx, "P", FormatPreset::Edison))
+            .unwrap();
+        let lob = store
+            .write(|tx| Ok(add_import(tx, p, 1, &[(1, 3), (2, 1)])))
+            .unwrap();
+        let mrd = store
+            .write(|tx| Ok(add_import(tx, p, 2, &[(2, 1), (3, 2)])))
+            .unwrap();
+        store.write(|tx| add_manual(tx, p, 4, 1, None)).unwrap();
+
+        let data = store.read(|c| search_data(c, p, &[lob])).unwrap();
+
+        assert_eq!(data.owned.len(), 4);
+        assert_eq!(data.owned[&2].0, 2);
+        assert!(data.owned[&1].1 < data.owned[&3].1);
+        assert_eq!(data.new_cards, [3]);
+        assert_eq!(data.limits.len(), 132);
+        let mut from_lob = data.import_cards.clone();
+        from_lob.sort_unstable();
+        assert_eq!(from_lob, [1, 2]);
+        assert_eq!(
+            store
+                .read(|c| first_obtained(c, p, 3))
+                .unwrap()
+                .unwrap()
+                .map(|o| o.id),
+            Some(mrd)
+        );
+        assert_eq!(store.read(|c| first_obtained(c, p, 4)).unwrap(), Some(None));
+        assert_eq!(store.read(|c| first_obtained(c, p, 99)).unwrap(), None);
+        assert_eq!(store.read(|c| import_options(c, p)).unwrap().len(), 2);
+    }
+}

@@ -8,14 +8,14 @@ use std::{collections::HashMap, path::Path};
 
 use crate::text;
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 pub use api::{ApiCard, ApiCardText, ApiDbVersion, ApiSet, CardInfo};
 pub use cdb::CdbRow;
 pub use merge::{CardSet, Merged, SetInfo, Sources, merge};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, TS)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub enum Rarity {
     N,
