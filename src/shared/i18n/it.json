@@ -309,7 +309,10 @@
     "emptyCollection": "La collezione di questo profilo è vuota: importa un box, oppure attiva “Mostra tutto il formato” per vedere tutte le carte del formato.",
     "notOwned": "non posseduta",
     "placeholderEffect": "Cerca per nome o effetto…",
-    "inEffectChip": "Anche nel testo"
+    "inEffectChip": "Anche nel testo",
+    "sortShort": {
+      "obtained": "Arrivo"
+    }
   },
   "detail": {
     "treatedAs": "Il nome di questa carta è sempre considerato «{{name}}»: conta insieme a quella per le copie e la banlist.",

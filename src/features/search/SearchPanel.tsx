@@ -111,7 +111,11 @@ export function SearchPanel() {
           prefix={t("search.sortLabel")}
           label={t("search.sortLabel")}
           value={query.sort}
-          options={sortKeys.map((key) => ({ value: key, label: t(`search.sort.${key}`) }))}
+          options={sortKeys.map((key) => ({
+            value: key,
+            label: t(`search.sort.${key}`),
+            short: t(`search.sortShort.${key}`, { defaultValue: t(`search.sort.${key}`) }),
+          }))}
           onChange={(sort) => update({ sort })}
         />
         <button

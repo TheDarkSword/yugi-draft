@@ -309,7 +309,10 @@
     "emptyCollection": "This profile's collection is empty: import a box, or turn on “Show the whole format” to see every card of the format.",
     "notOwned": "not owned",
     "placeholderEffect": "Search by name or effect…",
-    "inEffectChip": "Also in the text"
+    "inEffectChip": "Also in the text",
+    "sortShort": {
+      "obtained": "Obtained"
+    }
   },
   "detail": {
     "treatedAs": "This card's name is always treated as “{{name}}”: they count together for copies and banlist.",

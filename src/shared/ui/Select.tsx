@@ -1,7 +1,8 @@
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import styles from "./controls.module.css";
 
-export type SelectOption<T extends string> = { value: T; label: string };
+/** `short` is shown on the closed button when the full label would not fit. */
+export type SelectOption<T extends string> = { value: T; label: string; short?: string };
 
 type Props<T extends string> = {
   value: T;
@@ -93,7 +94,7 @@ export function Select<T extends string>({
       >
         <span>
           {prefix ? `${prefix} ` : ""}
-          {options[selectedIndex]?.label}
+          {options[selectedIndex]?.short ?? options[selectedIndex]?.label}
         </span>
         <span className={styles.chevron} aria-hidden="true" />
       </button>
