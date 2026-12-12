@@ -33,13 +33,14 @@ export const tour = new Tour({
 
 export const useTourView = () => useSyncExternalStore(tour.subscribe, tour.getView, tour.getView);
 
-export async function startTutorial(
-  options: Pick<StartOptions, "from" | "only"> = {},
-): Promise<void> {
+export async function startTutorial({
+  greeted = false,
+  ...options
+}: Pick<StartOptions, "from" | "only"> & { greeted?: boolean } = {}): Promise<void> {
   if (tour.running) return;
   returnTo = useAppStore.getState().route;
   const { buildChapters } = await import("./chapters");
-  if (!tour.running) tour.start(buildChapters(), options);
+  if (!tour.running) tour.start(buildChapters({ greeted }), options);
 }
 
 const say = (id: string, actions: NonNullable<Chapter["steps"][number]["actions"]>): Chapter => ({
@@ -61,7 +62,7 @@ export async function offerTutorial(): Promise<void> {
           run: async () => {
             await tour.setOffer("accepted");
             tour.exit();
-            await startTutorial();
+            await startTutorial({ greeted: true });
           },
         },
         {

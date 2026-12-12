@@ -673,6 +673,7 @@
     "steps": {
       "welcome": {
         "hello": "Salve, duellante! Sono Vael, guardiano dei duelli. Ti guiderò in Yugi-Draft, una sezione alla volta.",
+        "ready": "Perfetto, cominciamo! Ti guiderò in Yugi-Draft, una sezione alla volta.",
         "idea": "L'idea è semplice: apri i box sul simulatore di YGOPRODeck, li importi qui e costruisci i deck solo con le carte che hai trovato. Poi li esporti per MDPro3.",
         "sections": "Lassù ci sono le sezioni: **Deck builder**, **Collezione e storico** e **Profili e banlist**. A destra trovi **Importa box** e le impostazioni.",
         "sandbox": "Per non toccare i tuoi dati useremo un profilo di prova, con un box vetrina che ho portato io. Alla fine lo cancello e tutto torna com'era."

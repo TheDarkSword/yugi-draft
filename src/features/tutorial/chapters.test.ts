@@ -39,6 +39,17 @@ describe("tutorial chapters", () => {
     }
   });
 
+  it.each(["it", "en"])(
+    "introduces the guide only once when the offer was accepted in %s",
+    async (language) => {
+      await i18n.changeLanguage(language);
+      const hello = (greeted: boolean) => buildChapters({ greeted })[0]?.steps[0]?.text ?? "";
+      expect(hello(false)).toContain("Vael");
+      expect(hello(true)).not.toContain("Vael");
+      expect(hello(true)).not.toMatch(/^tutorial\./);
+    },
+  );
+
   it("names the cards in the card language, whatever the interface language", () => {
     usePreferences.setState({ cards: "en" });
     const profiles = buildChapters().find((chapter) => chapter.id === "profiles");

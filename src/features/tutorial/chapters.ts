@@ -30,26 +30,27 @@ const grows = (pick: (size: ReturnType<typeof deckSize>) => number) => (done: ()
   return whenStore(useDeckStore, () => pick(deckSize()) > start)(done);
 };
 
-type Draft = Omit<Step, "text">;
+type Draft = Omit<Step, "text"> & { say?: string };
 
 function chapter(id: ChapterId, steps: Draft[], enter?: Chapter["enter"]): Chapter {
   const t = i18n.t.bind(i18n);
   return {
     id,
     title: t(`tutorial.chapters.${id}`),
-    steps: steps.map((step) => ({
+    steps: steps.map(({ say, ...step }) => ({
       ...step,
-      text: t(`tutorial.steps.${id}.${step.id}`, CARD_NAMES[cardLanguage()]),
+      text: t(`tutorial.steps.${id}.${say ?? step.id}`, CARD_NAMES[cardLanguage()]),
     })),
     ...(enter ? { enter } : {}),
   };
 }
 
-export function buildChapters(): Chapter[] {
+/** `greeted`: the guide has just introduced himself, so the tour opens without doing it again. */
+export function buildChapters({ greeted = false } = {}): Chapter[] {
   const t = i18n.t.bind(i18n);
   return [
     chapter("welcome", [
-      { id: "hello" },
+      { id: "hello", say: greeted ? "ready" : "hello" },
       { id: "idea" },
       { id: "sections", target: at("header") },
       { id: "sandbox" },

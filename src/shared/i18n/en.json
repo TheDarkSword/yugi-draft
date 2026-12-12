@@ -673,6 +673,7 @@
     "steps": {
       "welcome": {
         "hello": "Greetings, duelist! I'm Vael, guardian of duels. I'll guide you through Yugi-Draft, one section at a time.",
+        "ready": "Great, let's begin! I'll guide you through Yugi-Draft, one section at a time.",
         "idea": "The idea is simple: you open boxes on the YGOPRODeck pack simulator, import them here and build decks only from the cards you found. Then you export them for MDPro3.",
         "sections": "Up there are the sections: **Deck builder**, **Collection and history** and **Profiles and banlist**. On the right you'll find **Import box** and the settings.",
         "sandbox": "To keep your data untouched we'll use a practice profile, with a showcase box I brought along. At the end I delete it and everything is as before."
