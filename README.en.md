@@ -45,6 +45,10 @@ pnpm lint && pnpm typecheck
 - Card data and images: [YGOPRODeck](https://ygoprodeck.com/), downloaded once and kept locally.
 - Italian texts: the it-IT database of [mycard/ygopro-database](https://github.com/mycard/ygopro-database), the same as MDPro3.
 
+## License
+
+The code is released under the [MIT](LICENSE) license.
+
 ## Legal
 
 Yu-Gi-Oh! is a trademark of Konami. Yugi-Draft is an unofficial project, not affiliated with or endorsed by Konami, and contains no material extracted from the games.
