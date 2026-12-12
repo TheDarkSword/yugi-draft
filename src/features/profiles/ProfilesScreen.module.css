@@ -1,6 +1,17 @@
-.stack {
+.page {
   display: grid;
   gap: 20px;
+  width: min(760px, 100%);
+  margin: 0 auto;
+  padding: 24px 20px;
+}
+
+.welcome {
+  display: grid;
+  gap: 12px;
+  width: min(620px, 100%);
+  margin: 0 auto;
+  padding: 48px 20px;
 }
 
 .list {
@@ -135,7 +146,7 @@
 
 .preset input[type="radio"] {
   grid-row: span 2;
-  accent-color: var(--accent);
+  margin-top: 2px;
 }
 
 .presetName {

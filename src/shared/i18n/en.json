@@ -311,5 +311,10 @@
     "byHand": "added by hand",
     "treatedAs": "This card's name is always treated as “{{name}}”: they count together for copies and banlist.",
     "notExportable": "This card does not exist in MDPro3: it cannot be exported in a deck."
+  },
+  "crash": {
+    "title": "Something went wrong",
+    "body": "This screen hit an error. Your data is safe: reload to continue.",
+    "reload": "Reload"
   }
 }

@@ -1,5 +1,5 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
 import { useSyncStore } from "../features/sync/syncStore";
 import type { SyncStatus } from "../shared/bindings/SyncStatus";
@@ -64,6 +64,21 @@ it("opens the download screen while images are missing, until the user moves on"
 it("goes straight to the program when everything is on disk", async () => {
   backend({ catalogCards: 14724, dbVersion: "148.25", stage: { kind: "upToDate" }, images });
   render(<App />);
+  expect(await screen.findByText("Progression Edison")).toBeDefined();
+  expect(screen.queryByRole("heading", { name: "Preparazione dei dati" })).toBeNull();
+});
+
+it("waits while the local catalog is read instead of showing the download screen", async () => {
+  backend({ catalogCards: null, dbVersion: null, stage: { kind: "starting" }, images });
+  render(<App />);
+  await waitFor(() => expect(useSyncStore.getState().status).not.toBeNull());
+  expect(screen.queryByRole("heading", { name: "Preparazione dei dati" })).toBeNull();
+
+  act(() =>
+    useSyncStore
+      .getState()
+      .apply({ catalogCards: 14724, dbVersion: "148.25", stage: { kind: "upToDate" }, images }),
+  );
   expect(await screen.findByText("Progression Edison")).toBeDefined();
   expect(screen.queryByRole("heading", { name: "Preparazione dei dati" })).toBeNull();
 });

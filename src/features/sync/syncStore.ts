@@ -15,11 +15,14 @@ type SyncState = {
 export const imagesIncomplete = (images: ImageProgress) =>
   images.ready + images.unavailable < images.total;
 
-// Decided once at startup, after the quick image check so the screens never flash: the download
-// screen while anything is missing (until the user moves on), otherwise the program.
+// Decided once at startup, after the local catalog is read and the quick image check is done, so
+// the screens never flash: the download screen while anything is missing (until the user moves
+// on), otherwise the program. While the stage is still "starting", a missing catalog only means
+// it is being read from disk.
 function chooseScreen(current: Screen, status: SyncStatus): Screen {
   if (current !== "pending") return current;
-  if (status.catalogCards === null) return "preparation";
+  if (status.catalogCards === null)
+    return status.stage.kind === "starting" ? "pending" : "preparation";
   if (status.images.checking || status.images.total === 0) return "pending";
   return imagesIncomplete(status.images) ? "preparation" : "program";
 }

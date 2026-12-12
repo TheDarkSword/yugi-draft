@@ -9,7 +9,7 @@ import { useAsync } from "../../shared/hooks/useAsync";
 import { Button } from "../../shared/ui/Button";
 import { ConfirmDialog } from "../../shared/ui/ConfirmDialog";
 import { ErrorMessage } from "../../shared/ui/ErrorMessage";
-import { Columns, Panel } from "../../shared/ui/Panel";
+import { Panel } from "../../shared/ui/Panel";
 import styles from "./ProfilesScreen.module.css";
 
 const presets: FormatPreset[] = ["edison", "goat", "unlimited"];
@@ -36,48 +36,61 @@ export function ProfilesScreen({ firstProfile }: { firstProfile: boolean }) {
   const current = list.filter((p) => !p.archived);
   const archived = list.filter((p) => p.archived);
 
+  if (firstProfile) {
+    return (
+      <div className={styles.welcome}>
+        <ErrorMessage error={error} />
+        <CreateProfile
+          first
+          onCreate={(name, preset) =>
+            run(async () => {
+              await commands.profileCreate(name, preset);
+              navigate("collection");
+            })
+          }
+        />
+      </div>
+    );
+  }
+
   return (
-    <Columns>
-      <div className={styles.stack}>
-        {!firstProfile && (
-          <Panel title={t("profiles.title")}>
-            <ErrorMessage error={profiles.error ?? error} />
+    <div className={styles.page}>
+      <Panel title={t("profiles.title")}>
+        <ErrorMessage error={profiles.error ?? error} />
+        <ul className={styles.list}>
+          {current.map((profile) => (
+            <ProfileRow
+              key={profile.id}
+              profile={profile}
+              onOpen={() =>
+                run(async () => {
+                  await commands.profileActivate(profile.id);
+                  navigate("collection");
+                })
+              }
+              onRename={(name) => run(() => commands.profileRename(profile.id, name))}
+              onArchive={() => run(() => commands.profileSetArchived(profile.id, true))}
+            />
+          ))}
+        </ul>
+        {archived.length > 0 && (
+          <div className={styles.archived}>
+            <h3>{t("profiles.archived")}</h3>
             <ul className={styles.list}>
-              {current.map((profile) => (
-                <ProfileRow
+              {archived.map((profile) => (
+                <ArchivedRow
                   key={profile.id}
                   profile={profile}
-                  onOpen={() =>
-                    run(async () => {
-                      await commands.profileActivate(profile.id);
-                      navigate("collection");
-                    })
-                  }
-                  onRename={(name) => run(() => commands.profileRename(profile.id, name))}
-                  onArchive={() => run(() => commands.profileSetArchived(profile.id, true))}
+                  onRestore={() => run(() => commands.profileSetArchived(profile.id, false))}
+                  onDelete={() => run(() => commands.profileDelete(profile.id))}
                 />
               ))}
             </ul>
-            {archived.length > 0 && (
-              <div className={styles.archived}>
-                <h3>{t("profiles.archived")}</h3>
-                <ul className={styles.list}>
-                  {archived.map((profile) => (
-                    <ArchivedRow
-                      key={profile.id}
-                      profile={profile}
-                      onRestore={() => run(() => commands.profileSetArchived(profile.id, false))}
-                      onDelete={() => run(() => commands.profileDelete(profile.id))}
-                    />
-                  ))}
-                </ul>
-              </div>
-            )}
-          </Panel>
+          </div>
         )}
-      </div>
+      </Panel>
       <CreateProfile
-        first={firstProfile}
+        first={false}
         onCreate={(name, preset) =>
           run(async () => {
             await commands.profileCreate(name, preset);
@@ -85,7 +98,7 @@ export function ProfilesScreen({ firstProfile }: { firstProfile: boolean }) {
           })
         }
       />
-    </Columns>
+    </div>
   );
 }
 
