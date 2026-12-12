@@ -1,0 +1,208 @@
+import type { Chapter, Step } from "tauri-plugin-tutorial";
+import { useAppStore } from "../../app/appStore";
+import { i18n } from "../../shared/i18n";
+import { cardLanguage } from "../../shared/preferences";
+import { useDeckStore } from "../decks/deckStore";
+import { useSearchStore } from "../search/searchStore";
+import { prepare, session } from "./session";
+import { elementReady, whenClick, whenElement, whenStore } from "./waits";
+
+export const CHAPTERS = [
+  "welcome",
+  "profiles",
+  "import",
+  "collection",
+  "deck",
+  "analysis",
+  "settings",
+] as const;
+export type ChapterId = (typeof CHAPTERS)[number];
+
+const REBORN = 83764718;
+const FUSION = { it: "Drago Millenario", en: "Thousand Dragon" };
+
+const at = (selector: string) => `[data-tutorial="${selector}"]`;
+const pool = "[data-results]";
+const zone = (section: string) => `[data-drop-section="${section}"]`;
+const section = (id: string) => `section[aria-labelledby="${id}"]`;
+const go = (route: Parameters<ReturnType<typeof useAppStore.getState>["navigate"]>[0]) => () =>
+  useAppStore.getState().navigate(route);
+
+const deckSize = () => {
+  const { main, extra, side } = useDeckStore.getState().sections;
+  return { main: main.length, extra: extra.length, side: side.length };
+};
+const grows = (pick: (size: ReturnType<typeof deckSize>) => number) => (done: () => void) => {
+  const start = pick(deckSize());
+  return whenStore(useDeckStore, () => pick(deckSize()) > start)(done);
+};
+
+type Draft = Omit<Step, "text">;
+
+function chapter(id: ChapterId, steps: Draft[], enter?: Chapter["enter"]): Chapter {
+  const t = i18n.t.bind(i18n);
+  return {
+    id,
+    title: t(`tutorial.chapters.${id}`),
+    steps: steps.map((step) => ({ ...step, text: t(`tutorial.steps.${id}.${step.id}`) })),
+    ...(enter ? { enter } : {}),
+  };
+}
+
+export function buildChapters(): Chapter[] {
+  const t = i18n.t.bind(i18n);
+  return [
+    chapter("welcome", [
+      { id: "hello" },
+      { id: "idea" },
+      { id: "sections", target: at("header") },
+      { id: "sandbox" },
+    ]),
+    chapter(
+      "profiles",
+      [
+        { id: "list", target: at("profiles") },
+        { id: "create", target: at("profile-new") },
+        { id: "banlist", target: section("banlist-title") },
+        {
+          id: "change",
+          target: `tr[data-card="${REBORN}"]`,
+          wait: whenElement(`tr[data-card="${REBORN}"][data-changed="true"]`),
+        },
+        { id: "counts", target: `${at("banlist-count")}, tr[data-card="${REBORN}"]` },
+        { id: "reset", target: at("banlist-reset") },
+      ],
+      async () => {
+        await prepare("profile");
+        go("profiles")();
+      },
+    ),
+    chapter(
+      "import",
+      [
+        { id: "simulator", target: at("import-steps") },
+        {
+          id: "drop",
+          target: at("import-drop"),
+          actions: [
+            {
+              label: t("tutorial.load"),
+              primary: true,
+              run: async ({ tour }) => {
+                if (session.showcase) useAppStore.getState().requestImport(session.showcase);
+                await elementReady(at("import-preview"));
+                tour.next();
+              },
+            },
+          ],
+        },
+        {
+          id: "preview",
+          target: at("import-preview"),
+          enter: () => elementReady(at("import-preview")),
+        },
+        { id: "set", target: at("import-set") },
+        { id: "details", target: at("import-details") },
+        {
+          id: "confirm",
+          target: at("import-confirm"),
+          wait: whenStore(useAppStore, (state) => state.route === "collection"),
+        },
+      ],
+      async () => {
+        await prepare("profile");
+        go("import")();
+      },
+    ),
+    chapter(
+      "collection",
+      [
+        { id: "stats", target: at("collection-stats") },
+        { id: "latest", target: at("collection-cards") },
+        { id: "history", target: at("history") },
+        {
+          id: "show",
+          target: at("history-show"),
+          wait: whenElement(`${at("history-show")}[aria-pressed="true"]`),
+        },
+        { id: "undo", target: at("history-undo") },
+        { id: "manual", target: at("manual-change") },
+      ],
+      async () => {
+        await prepare("collection");
+        go("collection")();
+      },
+    ),
+    chapter(
+      "deck",
+      [
+        {
+          id: "create",
+          target: at("deck-new"),
+          wait: whenStore(useDeckStore, (state) => state.deckId !== null),
+        },
+        { id: "search", target: at("search") },
+        { id: "filters", target: at("search-tools") },
+        {
+          id: "add",
+          target: `${pool}, ${zone("main")}`,
+          wait: grows((s) => s.main + s.extra),
+        },
+        {
+          id: "fusion",
+          target: `${pool}, ${zone("extra")}`,
+          edge: "top",
+          enter: () => useSearchStore.getState().update({ text: FUSION[cardLanguage()] }),
+          wait: grows((s) => s.extra),
+        },
+        {
+          id: "side",
+          target: `${pool}, ${zone("side")}`,
+          edge: "top",
+          enter: () => useSearchStore.getState().update({ text: "" }),
+          wait: grows((s) => s.side),
+        },
+        { id: "drag", target: `${pool}, [data-deck-area]` },
+        { id: "check", target: at("deck-check") },
+        { id: "treated" },
+        { id: "shortcuts", target: at("deck-history") },
+        { id: "export", target: at("deck-export") },
+      ],
+      async () => {
+        await prepare("collection");
+        go("cards")();
+      },
+    ),
+    chapter(
+      "analysis",
+      [
+        {
+          id: "open",
+          target: at("deck-hand"),
+          wait: whenStore(useAppStore, (state) => state.route === "analysis"),
+        },
+        { id: "hand", target: section("hand-title") },
+        { id: "shuffle", target: at("hand-shuffle"), wait: whenClick(at("hand-shuffle")) },
+        { id: "stats", target: section("stats-title") },
+        { id: "odds", target: section("odds-title") },
+      ],
+      async () => {
+        const sandbox = await prepare("deck");
+        if (sandbox.deckId !== null) await useDeckStore.getState().open(sandbox.deckId);
+        go("cards")();
+      },
+    ),
+    chapter(
+      "settings",
+      [
+        { id: "language", target: section("settings-language") },
+        { id: "export", target: section("settings-export") },
+        { id: "updates", target: section("settings-updates") },
+        { id: "data", target: section("settings-data") },
+        { id: "backups", target: section("settings-backups") },
+        { id: "tutorial", target: section("settings-tutorial") },
+      ],
+      go("settings"),
+    ),
+  ];
+}

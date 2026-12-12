@@ -1,0 +1,26 @@
+[package]
+name = "tauri-plugin-tutorial"
+version = "1.0.0"
+description = "Guided tours for Tauri apps: progress saved in the app's data folder"
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+links = "tauri-plugin-tutorial"
+
+[build-dependencies]
+tauri-plugin = { version = "2.8.0", features = ["build"] }
+
+[dependencies]
+tauri = { version = "2.13.0", features = [] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+thiserror = "2.0.21"
+log = "0.4.35"
+
+[dev-dependencies]
+tempfile = "3.27.0"
+
+[lints]
+workspace = true

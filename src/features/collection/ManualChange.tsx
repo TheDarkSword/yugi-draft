@@ -59,7 +59,7 @@ export function ManualChange({ onDone }: { onDone: () => Promise<void> }) {
   const owned = card?.qty ?? 0;
 
   return (
-    <Panel title={t("collection.manualTitle")}>
+    <Panel title={t("collection.manualTitle")} tutorial="manual-change">
       <p className={styles.muted}>{t("collection.manualHint")}</p>
       <form className={styles.manual} onSubmit={submit}>
         {card ? (

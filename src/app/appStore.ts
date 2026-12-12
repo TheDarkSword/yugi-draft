@@ -13,9 +13,11 @@ type AppState = {
   overview: CollectionOverview | null;
   hasProfile: boolean | null;
   notice: Notice | null;
+  pendingImport: string | null;
   analysisFocus: "hand" | "stats";
   openAnalysis: (focus: "hand" | "stats") => void;
   navigate: (route: Route) => void;
+  requestImport: (path: string) => void;
   refresh: () => Promise<void>;
   showNotice: (text: string | null, action?: Notice["action"]) => void;
 };
@@ -26,9 +28,11 @@ export const useAppStore = create<AppState>((set) => ({
   overview: null,
   hasProfile: null,
   notice: null,
+  pendingImport: null,
   analysisFocus: "hand",
   openAnalysis: (analysisFocus) => set({ route: "analysis", analysisFocus, notice: null }),
   navigate: (route) => set({ route, notice: null }),
+  requestImport: (pendingImport) => set({ pendingImport, route: "import", notice: null }),
   showNotice: (text, action) =>
     set({ notice: text === null ? null : action ? { text, action } : { text } }),
   refresh: async () => {

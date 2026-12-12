@@ -11,6 +11,7 @@ Desktop deck builder for the Yu-Gi-Oh! **Progression Series**: open boxes on the
 - **Deck builder** with the same rules as the MDPro3 engine: owned copies, banlist limits, cards "treated as" another; drag and drop, undo/redo and keyboard shortcuts.
 - Instant **search and filters** over about 15,000 cards, with Master Duel rarities.
 - **Test hand, deck statistics** and opening hand **odds**.
+- **Guided tutorial** by Vael, an animated knight who shows every section on a practice profile, without touching your data.
 - **`.ydk` export** that MDPro3 loads, and loading a `.ydk` as a deck.
 - Card texts **in Italian** (the same as MDPro3) or English; interface in Italian or English.
 - Works **offline** after the first download; automatic backups, image integrity check and signed **automatic updates**.
@@ -32,12 +33,13 @@ Requirements: Node.js 26, pnpm 11, stable Rust (1.100 or later) and the [Tauri 2
 pnpm install
 pnpm tauri dev                                    # run the program in development
 pnpm test                                         # frontend tests
-cargo test --manifest-path src-tauri/Cargo.toml   # Rust tests
+cargo test --workspace                            # Rust tests
 pnpm lint && pnpm typecheck
 ```
 
 - `src/`: React and TypeScript interface.
 - `src-tauri/`: Rust backend (catalog, search, collections, decks, banlists, images, updates).
+- `crates/tauri-plugin-tutorial/`: reusable tutorial plugin for Tauri apps, with progress saved in Rust and the step engine and overlay in TypeScript and React.
 - Types shared between Rust and TypeScript are generated with [ts-rs](https://github.com/Aleph-Alpha/ts-rs) in `src/shared/bindings/`.
 
 ## Data sources

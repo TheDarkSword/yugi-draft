@@ -3,6 +3,10 @@
 !/.githooks/
 !/src/
 !/src-tauri/
+!/crates/
+!/.cargo/
+!/Cargo.toml
+!/Cargo.lock
 !/index.html
 !/package.json
 !/pnpm-lock.yaml
@@ -35,6 +39,7 @@
 
 node_modules/
 dist/
+/target/
 /src-tauri/target/
 /src-tauri/gen/
 *.log

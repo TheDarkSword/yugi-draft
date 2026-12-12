@@ -8,6 +8,7 @@ import { ImportScreen } from "../features/import/ImportScreen";
 import { ProfilesScreen } from "../features/profiles/ProfilesScreen";
 import { SettingsScreen } from "../features/settings/SettingsScreen";
 import { SyncBadge } from "../features/sync/SyncBadge";
+import { TutorialHost } from "../features/tutorial/TutorialHost";
 import { useUpdateStore } from "../features/updates/updateStore";
 import type { SyncStatus } from "../shared/bindings/SyncStatus";
 import { usePreferences } from "../shared/preferences";
@@ -46,7 +47,7 @@ export function Shell({ status }: { status: SyncStatus }) {
       {route === "analysis" && hasProfile ? (
         <AnalysisHeader />
       ) : (
-        <header className={styles.header}>
+        <header className={styles.header} data-tutorial="header">
           <div className={styles.brand}>
             <svg
               width="26"
@@ -144,7 +145,7 @@ export function Shell({ status }: { status: SyncStatus }) {
           </button>
         </div>
       )}
-      <main className={styles.main}>
+      <main key={profile?.id ?? 0} className={styles.main}>
         {route === "settings" ? (
           <SettingsScreen />
         ) : route === "analysis" && hasProfile ? (
@@ -159,6 +160,7 @@ export function Shell({ status }: { status: SyncStatus }) {
           <DeckBuilder />
         )}
       </main>
+      <TutorialHost />
     </div>
   );
 }

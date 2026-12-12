@@ -67,7 +67,7 @@ export function CollectionScreen() {
   return (
     <Columns>
       <div className={styles.stack}>
-        <Panel title={t("collection.history")}>
+        <Panel title={t("collection.history")} tutorial="history">
           <ErrorMessage error={history.error ?? error} />
           <ol className={styles.history}>
             {(history.data ?? []).map((entry) =>
@@ -105,7 +105,7 @@ export function CollectionScreen() {
       </div>
 
       <div className={styles.stack}>
-        <Panel title={t("collection.title")}>
+        <Panel title={t("collection.title")} tutorial="collection-stats">
           <div className={styles.stats}>
             <Stat value={overview.total} label={t("collection.total")} />
             <Stat value={overview.distinct} label={t("collection.distinct")} />
@@ -123,6 +123,7 @@ export function CollectionScreen() {
         </Panel>
         {shownEntry ? (
           <Panel
+            tutorial="collection-cards"
             title={t("collection.importTitle", {
               episode: shownEntry.episode,
               set: shownEntry.setName ?? "",
@@ -143,6 +144,7 @@ export function CollectionScreen() {
         ) : (
           latestEntry && (
             <Panel
+              tutorial="collection-cards"
               title={t("collection.newTitle", {
                 episode: latestEntry.episode,
                 set: latestEntry.setName ?? "",
@@ -192,11 +194,12 @@ function ImportItem({
         {entry.note && ` · ${t("collection.note", { note: entry.note })}`}
       </span>
       <div className={styles.itemActions}>
-        <Button variant="ghost" aria-pressed={shown} onClick={onShow}>
+        <Button variant="ghost" aria-pressed={shown} onClick={onShow} data-tutorial="history-show">
           {shown ? t("collection.hideCards") : t("collection.showCards")}
         </Button>
         <Button
           variant="ghost"
+          data-tutorial="history-undo"
           onClick={async () => setImpact(await commands.importUndoImpact(entry.id))}
         >
           {t("collection.undoImport")}

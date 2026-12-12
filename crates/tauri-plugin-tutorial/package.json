@@ -1,0 +1,31 @@
+{
+  "name": "tauri-plugin-tutorial",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./guest-js/index.ts",
+    "./react": "./guest-js/react/index.ts"
+  },
+  "peerDependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@tauri-apps/api": "2.13.0",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

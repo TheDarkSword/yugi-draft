@@ -402,3 +402,42 @@
 .brand .muted {
   font: 500 12.5px / 1 var(--font-body);
 }
+
+.chapters {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chapters li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  padding: 0 2px 0 12px;
+  border-radius: 8px;
+  background: var(--pill);
+}
+
+.chapters button {
+  padding: 7px 12px;
+}
+
+.chapterNumber {
+  width: 16px;
+  color: var(--accent);
+  font: 700 16px / 1 var(--font-display);
+}
+
+.chapterTitle {
+  flex: 1;
+  font: 600 13px / 1.3 var(--font-body);
+}
+
+.chapterDone {
+  color: var(--valid);
+  font: 600 12px / 1 var(--font-body);
+}

@@ -33,7 +33,7 @@ export function DeckColumn() {
           <h2>{t("deck.emptyTitle")}</h2>
           <p>{t("deck.emptyBody")}</p>
           <div>
-            <Button variant="primary" onClick={actions.newDeck}>
+            <Button variant="primary" onClick={actions.newDeck} data-tutorial="deck-new">
               {t("deck.new")}
             </Button>
             <Button onClick={() => void actions.loadYdk()}>{t("deck.load")}</Button>

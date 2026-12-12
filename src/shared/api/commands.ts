@@ -24,6 +24,9 @@ import type { OwnedCard } from "../bindings/OwnedCard";
 import type { Preferences } from "../bindings/Preferences";
 import type { Profile } from "../bindings/Profile";
 import type { Query } from "../bindings/Query";
+import type { Sandbox } from "../bindings/Sandbox";
+import type { SandboxNames } from "../bindings/SandboxNames";
+import type { SandboxStage } from "../bindings/SandboxStage";
 import type { SearchFacets } from "../bindings/SearchFacets";
 import type { SearchResult } from "../bindings/SearchResult";
 import type { Sections } from "../bindings/Sections";
@@ -91,6 +94,10 @@ export const commands = {
     invoke<ExportResult>("deck_export", { deckId, overwrite }),
   deckExportTo: (deckId: number, path: string) =>
     invoke<string>("deck_export_to", { deckId, path }),
+
+  tutorialSandbox: (stage: SandboxStage, names: SandboxNames) =>
+    invoke<Sandbox>("tutorial_sandbox", { until: stage, names }),
+  tutorialSandboxClose: () => invoke<void>("tutorial_sandbox_close"),
 
   exportSettings: () => invoke<ExportSettings>("export_settings"),
   exportFolderSet: (folder: string | null) =>

@@ -254,6 +254,11 @@ pub fn start(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     let state = app.state::<AppState>();
     match UserStore::open(&paths.user_db(), &paths.backups()) {
         Ok(user) => {
+            match user.write(crate::tutorial::close) {
+                Ok(true) => log::info!("tutorial practice profile removed"),
+                Ok(false) => {}
+                Err(err) => log::warn!("tutorial practice profile: {err}"),
+            }
             let _ = state.user.set(Arc::new(user));
         }
         Err(err) => {

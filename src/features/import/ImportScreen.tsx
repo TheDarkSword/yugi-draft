@@ -22,6 +22,7 @@ const fileName = (path: string) => path.split(/[\\/]/).pop() ?? path;
 export function ImportScreen() {
   const { t, i18n } = useTranslation();
   const { profile, refresh, navigate, showNotice } = useAppStore();
+  const pending = useAppStore((state) => state.pendingImport);
   const [path, setPath] = useState<string | null>(null);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [setName, setSetName] = useState<string | null>(null);
@@ -67,6 +68,12 @@ export function ImportScreen() {
     return () => stop?.();
   }, [load]);
 
+  useEffect(() => {
+    if (!pending) return;
+    useAppStore.setState({ pendingImport: null });
+    void load(pending);
+  }, [pending, load]);
+
   const choose = async () => {
     const picked = await open({
       multiple: false,
@@ -103,13 +110,18 @@ export function ImportScreen() {
     <Panel title={t("import.title")}>
       {profile && <p className={styles.muted}>{t("import.profile", { name: profile.name })}</p>}
       {!preview && (
-        <ol className={styles.steps}>
+        <ol className={styles.steps} data-tutorial="import-steps">
           <li>{t("import.step1")}</li>
           <li>{t("import.step2")}</li>
           <li>{t("import.step3")}</li>
         </ol>
       )}
-      <div className={styles.drop} data-dragging={dragging} data-loaded={preview !== null}>
+      <div
+        className={styles.drop}
+        data-dragging={dragging}
+        data-loaded={preview !== null}
+        data-tutorial="import-drop"
+      >
         {preview && path ? (
           <div className={styles.file}>
             <strong>{fileName(path)}</strong>
@@ -132,7 +144,7 @@ export function ImportScreen() {
 
       {preview && (
         <>
-          <fieldset className={styles.sets}>
+          <fieldset className={styles.sets} data-tutorial="import-set">
             <legend>{t("import.set")}</legend>
             {preview.sets.map((set) => (
               <label key={set.name} className={styles.set} data-checked={set.name === setName}>
@@ -157,7 +169,7 @@ export function ImportScreen() {
             )}
           </fieldset>
 
-          <div className={styles.row}>
+          <div className={styles.row} data-tutorial="import-details">
             <div className={styles.field}>
               <span>{t("import.episode")}</span>
               <NumberField
@@ -184,7 +196,12 @@ export function ImportScreen() {
             <Button onClick={() => navigate("collection")} disabled={busy}>
               {t("common.cancel")}
             </Button>
-            <Button variant="primary" onClick={confirm} disabled={busy}>
+            <Button
+              variant="primary"
+              onClick={confirm}
+              disabled={busy}
+              data-tutorial="import-confirm"
+            >
               {t("import.confirm", { cards: preview.copies })}
             </Button>
           </div>
@@ -198,7 +215,7 @@ export function ImportScreen() {
   return (
     <Columns>
       {form}
-      <Panel title={t("import.preview")}>
+      <Panel title={t("import.preview")} tutorial="import-preview">
         <p className={styles.muted}>{t("import.previewHint")}</p>
         <div className={styles.stats}>
           <Stat value={preview.copies} label={t("import.stats.copies")} />

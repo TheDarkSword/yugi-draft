@@ -75,7 +75,7 @@ export function ExportButton() {
 
   return (
     <>
-      <div className={styles.split}>
+      <div className={styles.split} data-tutorial="deck-export">
         <button type="button" className={styles.exportMain} onClick={() => go("folder")}>
           <svg
             width="16"

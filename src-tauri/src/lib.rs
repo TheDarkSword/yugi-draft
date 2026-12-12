@@ -10,12 +10,13 @@ pub mod profiles;
 pub mod search;
 pub mod sync;
 pub mod text;
+pub mod tutorial;
 pub mod views;
 pub mod ydk;
 
 use std::{sync::OnceLock, time::Instant};
 
-use tauri::Manager;
+use tauri::{Manager, path::BaseDirectory};
 use tauri_plugin_log::{RotationStrategy, log::LevelFilter};
 
 static LAUNCHED: OnceLock<Instant> = OnceLock::new();
@@ -58,6 +59,11 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        .plugin(
+            tauri_plugin_tutorial::Builder::new()
+                .base_directory(BaseDirectory::AppLocalData)
+                .build(),
+        )
         .manage(sync::AppState::default())
         .register_asynchronous_uri_scheme_protocol("card", |ctx, request, responder| {
             let app = ctx.app_handle().clone();
@@ -120,7 +126,9 @@ pub fn run() {
             commands::settings::export_folder_set,
             commands::settings::reveal_export,
             commands::settings::preferences,
-            commands::settings::preferences_set
+            commands::settings::preferences_set,
+            commands::tutorial::tutorial_sandbox,
+            commands::tutorial::tutorial_sandbox_close
         ])
         .build(tauri::generate_context!())
         .expect("failed to build Tauri");

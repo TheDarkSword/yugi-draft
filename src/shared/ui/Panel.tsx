@@ -1,11 +1,20 @@
 import type { ReactNode } from "react";
 import styles from "./Panel.module.css";
 
-type Props = { title?: string; actions?: ReactNode; children: ReactNode; className?: string };
+type Props = {
+  title?: string;
+  actions?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  tutorial?: string;
+};
 
-export function Panel({ title, actions, children, className }: Props) {
+export function Panel({ title, actions, children, className, tutorial }: Props) {
   return (
-    <section className={[styles.panel, className].filter(Boolean).join(" ")}>
+    <section
+      className={[styles.panel, className].filter(Boolean).join(" ")}
+      data-tutorial={tutorial}
+    >
       {(title || actions) && (
         <header className={styles.header}>
           {title && <h2 className={styles.title}>{title}</h2>}

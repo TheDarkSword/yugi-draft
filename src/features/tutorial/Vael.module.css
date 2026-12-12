@@ -1,0 +1,120 @@
+.vael {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.aura {
+  animation: aura 5s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.breath {
+  animation: breath 3.4s ease-in-out infinite;
+  transform-box: view-box;
+  transform-origin: 150px 436px;
+}
+
+.cape {
+  animation: cape 4.6s ease-in-out infinite;
+  transform-box: view-box;
+  transform-origin: 150px 262px;
+}
+
+.veins {
+  animation: glow 2.8s ease-in-out infinite;
+}
+
+.eyes {
+  animation:
+    blink 5.5s infinite,
+    glow 2.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.shine {
+  animation: shine 5s ease-in-out infinite;
+}
+
+.head {
+  transform-box: view-box;
+  transform-origin: 150px 250px;
+}
+
+.vael[data-speaking] .head {
+  animation: talk 0.42s ease-in-out infinite alternate;
+}
+
+.vael[data-paused] .head {
+  animation-play-state: paused;
+}
+
+@keyframes aura {
+  50% {
+    opacity: 0.6;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes breath {
+  50% {
+    transform: translateY(-3px) scaleY(1.01);
+  }
+}
+
+@keyframes cape {
+  50% {
+    transform: skewX(-2deg);
+  }
+}
+
+@keyframes glow {
+  50% {
+    opacity: 0.62;
+  }
+}
+
+@keyframes blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes shine {
+  0%,
+  55% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-120px);
+  }
+}
+
+@keyframes talk {
+  from {
+    transform: rotate(-1.5deg);
+  }
+  to {
+    transform: rotate(1.5deg) translateY(-1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aura,
+  .breath,
+  .cape,
+  .veins,
+  .eyes,
+  .shine,
+  .vael[data-speaking] .head {
+    animation: none;
+  }
+}

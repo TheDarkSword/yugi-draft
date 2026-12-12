@@ -10,6 +10,7 @@ import { usePreferences } from "../../shared/preferences";
 import { Button } from "../../shared/ui/Button";
 import { ErrorMessage } from "../../shared/ui/ErrorMessage";
 import { Segmented } from "../../shared/ui/Segmented";
+import { TutorialSection } from "../tutorial/TutorialSection";
 import { type UpdateStatus, useUpdateStore } from "../updates/updateStore";
 import { BackupsSection } from "./BackupsSection";
 import { DataSection } from "./DataSection";
@@ -69,10 +70,13 @@ export function SettingsScreen() {
         </section>
         <Updates />
       </div>
-      <DataSection />
+      <div className={styles.column}>
+        <DataSection />
+        <InfoSection />
+      </div>
       <div className={styles.column}>
         <BackupsSection />
-        <InfoSection />
+        <TutorialSection />
       </div>
     </div>
   );

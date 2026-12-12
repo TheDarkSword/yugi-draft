@@ -35,6 +35,7 @@ export function DeckBar() {
               className={styles.icon}
               aria-label={t("deck.undo")}
               title={t("deck.undo")}
+              data-tutorial="deck-history"
               disabled={past.length === 0}
               onClick={undo}
             >
@@ -55,6 +56,7 @@ export function DeckBar() {
               className={styles.icon}
               aria-label={t("deck.redo")}
               title={t("deck.redo")}
+              data-tutorial="deck-history"
               disabled={future.length === 0}
               onClick={redo}
             >
@@ -71,7 +73,9 @@ export function DeckBar() {
                 <path d="M20 9H10a6 6 0 000 12h3" />
               </svg>
             </Button>
-            <Button onClick={() => openAnalysis("hand")}>{t("analysis.testHand")}</Button>
+            <Button onClick={() => openAnalysis("hand")} data-tutorial="deck-hand">
+              {t("analysis.testHand")}
+            </Button>
             <Button onClick={() => openAnalysis("stats")}>{t("analysis.stats")}</Button>
             <ExportButton />
           </div>
@@ -102,6 +106,7 @@ function Validity() {
           type="button"
           className={styles.pill}
           data-valid={check.valid}
+          data-tutorial="deck-check"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >

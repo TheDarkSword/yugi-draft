@@ -16,7 +16,7 @@
 
 .ghost {
   position: fixed;
-  z-index: 1000;
+  z-index: 9500;
   top: 0;
   left: 0;
   aspect-ratio: 268 / 391;

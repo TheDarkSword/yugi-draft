@@ -58,7 +58,7 @@ export function ProfilesScreen({ firstProfile }: { firstProfile: boolean }) {
   return (
     <div className={styles.page}>
       <div className={styles.side}>
-        <Panel title={t("profiles.title")}>
+        <Panel title={t("profiles.title")} tutorial="profiles">
           <ErrorMessage error={profiles.error ?? error} />
           <ul className={styles.list}>
             {current.map((profile) => (
@@ -236,7 +236,7 @@ function CreateProfile({
   };
 
   return (
-    <Panel title={first ? t("profiles.firstTitle") : t("profiles.newTitle")}>
+    <Panel title={first ? t("profiles.firstTitle") : t("profiles.newTitle")} tutorial="profile-new">
       {first && <p className={styles.intro}>{t("profiles.firstIntro")}</p>}
       <form className={styles.form} onSubmit={submit}>
         <label className={styles.field}>

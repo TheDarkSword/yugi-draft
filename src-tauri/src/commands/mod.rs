@@ -5,6 +5,7 @@ pub mod decks;
 pub mod profiles;
 pub mod search;
 pub mod settings;
+pub mod tutorial;
 
 use std::sync::Arc;
 

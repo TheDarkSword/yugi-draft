@@ -108,6 +108,7 @@ export function BanlistPanel() {
         {data.effective && (
           <Button
             className={styles.reset}
+            data-tutorial="banlist-reset"
             disabled={changes === 0}
             onClick={() => setResetting(true)}
           >
@@ -139,7 +140,7 @@ export function BanlistPanel() {
           onChange={setQuery}
         />
         {[0, 1, 2].map((limit) => (
-          <span key={limit} className={styles.count}>
+          <span key={limit} className={styles.count} data-tutorial="banlist-count">
             <LimitBadge limit={limit} inline />
             {t(`banlist.counts.${limit}`)} {count(limit)}
           </span>
@@ -157,7 +158,7 @@ export function BanlistPanel() {
           </thead>
           <tbody>
             {shown.map((row) => (
-              <tr key={row.cardId} data-changed={changed(row)}>
+              <tr key={row.cardId} data-changed={changed(row)} data-card={row.cardId}>
                 <th scope="row">{cardName(row, cardsLanguage)}</th>
                 <td>
                   <Segmented<Limit>

@@ -65,7 +65,7 @@ export function SearchPanel() {
   const hits = result?.hits ?? [];
 
   return (
-    <section className={styles.panel} aria-label={t("search.title")}>
+    <section className={styles.panel} aria-label={t("search.title")} data-tutorial="search">
       <div className={styles.searchRow}>
         <TextField
           id={SEARCH_INPUT_ID}
@@ -97,6 +97,7 @@ export function SearchPanel() {
         />
         <Button
           aria-expanded={open}
+          data-tutorial="search-tools"
           onClick={() => setOpen(!open)}
           variant={open ? "primary" : "secondary"}
         >
@@ -105,7 +106,7 @@ export function SearchPanel() {
             : t("search.filters")}
         </Button>
       </div>
-      <div className={styles.options}>
+      <div className={styles.options} data-tutorial="search-tools">
         <Select<SortKey>
           chip
           prefix={t("search.sortLabel")}

@@ -91,6 +91,7 @@ function TestHand() {
       <div className={styles.handActions}>
         <Button
           variant="primary"
+          data-tutorial="hand-shuffle"
           onClick={() => {
             setOrder(shuffle(main));
             setDrawn(hand);

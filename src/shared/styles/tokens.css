@@ -38,4 +38,14 @@
   --font-display: "Rajdhani", sans-serif;
   --font-body: "Inter", sans-serif;
   --radius: 8px;
+
+  --tutorial-accent: var(--accent);
+  --tutorial-accent-hover: var(--accent-hover);
+  --tutorial-on-accent: var(--on-accent);
+  --tutorial-surface: var(--panel-raised);
+  --tutorial-raised: var(--raised);
+  --tutorial-text: var(--text);
+  --tutorial-muted: var(--text-muted);
+  --tutorial-font: var(--font-body);
+  --tutorial-heading-font: var(--font-display);
 }
