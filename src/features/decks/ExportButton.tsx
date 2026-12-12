@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAppStore } from "../../app/appStore";
 import { commands, errorPayload } from "../../shared/api/commands";
+import { useCardLanguage } from "../../shared/i18n/languageStore";
 import { ConfirmDialog } from "../../shared/ui/ConfirmDialog";
 import { Popover } from "../../shared/ui/Popover";
 import styles from "./DeckBar.module.css";
@@ -15,7 +16,8 @@ type Ask = { kind: "invalid"; next: Destination } | { kind: "replace"; path: str
 const safeName = (name: string) => name.replace(/[<>:"/\\|?*]/g, "_").trim() || "deck";
 
 export function ExportButton() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const cardsLanguage = useCardLanguage();
   const showNotice = useAppStore((state) => state.showNotice);
   const check = useDeckStore((state) => state.check);
   const cards = useDeckStore((state) => state.cards);
@@ -145,7 +147,7 @@ export function ExportButton() {
         <p className={styles.dialogText}>{t("deck.exportInvalidBody")}</p>
         <ul className={styles.dialogList}>
           {check?.issues.map((issue) => (
-            <li key={JSON.stringify(issue)}>{issueText(issue, cards, t, i18n.language)}</li>
+            <li key={JSON.stringify(issue)}>{issueText(issue, cards, t, cardsLanguage)}</li>
           ))}
         </ul>
       </ConfirmDialog>

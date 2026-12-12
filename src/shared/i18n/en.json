@@ -462,7 +462,11 @@
     "open": "Open folder",
     "reset": "Restore default",
     "hint": "Then load the deck in MDPro3 with its .ydk import: Yugi-Draft never writes into MDPro3's folders.",
-    "chooseFolder": "Choose the folder for decks"
+    "chooseFolder": "Choose the folder for decks",
+    "language": "LANGUAGE",
+    "interface": "Interface",
+    "cardTexts": "Card names and effects",
+    "languageHint": "Italian names are the same as in MDPro3. Card images are in English, the only ones available; when a card has no translation, English is used."
   },
   "banlist": {
     "title": "BANLIST · {{name}}",

@@ -5,6 +5,7 @@ import type { Range } from "../../shared/bindings/Range";
 import type { SearchFacets } from "../../shared/bindings/SearchFacets";
 import type { SortKey } from "../../shared/bindings/SortKey";
 import { useAsync } from "../../shared/hooks/useAsync";
+import { useCardLanguage } from "../../shared/i18n/languageStore";
 import { Button } from "../../shared/ui/Button";
 import { Combobox } from "../../shared/ui/Combobox";
 import { ErrorMessage } from "../../shared/ui/ErrorMessage";
@@ -47,12 +48,12 @@ function groups(facets: SearchFacets | undefined) {
 }
 
 export function SearchPanel() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { query, result, error, selected, update, clearFilters, select, refresh } =
     useSearchStore();
   const facets = useAsync(() => commands.searchFacets(), []);
   const [open, setOpen] = useState(false);
-  const language = i18n.language === "en" ? "en" : "it";
+  const language = useCardLanguage();
 
   useEffect(() => {
     if (query.language !== language) update({ language });
@@ -88,6 +89,11 @@ export function SearchPanel() {
           clearLabel={t("search.clearText")}
           value={query.text}
           onChange={(text) => update({ text })}
+          onKeyDown={(event) => {
+            if (event.key !== "ArrowDown") return;
+            event.preventDefault();
+            document.querySelector<HTMLElement>('[data-results] [tabindex="0"]')?.focus();
+          }}
         />
         <Button
           aria-expanded={open}

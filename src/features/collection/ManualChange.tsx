@@ -2,6 +2,7 @@ import { type FormEvent, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { commands } from "../../shared/api/commands";
 import type { CardEntry } from "../../shared/bindings/CardEntry";
+import { useCardLanguage } from "../../shared/i18n/languageStore";
 import { Button } from "../../shared/ui/Button";
 import { ErrorMessage } from "../../shared/ui/ErrorMessage";
 import { Panel } from "../../shared/ui/Panel";
@@ -12,7 +13,8 @@ import styles from "./CollectionScreen.module.css";
 const SEARCH_DELAY_MS = 150;
 
 export function ManualChange({ onDone }: { onDone: () => Promise<void> }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const cardsLanguage = useCardLanguage();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<CardEntry[]>([]);
   const [card, setCard] = useState<CardEntry | null>(null);
@@ -63,7 +65,7 @@ export function ManualChange({ onDone }: { onDone: () => Promise<void> }) {
         {card ? (
           <div className={styles.picked}>
             <span>
-              <strong>{cardName(card, i18n.language)}</strong>
+              <strong>{cardName(card, cardsLanguage)}</strong>
               <span className={styles.muted}> · {t("collection.owned", { count: owned })}</span>
             </span>
             <Button variant="ghost" onClick={() => setCard(null)}>
@@ -84,7 +86,7 @@ export function ManualChange({ onDone }: { onDone: () => Promise<void> }) {
                 {results.map((found) => (
                   <li key={found.id}>
                     <button type="button" onClick={() => setCard(found)}>
-                      <span>{cardName(found, i18n.language)}</span>
+                      <span>{cardName(found, cardsLanguage)}</span>
                       <span className={styles.muted}>
                         {t("collection.owned", { count: found.qty })}
                       </span>

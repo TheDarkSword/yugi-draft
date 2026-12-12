@@ -6,6 +6,7 @@ import type { CardDetail as Detail } from "../../shared/bindings/CardDetail";
 import type { OwnedCard } from "../../shared/bindings/OwnedCard";
 import { cardImageUrl } from "../../shared/cardImage";
 import { useAsync } from "../../shared/hooks/useAsync";
+import { useCardLanguage } from "../../shared/i18n/languageStore";
 import { Button } from "../../shared/ui/Button";
 import { ErrorMessage } from "../../shared/ui/ErrorMessage";
 import { useSearchStore } from "../search/searchStore";
@@ -43,8 +44,9 @@ export function CardDetail({ id }: { id: number | null }) {
 }
 
 function Content({ card }: { card: OwnedCard }) {
-  const { t, i18n } = useTranslation();
-  const en = i18n.language === "en";
+  const { t } = useTranslation();
+  const cardsLanguage = useCardLanguage();
+  const en = cardsLanguage === "en";
   const { detail } = card;
   const name = en ? detail.nameEn : (detail.nameIt ?? detail.nameEn);
   const description = en ? detail.descEn : (detail.descIt ?? detail.descEn);
@@ -77,7 +79,11 @@ function Content({ card }: { card: OwnedCard }) {
 
   return (
     <>
-      <div className={styles.art}>
+      <div
+        key={detail.id}
+        className={styles.art}
+        data-shine={rarity === "SR" || rarity === "UR" ? rarity : undefined}
+      >
         <img src={cardImageUrl(detail.id, "full")} alt={name} />
         <span className={styles.badge} data-rarity={rarity}>
           {rarity}

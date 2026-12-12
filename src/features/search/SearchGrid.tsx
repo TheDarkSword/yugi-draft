@@ -1,9 +1,10 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { useLayoutEffect, useRef, useState } from "react";
+import { type KeyboardEvent, memo, useCallback, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { SearchHit } from "../../shared/bindings/SearchHit";
 import { CardTile } from "../cards/CardTile";
 import { useCardName } from "../cards/cardNames";
+import { arrowTarget, focusCard } from "../cards/gridKeys";
 import { useDeckStore, useDeckUsage } from "../decks/deckStore";
 import { onRightClick } from "../decks/doubleRightClick";
 import { startCardDrag } from "../decks/drag";
@@ -45,8 +46,24 @@ export function SearchGrid({ hits, selected, onSelect }: Props) {
     virtualizer.measure();
   }, [virtualizer, rowHeight]);
 
+  const tabbable = Math.max(
+    0,
+    hits.findIndex((hit) => hit.id === selected),
+  );
+  const onKeyDown = useCallback(
+    (event: KeyboardEvent) => {
+      const next = arrowTarget(event, columns, hits.length);
+      const hit = next === null ? undefined : hits[next];
+      if (next === null || !hit) return;
+      onSelect(hit.id);
+      virtualizer.scrollToIndex(Math.floor(next / columns));
+      focusCard(scroller.current, next);
+    },
+    [columns, hits, onSelect, virtualizer],
+  );
+
   return (
-    <div ref={scroller} className={styles.scroller}>
+    <div ref={scroller} className={styles.scroller} data-results>
       <div className={styles.canvas} style={{ height: virtualizer.getTotalSize() }}>
         {virtualizer.getVirtualItems().map((row) => (
           <div
@@ -58,9 +75,12 @@ export function SearchGrid({ hits, selected, onSelect }: Props) {
               height: rowHeight - GAP,
             }}
           >
-            {hits.slice(row.index * columns, (row.index + 1) * columns).map((hit) => (
+            {hits.slice(row.index * columns, (row.index + 1) * columns).map((hit, column) => (
               <HitTile
                 key={hit.id}
+                index={row.index * columns + column}
+                tabbable={row.index * columns + column === tabbable}
+                onKeyDown={onKeyDown}
                 hit={hit}
                 used={used.get(hit.id) ?? 0}
                 selected={hit.id === selected}
@@ -74,13 +94,19 @@ export function SearchGrid({ hits, selected, onSelect }: Props) {
   );
 }
 
-function HitTile({
+const HitTile = memo(function HitTile({
   hit,
+  index,
+  tabbable,
+  onKeyDown,
   used,
   selected,
   onSelect,
 }: {
   hit: SearchHit;
+  index: number;
+  tabbable: boolean;
+  onKeyDown: (event: KeyboardEvent) => void;
   used: number;
   selected: boolean;
   onSelect: (id: number) => void;
@@ -99,6 +125,9 @@ function HitTile({
       limit={hit.limit}
       dimmed={hit.qty === 0}
       selected={selected}
+      index={index}
+      tabIndex={tabbable ? 0 : -1}
+      onKeyDown={onKeyDown}
       counter={
         hit.qty === 0
           ? { text: t("search.notOwned"), muted: true }
@@ -113,4 +142,4 @@ function HitTile({
       onPointerDown={(event) => startCardDrag(event, hit.id, null, () => onSelect(hit.id))}
     />
   );
-}
+});

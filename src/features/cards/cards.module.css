@@ -76,7 +76,7 @@ button.tile {
   background: #d11f33;
   color: #fff;
   font: 700 12px / 1 var(--font-display);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 50%);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 50%);
 }
 
 .tile[data-problem="over"] .problem {
@@ -109,8 +109,9 @@ button.tile:focus-visible {
   font: 700 11px / 1 var(--font-display);
   letter-spacing: 0.04em;
   text-align: center;
-  text-shadow: 0 1px 1px rgb(0 0 0 / 55%);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 25%);
+  text-shadow: 0 1px 0 rgb(0 0 0 / 55%);
+  outline: 1px solid rgb(255 255 255 / 25%);
+  outline-offset: -1px;
 }
 
 .rarity[data-rarity="N"] {
@@ -157,7 +158,7 @@ button.tile:focus-visible {
   background: #d11f33;
   color: #fff;
   font: 700 11px / 1 var(--font-display);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 50%);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 50%);
 }
 
 .limit[data-inline="true"] {
@@ -167,4 +168,50 @@ button.tile:focus-visible {
 
 .limit[data-limit="0"] {
   background: linear-gradient(135deg, #d11f33 43%, #fff 43%, #fff 57%, #d11f33 57%);
+}
+
+button.tile[data-shine]:hover::before,
+.tile[data-shine][data-selected="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    115deg,
+    transparent 40%,
+    rgb(255 240 210 / 22%) 50%,
+    transparent 60%
+  );
+  background-position: -70% 0;
+  background-size: 300% 100%;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: shine 1.4s ease-out 1;
+}
+
+button.tile[data-shine="UR"]:hover::before,
+.tile[data-shine="UR"][data-selected="true"]::before {
+  background-image: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgb(200 160 255 / 16%) 46%,
+    rgb(235 220 255 / 24%) 50%,
+    rgb(170 140 255 / 16%) 54%,
+    transparent 62%
+  );
+}
+
+@keyframes shine {
+  from {
+    background-position: 170% 0;
+  }
+
+  to {
+    background-position: -70% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile[data-shine]::before {
+    display: none;
+  }
 }

@@ -7,6 +7,7 @@ import { commands } from "../../shared/api/commands";
 import type { ImportPreview } from "../../shared/bindings/ImportPreview";
 import type { RarityCounts } from "../../shared/bindings/RarityCounts";
 import { formatDate, formatMonth } from "../../shared/format";
+import { useCardLanguage } from "../../shared/i18n/languageStore";
 import { Button } from "../../shared/ui/Button";
 import { ErrorMessage } from "../../shared/ui/ErrorMessage";
 import { NumberField } from "../../shared/ui/NumberField";
@@ -214,6 +215,7 @@ export function ImportScreen() {
 
 function Checks({ preview }: { preview: ImportPreview }) {
   const { t, i18n } = useTranslation();
+  const cardsLanguage = useCardLanguage();
   const example = preview.cards.find((c) => c.id === preview.alternativeExample);
   return (
     <ul className={styles.checks}>
@@ -237,7 +239,7 @@ function Checks({ preview }: { preview: ImportPreview }) {
         <li data-tone="ok">
           {t("import.checks.alternatives", {
             count: preview.alternativeCopies,
-            example: example ? cardName(example, i18n.language) : "",
+            example: example ? cardName(example, cardsLanguage) : "",
           })}
         </li>
       )}

@@ -7,6 +7,7 @@ import type { DeckImpact } from "../../shared/bindings/DeckImpact";
 import type { HistoryEntry } from "../../shared/bindings/HistoryEntry";
 import { formatDate } from "../../shared/format";
 import { useAsync } from "../../shared/hooks/useAsync";
+import { useCardLanguage } from "../../shared/i18n/languageStore";
 import { Button } from "../../shared/ui/Button";
 import { ConfirmDialog } from "../../shared/ui/ConfirmDialog";
 import { ErrorMessage } from "../../shared/ui/ErrorMessage";
@@ -200,7 +201,8 @@ function ManualItem({
   onUndo: () => void;
 }) {
   const { t, i18n } = useTranslation();
-  const name = card ? cardName(card, i18n.language) : `#${entry.cardId}`;
+  const cardsLanguage = useCardLanguage();
+  const name = card ? cardName(card, cardsLanguage) : `#${entry.cardId}`;
   return (
     <li className={styles.item}>
       <div className={styles.itemHead}>

@@ -6,6 +6,7 @@ import type { BanlistRow } from "../../shared/bindings/BanlistRow";
 import type { BanlistView } from "../../shared/bindings/BanlistView";
 import { normalizeText } from "../../shared/format";
 import { useAsync } from "../../shared/hooks/useAsync";
+import { useCardLanguage } from "../../shared/i18n/languageStore";
 import { Button } from "../../shared/ui/Button";
 import { ConfirmDialog } from "../../shared/ui/ConfirmDialog";
 import { ErrorMessage } from "../../shared/ui/ErrorMessage";
@@ -36,6 +37,7 @@ export function sortRows(rows: BanlistRow[], language: string): BanlistRow[] {
 
 export function BanlistPanel() {
   const { t, i18n } = useTranslation();
+  const cardsLanguage = useCardLanguage();
   const view = useAsync(() => commands.banlistView(), []);
   const [query, setQuery] = useState("");
   const [candidates, setCandidates] = useState<BanlistRow[]>([]);
@@ -66,16 +68,16 @@ export function BanlistPanel() {
   const shown = useMemo(() => {
     const rows = data?.rows ?? [];
     const filter = normalizeText(query.trim());
-    if (!filter) return sortRows(rows, i18n.language);
+    if (!filter) return sortRows(rows, cardsLanguage);
     const matches = rows.filter(
       (row) =>
-        normalizeText(cardName(row, i18n.language)).includes(filter) ||
+        normalizeText(cardName(row, cardsLanguage)).includes(filter) ||
         normalizeText(row.nameEn).includes(filter),
     );
     const listed = new Set(rows.map((row) => row.cardId));
     const others = candidates.filter((row) => !listed.has(row.cardId));
-    return sortRows([...matches, ...others], i18n.language);
-  }, [data, query, candidates, i18n.language]);
+    return sortRows([...matches, ...others], cardsLanguage);
+  }, [data, query, candidates, cardsLanguage]);
 
   const run = async (action: () => Promise<unknown>) => {
     try {
@@ -156,10 +158,10 @@ export function BanlistPanel() {
           <tbody>
             {shown.map((row) => (
               <tr key={row.cardId} data-changed={changed(row)}>
-                <th scope="row">{cardName(row, i18n.language)}</th>
+                <th scope="row">{cardName(row, cardsLanguage)}</th>
                 <td>
                   <Segmented<Limit>
-                    label={t("banlist.statusOf", { name: cardName(row, i18n.language) })}
+                    label={t("banlist.statusOf", { name: cardName(row, cardsLanguage) })}
                     value={row.limit}
                     options={limits.map((limit) => ({
                       value: limit,

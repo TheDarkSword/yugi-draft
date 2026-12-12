@@ -135,6 +135,7 @@
   display: grid;
   gap: 8px;
   width: 100%;
+  will-change: transform;
 }
 
 .filters {

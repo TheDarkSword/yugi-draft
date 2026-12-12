@@ -8,9 +8,11 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import type { Section } from "../../shared/bindings/Section";
+import { useCardLanguage } from "../../shared/i18n/languageStore";
 import { Button } from "../../shared/ui/Button";
 import { CardTile } from "../cards/CardTile";
 import { cardName } from "../cards/cardName";
+import { arrowTarget, focusCard } from "../cards/gridKeys";
 import { useSearchStore } from "../search/searchStore";
 import styles from "./DeckColumn.module.css";
 import { MAIN_MIN, mainCounts, SECTION_MAX, type Slot, slotProblems } from "./deckRules";
@@ -95,7 +97,8 @@ function Zone({
   columns: number;
   cardWidth: number | null;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const cardsLanguage = useCardLanguage();
   const sections = useDeckStore((state) => state.sections);
   const cards = useDeckStore((state) => state.cards);
   const removeSlot = useDeckStore((state) => state.removeSlot);
@@ -107,6 +110,9 @@ function Zone({
 
   const ids = sections[section];
   const main = section === "main";
+  const grid = useRef<HTMLDivElement>(null);
+  const selectedIndex = ids.indexOf(selected ?? -1);
+  const tabbable = Math.max(selectedIndex, 0);
   const empty = Math.max(0, (main ? MAIN_MIN : SECTION_MAX[section]) - ids.length);
   const bad = main
     ? ids.length < MAIN_MIN || ids.length > SECTION_MAX.main
@@ -124,9 +130,16 @@ function Zone({
         void drop(id, slot, slot.section === "side" ? "deck" : "side");
       }),
     onKeyDown: (event: KeyboardEvent) => {
-      if (event.key !== "Delete" && event.key !== "Backspace") return;
-      event.preventDefault();
-      removeSlot(slot);
+      if (event.key === "Delete" || event.key === "Backspace") {
+        event.preventDefault();
+        removeSlot(slot);
+        return;
+      }
+      const next = arrowTarget(event, columns, ids.length);
+      const target = next === null ? undefined : ids[next];
+      if (next === null || target === undefined) return;
+      select(target, section);
+      focusCard(grid.current, next);
     },
   });
 
@@ -150,6 +163,7 @@ function Zone({
         )}
       </div>
       <div
+        ref={grid}
         className={styles.grid}
         data-main={main}
         style={{
@@ -161,7 +175,7 @@ function Zone({
       >
         {copies(ids).map(({ id, index, key }) => {
           const card = cards[id];
-          const name = card ? cardName(card, i18n.language) : undefined;
+          const name = card ? cardName(card, cardsLanguage) : undefined;
           const problem = problems[section][index] ?? null;
           const note =
             problem === "missing"
@@ -178,6 +192,8 @@ function Zone({
               rarity={card?.rarity ?? null}
               limit={card?.limit ?? null}
               selected={id === selected}
+              index={index}
+              tabIndex={index === tabbable ? 0 : -1}
               problem={problem}
               accessibleName={note ? `${name ?? `#${id}`} · ${note}` : name}
               onPointerDown={(event) =>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAppStore } from "../../app/appStore";
+import { useCardLanguage } from "../../shared/i18n/languageStore";
 import { Button } from "../../shared/ui/Button";
 import { NumberField } from "../../shared/ui/NumberField";
 import { Segmented } from "../../shared/ui/Segmented";
@@ -42,7 +43,8 @@ export function AnalysisScreen() {
 }
 
 function TestHand() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const cardsLanguage = useCardLanguage();
   const main = useDeckStore((state) => state.sections.main);
   const cards = useDeckStore((state) => state.cards);
   const [second, setSecond] = useState(false);
@@ -76,10 +78,10 @@ function TestHand() {
       <ol className={styles.hand}>
         {shown.map((id, index) => {
           const card = cards[id];
-          const name = card ? cardName(card, i18n.language) : `#${id}`;
+          const name = card ? cardName(card, cardsLanguage) : `#${id}`;
           return (
             // biome-ignore lint/suspicious/noArrayIndexKey: a hand can hold copies of the same card
-            <li key={`${index}-${id}`}>
+            <li key={`${index}-${id}`} style={{ animationDelay: `${Math.min(index, 6) * 60}ms` }}>
               <CardTile id={id} name={name} rarity={card?.rarity ?? null} />
               <span className={styles.caption}>{name}</span>
             </li>
@@ -292,6 +294,7 @@ function names(ids: number[], cards: Cards, language: string): string {
 
 function Odds() {
   const { t, i18n } = useTranslation();
+  const cardsLanguage = useCardLanguage();
   const deckId = useDeckStore((state) => state.deckId);
   const main = useDeckStore((state) => state.sections.main);
   const cards = useDeckStore((state) => state.cards);
@@ -353,7 +356,7 @@ function Odds() {
         </thead>
         <tbody>
           {rows.map((row, index) => {
-            const list = names(row.cards, cards, i18n.language);
+            const list = names(row.cards, cards, cardsLanguage);
             const label = row.min > 1 ? t("analysis.atLeast", { cards: list, min: row.min }) : list;
             return (
               // biome-ignore lint/suspicious/noArrayIndexKey: rows are only added or removed, never reordered
@@ -401,7 +404,8 @@ function Odds() {
 }
 
 function AddOdds({ onAdd, onCancel }: { onAdd: (row: OddsRow) => void; onCancel: () => void }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const cardsLanguage = useCardLanguage();
   const main = useDeckStore((state) => state.sections.main);
   const cards = useDeckStore((state) => state.cards);
   const [picked, setPicked] = useState<number[]>([]);
@@ -424,7 +428,7 @@ function AddOdds({ onAdd, onCancel }: { onAdd: (row: OddsRow) => void; onCancel:
               aria-pressed={on}
               onClick={() => setPicked(on ? picked.filter((p) => p !== id) : [...picked, id])}
             >
-              {card ? cardName(card, i18n.language) : `#${id}`} ×
+              {card ? cardName(card, cardsLanguage) : `#${id}`} ×
               {main.filter((m) => m === id).length}
             </button>
           );

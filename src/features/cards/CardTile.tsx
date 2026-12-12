@@ -1,8 +1,8 @@
 import { type KeyboardEvent, type MouseEvent, type PointerEvent, useState } from "react";
-import { useTranslation } from "react-i18next";
 import type { CardEntry } from "../../shared/bindings/CardEntry";
 import type { Rarity } from "../../shared/bindings/Rarity";
 import { cardImageUrl } from "../../shared/cardImage";
+import { useCardLanguage } from "../../shared/i18n/languageStore";
 import { cardName } from "./cardName";
 import styles from "./cards.module.css";
 import { LimitBadge } from "./LimitBadge";
@@ -19,6 +19,8 @@ export type TileProps = {
   counter?: { text: string; muted: boolean };
   problem?: "missing" | "over" | null;
   accessibleName?: string | undefined;
+  index?: number;
+  tabIndex?: number;
   onClick?: () => void;
   onDoubleClick?: (event: MouseEvent) => void;
   onContextMenu?: (event: MouseEvent) => void;
@@ -37,6 +39,8 @@ export function CardTile({
   counter,
   problem = null,
   accessibleName,
+  index,
+  tabIndex,
   onClick,
   ...handlers
 }: TileProps) {
@@ -52,6 +56,7 @@ export function CardTile({
           src={cardImageUrl(id)}
           alt={label}
           loading="lazy"
+          decoding="async"
           draggable={false}
           onError={() => setMissing(true)}
         />
@@ -79,12 +84,15 @@ export function CardTile({
     "data-dimmed": dimmed,
     "data-selected": selected,
     "data-problem": problem ?? undefined,
+    "data-shine": shownRarity === "SR" || shownRarity === "UR" ? shownRarity : undefined,
+    "data-index": index,
   };
   return onClick ? (
     <button
       type="button"
       {...common}
       {...handlers}
+      tabIndex={tabIndex}
       onClick={onClick}
       aria-pressed={selected}
       aria-label={accessibleName ?? label}
@@ -106,12 +114,12 @@ export function entryTile(card: CardEntry, language: string, showQty = true): Ti
 }
 
 export function CardGrid({ cards, showQty = true }: { cards: CardEntry[]; showQty?: boolean }) {
-  const { i18n } = useTranslation();
+  const cardsLanguage = useCardLanguage();
   return (
     <ul className={styles.grid}>
-      {sortByRarityThenName(cards, i18n.language).map((card) => (
+      {sortByRarityThenName(cards, cardsLanguage).map((card) => (
         <li key={card.id}>
-          <CardTile {...entryTile(card, i18n.language, showQty)} />
+          <CardTile {...entryTile(card, cardsLanguage, showQty)} />
         </li>
       ))}
     </ul>

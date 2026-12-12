@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAppStore } from "../../app/appStore";
+import { useCardLanguage } from "../../shared/i18n/languageStore";
 import { Button } from "../../shared/ui/Button";
 import { Popover } from "../../shared/ui/Popover";
 import styles from "./DeckBar.module.css";
@@ -81,7 +82,8 @@ export function DeckBar() {
 }
 
 function Validity() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const cardsLanguage = useCardLanguage();
   const check = useDeckStore((state) => state.check);
   const cards = useDeckStore((state) => state.cards);
   const preset = useAppStore((state) => state.profile?.preset ?? "unlimited");
@@ -114,7 +116,7 @@ function Validity() {
       ) : (
         <ul>
           {check.issues.map((issue) => (
-            <li key={JSON.stringify(issue)}>{issueText(issue, cards, t, i18n.language)}</li>
+            <li key={JSON.stringify(issue)}>{issueText(issue, cards, t, cardsLanguage)}</li>
           ))}
         </ul>
       )}

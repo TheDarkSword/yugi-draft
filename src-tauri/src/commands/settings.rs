@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, State};
 use ts_rs::TS;
 
@@ -8,6 +8,7 @@ use super::{APP_NAME, ready};
 use crate::{
     error::{AppError, AppResult},
     profiles::{UserStore, settings},
+    search::Language,
     sync::AppState,
 };
 
@@ -97,4 +98,51 @@ pub async fn reveal_export(
         tauri_plugin_opener::open_path(folder, None::<&str>)
     };
     result.map_err(|err| AppError::Io(std::io::Error::other(err.to_string())))
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct LanguageSettings {
+    /// Texts, dates and numbers of the interface.
+    pub ui: Language,
+    /// Card names and effects, also for search and sorting by name.
+    pub cards: Language,
+}
+
+fn language(value: Option<&str>) -> Language {
+    match value {
+        Some("en") => Language::En,
+        _ => Language::It,
+    }
+}
+
+fn tag(language: Language) -> &'static str {
+    match language {
+        Language::It => "it",
+        Language::En => "en",
+    }
+}
+
+#[tauri::command]
+pub async fn language_settings(state: State<'_, AppState>) -> AppResult<LanguageSettings> {
+    let user = ready(state.user())?;
+    Ok(user.read(|conn| {
+        Ok(LanguageSettings {
+            ui: language(settings::get(conn, settings::UI_LANGUAGE)?.as_deref()),
+            cards: language(settings::get(conn, settings::CARD_LANGUAGE)?.as_deref()),
+        })
+    })?)
+}
+
+#[tauri::command]
+pub async fn language_settings_set(
+    state: State<'_, AppState>,
+    languages: LanguageSettings,
+) -> AppResult<()> {
+    let user = ready(state.user())?;
+    Ok(user.write(|tx| {
+        settings::set(tx, settings::UI_LANGUAGE, Some(tag(languages.ui)))?;
+        settings::set(tx, settings::CARD_LANGUAGE, Some(tag(languages.cards)))
+    })?)
 }

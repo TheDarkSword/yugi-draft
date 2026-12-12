@@ -28,6 +28,50 @@
   background: #0b1222;
 }
 
+.art[data-shine]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    115deg,
+    transparent 40%,
+    rgb(255 240 210 / 22%) 50%,
+    transparent 60%
+  );
+  background-position: 170% 0;
+  background-size: 300% 100%;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: shine 1.4s ease-out 1;
+}
+
+.art[data-shine="UR"]::after {
+  background-image: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgb(200 160 255 / 16%) 46%,
+    rgb(235 220 255 / 24%) 50%,
+    rgb(170 140 255 / 16%) 54%,
+    transparent 62%
+  );
+}
+
+@keyframes shine {
+  from {
+    background-position: 170% 0;
+  }
+
+  to {
+    background-position: -70% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art[data-shine]::after {
+    display: none;
+  }
+}
+
 .art img {
   display: block;
   width: 100%;

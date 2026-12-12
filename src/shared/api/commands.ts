@@ -18,6 +18,7 @@ import type { FormatPreset } from "../bindings/FormatPreset";
 import type { HistoryEntry } from "../bindings/HistoryEntry";
 import type { ImportPreview } from "../bindings/ImportPreview";
 import type { ImportRequest } from "../bindings/ImportRequest";
+import type { LanguageSettings } from "../bindings/LanguageSettings";
 import type { OwnedCard } from "../bindings/OwnedCard";
 import type { Profile } from "../bindings/Profile";
 import type { Query } from "../bindings/Query";
@@ -87,6 +88,9 @@ export const commands = {
   exportFolderSet: (folder: string | null) =>
     invoke<ExportSettings>("export_folder_set", { folder }),
   revealExport: (path: string | null) => invoke<void>("reveal_export", { path }),
+  languageSettings: () => invoke<LanguageSettings>("language_settings"),
+  languageSettingsSet: (languages: LanguageSettings) =>
+    invoke<void>("language_settings_set", { languages }),
 } as const;
 
 export const events = {

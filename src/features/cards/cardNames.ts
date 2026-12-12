@@ -1,7 +1,7 @@
 import { useEffect } from "react";
-import { useTranslation } from "react-i18next";
 import { create } from "zustand";
 import { commands } from "../../shared/api/commands";
+import { useCardLanguage } from "../../shared/i18n/languageStore";
 
 const FLUSH_DELAY_MS = 30;
 
@@ -33,9 +33,9 @@ function request(id: number) {
 
 /** Card names arrive in batches for the tiles on screen, instead of with every search result. */
 export function useCardName(id: number): string | undefined {
-  const { i18n } = useTranslation();
+  const language = useCardLanguage();
   const entry = useNames((state) => state.names[id]);
   useEffect(() => request(id), [id]);
   if (!entry) return undefined;
-  return i18n.language === "en" ? entry.en : (entry.it ?? entry.en);
+  return language === "en" ? entry.en : (entry.it ?? entry.en);
 }

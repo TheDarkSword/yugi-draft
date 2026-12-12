@@ -8,6 +8,7 @@ import type { DeckListItem } from "../../shared/bindings/DeckListItem";
 import type { Section } from "../../shared/bindings/Section";
 import type { Sections } from "../../shared/bindings/Sections";
 import { i18n } from "../../shared/i18n";
+import { cardLanguage } from "../../shared/i18n/languageStore";
 import {
   type Blocked,
   type Cards,
@@ -64,9 +65,9 @@ const indexCards = (cards: DeckCard[]): Cards =>
   Object.fromEntries(cards.map((card) => [card.id, card]));
 
 const sorted = (sections: Sections, cards: Cards): Sections => ({
-  main: sortIds(sections.main, cards, i18n.language),
-  extra: sortIds(sections.extra, cards, i18n.language),
-  side: sortIds(sections.side, cards, i18n.language),
+  main: sortIds(sections.main, cards, cardLanguage()),
+  extra: sortIds(sections.extra, cards, cardLanguage()),
+  side: sortIds(sections.side, cards, cardLanguage()),
 });
 
 let saving: Promise<unknown> = Promise.resolve();
@@ -239,7 +240,7 @@ export const useDeckStore = create<DeckState>((set, get) => {
       const section = targetSection(card, side);
       const blocked = whyNot(sections, cards, card, section);
       if (blocked) return blocked;
-      commit(withCard(sections, section, id, cards, i18n.language));
+      commit(withCard(sections, section, id, cards, cardLanguage()));
       return null;
     },
 
@@ -274,7 +275,7 @@ export const useDeckStore = create<DeckState>((set, get) => {
       if (!card || !section || section === from.section) return;
       const without = withoutSlot(sections, from);
       if (without[section].length >= SECTION_MAX[section]) return;
-      commit(withCard(without, section, id, cards, i18n.language));
+      commit(withCard(without, section, id, cards, cardLanguage()));
     },
 
     undo: () => {

@@ -105,7 +105,9 @@ pub fn run() {
             commands::decks::deck_export_to,
             commands::settings::export_settings,
             commands::settings::export_folder_set,
-            commands::settings::reveal_export
+            commands::settings::reveal_export,
+            commands::settings::language_settings,
+            commands::settings::language_settings_set
         ])
         .build(tauri::generate_context!())
         .expect("failed to build Tauri");

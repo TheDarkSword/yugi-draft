@@ -462,7 +462,11 @@
     "open": "Apri cartella",
     "reset": "Ripristina predefinita",
     "hint": "Poi carichi il deck in MDPro3 con la sua funzione di import .ydk: Yugi-Draft non scrive nelle cartelle di MDPro3.",
-    "chooseFolder": "Scegli la cartella per i deck"
+    "chooseFolder": "Scegli la cartella per i deck",
+    "language": "LINGUA",
+    "interface": "Interfaccia",
+    "cardTexts": "Nome ed effetto delle carte",
+    "languageHint": "I nomi italiani sono gli stessi di MDPro3. Le immagini delle carte sono in inglese, le uniche disponibili; se a una carta manca la traduzione si usa l'inglese."
   },
   "banlist": {
     "title": "BANLIST · {{name}}",
