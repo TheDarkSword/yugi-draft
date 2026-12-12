@@ -15,7 +15,7 @@ use rusqlite::Connection;
 
 use crate::db;
 
-pub use backup::BackupReason;
+pub use backup::{BackupFile, BackupReason};
 
 const MIGRATIONS: &[&str] = &["
 CREATE TABLE profiles(
@@ -138,6 +138,30 @@ impl UserStore {
         backup::create(&self.lock(), &self.backups, reason)
     }
 
+    pub fn backups(&self) -> UserResult<Vec<BackupFile>> {
+        Ok(backup::list(&self.backups)?)
+    }
+
+    /// Saves the current state first, so a restore can be undone too. Older backups are brought up
+    /// to the current schema.
+    pub fn restore(&self, name: &str) -> UserResult<()> {
+        let chosen = self
+            .backups()?
+            .into_iter()
+            .find(|b| b.name == name)
+            .ok_or(UserError::NotFound("backup"))?;
+        let path = self.backups.join(chosen.name);
+        self.backup(BackupReason::BeforeRestore)?;
+        let mut conn = self.lock();
+        conn.restore(
+            rusqlite::MAIN_DB,
+            &path,
+            None::<fn(rusqlite::backup::Progress)>,
+        )?;
+        db::migrate(&mut conn, MIGRATIONS)?;
+        Ok(())
+    }
+
     fn lock(&self) -> std::sync::MutexGuard<'_, Connection> {
         self.conn.lock().unwrap_or_else(PoisonError::into_inner)
     }
@@ -156,4 +180,96 @@ pub(crate) fn test_store() -> (tempfile::TempDir, UserStore) {
     let store =
         UserStore::open(&dir.path().join("user.sqlite"), &dir.path().join("backups")).unwrap();
     (dir, store)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Every future migration must keep data saved by version 1 of the schema.
+    #[test]
+    fn opens_data_saved_by_the_first_schema() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("user.sqlite");
+        {
+            let mut conn = db::open(&path).unwrap();
+            db::migrate(&mut conn, &MIGRATIONS[..1]).unwrap();
+            conn.execute_batch(
+                "INSERT INTO profiles VALUES (1, 'Progression Edison', 'edison', 1, 1, NULL);
+                 INSERT INTO imports VALUES (1, 1, 1, 'Legend of Blue Eyes', 'LOB', NULL, 'h', 2, 1);
+                 INSERT INTO movements VALUES (1, 1, 1, 89631139, 2, NULL, 1);
+                 INSERT INTO collection VALUES (1, 89631139, 2, 1);
+                 INSERT INTO decks VALUES (1, 1, 'Drago Bianco', NULL, 1, 1);
+                 INSERT INTO deck_cards VALUES (1, 'main', 0, 89631139);
+                 INSERT INTO settings VALUES ('export_folder', '/x');",
+            )
+            .unwrap();
+        }
+        let store = UserStore::open(&path, &dir.path().join("backups")).unwrap();
+        let version: i64 = store
+            .read(|c| Ok(c.pragma_query_value(None, "user_version", |r| r.get(0))?))
+            .unwrap();
+        assert_eq!(version, i64::try_from(MIGRATIONS.len()).unwrap());
+        let profiles = store.read(profile::list).unwrap();
+        assert_eq!(profiles[0].name, "Progression Edison");
+        assert_eq!((profiles[0].cards, profiles[0].decks), (2, 1));
+        assert_eq!(
+            store
+                .read(|c| settings::get(c, settings::EXPORT_FOLDER))
+                .unwrap()
+                .as_deref(),
+            Some("/x")
+        );
+        assert!(
+            dir.path()
+                .join("backups")
+                .read_dir()
+                .unwrap()
+                .next()
+                .is_some()
+        );
+    }
+
+    #[test]
+    fn restores_a_backup_after_saving_the_current_state() {
+        let (_dir, store) = test_store();
+        store
+            .write(|tx| profile::create(tx, "Prima", profile::FormatPreset::Edison))
+            .unwrap();
+        store.backup(BackupReason::Manual).unwrap();
+        let manual = store.backups().unwrap()[0].name.clone();
+        store
+            .write(|tx| profile::create(tx, "Dopo", profile::FormatPreset::Goat))
+            .unwrap();
+
+        store.restore(&manual).unwrap();
+        let names: Vec<String> = store
+            .read(profile::list)
+            .unwrap()
+            .into_iter()
+            .map(|p| p.name)
+            .collect();
+        assert_eq!(names, ["Prima"]);
+        assert_eq!(store.backups().unwrap()[0].reason, "before-restore");
+        assert!(matches!(
+            store.restore("../user.sqlite"),
+            Err(UserError::NotFound(_))
+        ));
+    }
+
+    #[test]
+    fn refuses_data_from_a_newer_version() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("user.sqlite");
+        {
+            let mut conn = db::open(&path).unwrap();
+            db::migrate(&mut conn, MIGRATIONS).unwrap();
+            conn.pragma_update(None, "user_version", 999).unwrap();
+        }
+        let err = UserStore::open(&path, &dir.path().join("backups")).unwrap_err();
+        assert!(matches!(
+            err,
+            UserError::Migration(db::MigrationError::TooNew { found: 999, .. })
+        ));
+    }
 }

@@ -103,11 +103,12 @@ pub async fn reveal_export(
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
-pub struct LanguageSettings {
+pub struct Preferences {
     /// Texts, dates and numbers of the interface.
     pub ui: Language,
     /// Card names and effects, also for search and sorting by name.
     pub cards: Language,
+    pub check_updates: bool,
 }
 
 fn language(value: Option<&str>) -> Language {
@@ -125,24 +126,32 @@ fn tag(language: Language) -> &'static str {
 }
 
 #[tauri::command]
-pub async fn language_settings(state: State<'_, AppState>) -> AppResult<LanguageSettings> {
+pub async fn preferences(state: State<'_, AppState>) -> AppResult<Preferences> {
     let user = ready(state.user())?;
     Ok(user.read(|conn| {
-        Ok(LanguageSettings {
+        Ok(Preferences {
             ui: language(settings::get(conn, settings::UI_LANGUAGE)?.as_deref()),
             cards: language(settings::get(conn, settings::CARD_LANGUAGE)?.as_deref()),
+            check_updates: settings::get(conn, settings::CHECK_UPDATES)?.as_deref()
+                != Some("false"),
         })
     })?)
 }
 
 #[tauri::command]
-pub async fn language_settings_set(
+pub async fn preferences_set(
     state: State<'_, AppState>,
-    languages: LanguageSettings,
+    preferences: Preferences,
 ) -> AppResult<()> {
     let user = ready(state.user())?;
     Ok(user.write(|tx| {
-        settings::set(tx, settings::UI_LANGUAGE, Some(tag(languages.ui)))?;
-        settings::set(tx, settings::CARD_LANGUAGE, Some(tag(languages.cards)))
+        settings::set(tx, settings::UI_LANGUAGE, Some(tag(preferences.ui)))?;
+        settings::set(tx, settings::CARD_LANGUAGE, Some(tag(preferences.cards)))?;
+        let check = if preferences.check_updates {
+            "true"
+        } else {
+            "false"
+        };
+        settings::set(tx, settings::CHECK_UPDATES, Some(check))
     })?)
 }

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAppStore } from "../../app/appStore";
-import { useCardLanguage } from "../../shared/i18n/languageStore";
+import { useCardLanguage } from "../../shared/preferences";
 import { Button } from "../../shared/ui/Button";
 import { Popover } from "../../shared/ui/Popover";
 import styles from "./DeckBar.module.css";

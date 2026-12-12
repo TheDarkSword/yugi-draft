@@ -7,14 +7,14 @@ import type { DeckImpact } from "../../shared/bindings/DeckImpact";
 import type { HistoryEntry } from "../../shared/bindings/HistoryEntry";
 import { formatDate } from "../../shared/format";
 import { useAsync } from "../../shared/hooks/useAsync";
-import { useCardLanguage } from "../../shared/i18n/languageStore";
+import { useCardLanguage } from "../../shared/preferences";
 import { Button } from "../../shared/ui/Button";
 import { ConfirmDialog } from "../../shared/ui/ConfirmDialog";
 import { ErrorMessage } from "../../shared/ui/ErrorMessage";
 import { Columns, Panel, Stat } from "../../shared/ui/Panel";
 import { CardGrid } from "../cards/CardTile";
 import { cardName } from "../cards/cardName";
-import { Rarities } from "../import/ImportScreen";
+import { Rarities, rarityCounts } from "../cards/Rarities";
 import styles from "./CollectionScreen.module.css";
 import { ManualChange } from "./ManualChange";
 
@@ -38,6 +38,11 @@ export function CollectionScreen() {
     () => (latest === null ? Promise.resolve([]) : commands.importCards(latest)),
     [latest, overview],
   );
+  const [shown, setShown] = useState<number | null>(null);
+  const shownCards = useAsync(
+    () => (shown === null ? Promise.resolve(null) : commands.importCards(shown)),
+    [shown],
+  );
   const [error, setError] = useState<unknown>();
 
   const act = async (action: () => Promise<unknown>) => {
@@ -55,6 +60,9 @@ export function CollectionScreen() {
     (e): e is ImportEntry => e.kind === "import" && e.id === latest,
   );
   const newCards = (latestCards.data ?? []).filter((card) => card.isNew);
+  const shownEntry = history.data?.find(
+    (e): e is ImportEntry => e.kind === "import" && e.id === shown,
+  );
 
   return (
     <Columns>
@@ -67,7 +75,14 @@ export function CollectionScreen() {
                 <ImportItem
                   key={`i${entry.id}`}
                   entry={entry}
-                  onUndo={() => act(() => commands.importUndo(entry.id))}
+                  shown={entry.id === shown}
+                  onShow={() => setShown(entry.id === shown ? null : entry.id)}
+                  onUndo={() =>
+                    act(async () => {
+                      if (entry.id === shown) setShown(null);
+                      await commands.importUndo(entry.id);
+                    })
+                  }
                 />
               ) : (
                 <ManualItem
@@ -104,36 +119,67 @@ export function CollectionScreen() {
             />
             <Stat value={overview.profile.decks} label={t("collection.decks")} />
           </div>
-          <Rarities counts={overview.rarity} />
+          <Rarities counts={overview.rarity} label={t("collection.rarityAll")} />
         </Panel>
-        {latestEntry && (
+        {shownEntry ? (
           <Panel
-            title={t("collection.newTitle", {
-              episode: latestEntry.episode,
-              set: latestEntry.setName ?? "",
+            title={t("collection.importTitle", {
+              episode: shownEntry.episode,
+              set: shownEntry.setName ?? "",
             })}
           >
-            <p className={styles.muted}>{t("collection.newCount", { count: newCards.length })}</p>
-            <CardGrid cards={newCards} />
+            <div className={styles.gridHead}>
+              <p className={styles.muted}>
+                {t("collection.importLine", {
+                  cards: shownEntry.cards,
+                  fresh: shownEntry.newCards,
+                })}
+              </p>
+              <Rarities counts={rarityCounts(shownCards.data ?? [], true)} />
+            </div>
+            <ErrorMessage error={shownCards.error} />
+            <CardGrid cards={shownCards.data ?? []} />
           </Panel>
+        ) : (
+          latestEntry && (
+            <Panel
+              title={t("collection.newTitle", {
+                episode: latestEntry.episode,
+                set: latestEntry.setName ?? "",
+              })}
+            >
+              <div className={styles.gridHead}>
+                <p className={styles.muted}>
+                  {t("collection.newCount", { count: newCards.length })}
+                </p>
+                <Rarities counts={rarityCounts(newCards, false)} />
+              </div>
+              <CardGrid cards={newCards} />
+            </Panel>
+          )
         )}
       </div>
     </Columns>
   );
 }
 
-function ImportItem({ entry, onUndo }: { entry: ImportEntry; onUndo: () => Promise<void> }) {
+function ImportItem({
+  entry,
+  shown,
+  onShow,
+  onUndo,
+}: {
+  entry: ImportEntry;
+  shown: boolean;
+  onShow: () => void;
+  onUndo: () => Promise<void>;
+}) {
   const { t, i18n } = useTranslation();
-  const [cards, setCards] = useState<CardEntry[] | null>(null);
   const [impact, setImpact] = useState<DeckImpact[] | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const toggleCards = async () => {
-    setCards(cards ? null : await commands.importCards(entry.id));
-  };
-
   return (
-    <li className={styles.item}>
+    <li className={styles.item} data-shown={shown}>
       <div className={styles.itemHead}>
         <strong>
           {t("collection.episode", { episode: entry.episode })}
@@ -146,8 +192,8 @@ function ImportItem({ entry, onUndo }: { entry: ImportEntry; onUndo: () => Promi
         {entry.note && ` · ${t("collection.note", { note: entry.note })}`}
       </span>
       <div className={styles.itemActions}>
-        <Button variant="ghost" onClick={toggleCards}>
-          {cards ? t("collection.hideCards") : t("collection.showCards")}
+        <Button variant="ghost" aria-pressed={shown} onClick={onShow}>
+          {shown ? t("collection.hideCards") : t("collection.showCards")}
         </Button>
         <Button
           variant="ghost"
@@ -156,7 +202,6 @@ function ImportItem({ entry, onUndo }: { entry: ImportEntry; onUndo: () => Promi
           {t("collection.undoImport")}
         </Button>
       </div>
-      {cards && <CardGrid cards={cards} />}
       <ConfirmDialog
         open={impact !== null}
         danger

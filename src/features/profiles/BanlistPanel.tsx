@@ -6,7 +6,7 @@ import type { BanlistRow } from "../../shared/bindings/BanlistRow";
 import type { BanlistView } from "../../shared/bindings/BanlistView";
 import { normalizeText } from "../../shared/format";
 import { useAsync } from "../../shared/hooks/useAsync";
-import { useCardLanguage } from "../../shared/i18n/languageStore";
+import { useCardLanguage } from "../../shared/preferences";
 import { Button } from "../../shared/ui/Button";
 import { ConfirmDialog } from "../../shared/ui/ConfirmDialog";
 import { ErrorMessage } from "../../shared/ui/ErrorMessage";

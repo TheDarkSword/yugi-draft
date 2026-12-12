@@ -1,10 +1,12 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { AppInfo } from "../bindings/AppInfo";
+import type { BackupFile } from "../bindings/BackupFile";
 import type { BanlistRow } from "../bindings/BanlistRow";
 import type { BanlistView } from "../bindings/BanlistView";
 import type { CardEntry } from "../bindings/CardEntry";
 import type { CollectionOverview } from "../bindings/CollectionOverview";
+import type { DataInfo } from "../bindings/DataInfo";
 import type { DeckCard } from "../bindings/DeckCard";
 import type { DeckCheck } from "../bindings/DeckCheck";
 import type { DeckImpact } from "../bindings/DeckImpact";
@@ -18,8 +20,8 @@ import type { FormatPreset } from "../bindings/FormatPreset";
 import type { HistoryEntry } from "../bindings/HistoryEntry";
 import type { ImportPreview } from "../bindings/ImportPreview";
 import type { ImportRequest } from "../bindings/ImportRequest";
-import type { LanguageSettings } from "../bindings/LanguageSettings";
 import type { OwnedCard } from "../bindings/OwnedCard";
+import type { Preferences } from "../bindings/Preferences";
 import type { Profile } from "../bindings/Profile";
 import type { Query } from "../bindings/Query";
 import type { SearchFacets } from "../bindings/SearchFacets";
@@ -33,6 +35,12 @@ export const commands = {
   appReady: () => invoke<void>("app_ready"),
   syncStatus: () => invoke<SyncStatus>("sync_status"),
   verifyImages: () => invoke<VerifyReport>("verify_images"),
+  lastVerify: () => invoke<VerifyReport | null>("last_verify"),
+  repairImages: () => invoke<VerifyReport | null>("repair_images"),
+  dataInfo: () => invoke<DataInfo>("data_info"),
+  backupsList: () => invoke<BackupFile[]>("backups_list"),
+  backupCreate: () => invoke<void>("backup_create"),
+  backupRestore: (name: string) => invoke<void>("backup_restore", { name }),
 
   profilesList: () => invoke<Profile[]>("profiles_list"),
   profileCreate: (name: string, preset: FormatPreset) =>
@@ -88,9 +96,9 @@ export const commands = {
   exportFolderSet: (folder: string | null) =>
     invoke<ExportSettings>("export_folder_set", { folder }),
   revealExport: (path: string | null) => invoke<void>("reveal_export", { path }),
-  languageSettings: () => invoke<LanguageSettings>("language_settings"),
-  languageSettingsSet: (languages: LanguageSettings) =>
-    invoke<void>("language_settings_set", { languages }),
+  preferences: () => invoke<Preferences>("preferences"),
+  preferencesSet: (preferences: Preferences) => invoke<void>("preferences_set", { preferences }),
+  revealDataFolder: () => invoke<void>("reveal_data_folder"),
 } as const;
 
 export const events = {

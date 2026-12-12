@@ -154,7 +154,7 @@
     "importLine": "{{cards, number}} carte · {{fresh, number}} nuove",
     "note": "nota: “{{note}}”",
     "showCards": "Vedi carte",
-    "hideCards": "Nascondi carte",
+    "hideCards": "Torna alle nuove",
     "undoImport": "Annulla import",
     "undoTitle": "Annullare l'import dell'episodio {{episode}} {{set}}?",
     "undoBody": "Verranno tolte {{cards, number}} carte dalla collezione.",
@@ -175,7 +175,9 @@
     "newTitle": "Ep. {{episode}} · {{set}}",
     "newCount_one": "{{count}} carta nuova con l'ultimo box",
     "newCount_other": "{{count}} carte nuove con l'ultimo box",
-    "importsOf": "box importati su {{total}}"
+    "importsOf": "box importati su {{total}}",
+    "rarityAll": "Rarità di tutta la collezione",
+    "importTitle": "Ep. {{episode}} · {{set}}"
   },
   "values": {
     "attribute": {
@@ -552,5 +554,87 @@
     "confirmAdd": "Aggiungi",
     "remove": "Togli {{name}}",
     "valid": "deck valido per {{format}}"
+  },
+  "updates": {
+    "title": "AGGIORNAMENTI",
+    "version": "Versione {{version}}",
+    "upToDate": "Sei aggiornato · {{when}}",
+    "todayAt": "oggi alle {{time}}",
+    "availableShort": "È disponibile la versione {{version}}",
+    "available": "È disponibile Yugi-Draft {{version}}.",
+    "install": "Aggiorna ora",
+    "installing": "Download dell'aggiornamento… {{percent}}",
+    "checking": "Controllo in corso…",
+    "failed": "Impossibile controllare gli aggiornamenti in questo momento",
+    "never": "Non ancora controllato",
+    "checkNow": "Controlla ora",
+    "atStartup": "Controlla gli aggiornamenti all'avvio",
+    "hint": "Se c'è una versione nuova compare un avviso discreto: l'installazione parte solo quando confermi."
+  },
+  "startup": {
+    "title": "Impossibile aprire i dati",
+    "newerData": "I tuoi dati sono stati salvati da una versione più recente di Yugi-Draft. Installa l'ultima versione per continuare: i dati non sono stati toccati.",
+    "unreadable": "Il file dei dati non si può leggere ({{message}}). Nella cartella dei dati trovi i backup automatici degli ultimi avvii.",
+    "openFolder": "Apri la cartella dei dati"
+  },
+  "data": {
+    "title": "DATI E IMMAGINI",
+    "intro": "A ogni avvio controllo la versione del database e che le immagini ci siano tutte: quelle mancanti o rotte si riscaricano da sole in background.",
+    "catalog": "Database delle carte",
+    "catalogLine": "{{cards}} carte · versione {{version}} · controllato all'avvio",
+    "catalogMissing": "In preparazione",
+    "images": "Immagini in alta qualità",
+    "imagesLine": "circa {{size}} · miniature create in locale",
+    "allPresent": "Controllo veloce all'avvio: tutte presenti",
+    "missing_one": "{{count}} immagine in download",
+    "missing_other": "{{count}} immagini in download",
+    "verifyTitle": "Verifica completa dell'integrità",
+    "verifyBody": "Ricalcola l'impronta di ogni file e la confronta con quella salvata al download. Richiede qualche minuto.",
+    "lastVerify_one": "Ultima verifica {{date}}: {{ok}} integre · {{count}} danneggiata",
+    "lastVerify_other": "Ultima verifica {{date}}: {{ok}} integre · {{count}} danneggiate",
+    "lastVerifyRepaired_one": "Ultima verifica {{date}}: {{ok}} integre · {{count}} danneggiata, in riscaricamento",
+    "lastVerifyRepaired_other": "Ultima verifica {{date}}: {{ok}} integre · {{count}} danneggiate, in riscaricamento",
+    "verifyNow": "Verifica ora",
+    "verifying": "Verifica in corso…",
+    "repair_one": "Riscarica il file danneggiato",
+    "repair_other": "Riscarica i {{count}} file danneggiati",
+    "folder": "Cartella dei dati",
+    "sizeImages": "Immagini",
+    "sizeThumbnails": "Miniature",
+    "sizeCatalog": "Catalogo",
+    "sizeUser": "Dati utente",
+    "offline": "Con i dati già scaricati Yugi-Draft funziona anche offline.",
+    "today": "Oggi {{time}}",
+    "yesterday": "Ieri {{time}}"
+  },
+  "backups": {
+    "title": "PROTEZIONE DEI DATI",
+    "intro": "Faccio un backup di profili, collezioni e deck a ogni avvio e ne tengo gli ultimi 10. Ne faccio uno anche prima di annullare un import, di eliminare un profilo o un deck, di ripristinare la banlist e di ripristinare un backup.",
+    "backup": "Backup",
+    "size": "Dim.",
+    "action": "Azione",
+    "restore": "Ripristina",
+    "create": "Crea backup ora",
+    "shown": "Mostrati {{shown}} di {{total}}",
+    "showAll": "Mostra tutti",
+    "showFewer": "Mostra meno",
+    "hint": "Prima di ripristinare salvo lo stato attuale, così puoi sempre tornare indietro.",
+    "confirmTitle": "Ripristinare questo backup?",
+    "confirmBody": "Profili, collezioni, deck e banlist tornano come erano {{when}}. Prima salvo lo stato attuale, che trovi in cima all'elenco se vuoi tornare indietro.",
+    "reasons": {
+      "startup": "All'avvio",
+      "undo-import": "Prima di annullare un import",
+      "delete-profile": "Prima di eliminare un profilo",
+      "delete-deck": "Prima di eliminare un deck",
+      "reset-banlist": "Prima di ripristinare la banlist",
+      "manual": "Creato a mano",
+      "before-restore": "Prima di un ripristino"
+    }
+  },
+  "info": {
+    "title": "INFORMAZIONI",
+    "version": "versione {{version}}",
+    "description": "Deck builder per la Progression Series: apri i box sul simulatore di YGOPRODeck, importali e costruisci i deck solo con le carte trovate.",
+    "credits": "Dati e immagini delle carte: YGOPRODeck. Testi italiani: mycard/ygopro-database. Yu-Gi-Oh! è un marchio di Konami; Yugi-Draft non è affiliato."
   }
 }

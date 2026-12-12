@@ -5,9 +5,8 @@ import { useTranslation } from "react-i18next";
 import { useAppStore } from "../../app/appStore";
 import { commands } from "../../shared/api/commands";
 import type { ImportPreview } from "../../shared/bindings/ImportPreview";
-import type { RarityCounts } from "../../shared/bindings/RarityCounts";
 import { formatDate, formatMonth } from "../../shared/format";
-import { useCardLanguage } from "../../shared/i18n/languageStore";
+import { useCardLanguage } from "../../shared/preferences";
 import { Button } from "../../shared/ui/Button";
 import { ErrorMessage } from "../../shared/ui/ErrorMessage";
 import { NumberField } from "../../shared/ui/NumberField";
@@ -15,6 +14,7 @@ import { Columns, Panel, Stat } from "../../shared/ui/Panel";
 import { TextField } from "../../shared/ui/TextField";
 import { CardGrid } from "../cards/CardTile";
 import { cardName } from "../cards/cardName";
+import { Rarities } from "../cards/Rarities";
 import styles from "./ImportScreen.module.css";
 
 const fileName = (path: string) => path.split(/[\\/]/).pop() ?? path;
@@ -247,18 +247,5 @@ function Checks({ preview }: { preview: ImportPreview }) {
         <li data-tone="info">{t("import.checks.images", { count: preview.missingImages })}</li>
       )}
     </ul>
-  );
-}
-
-export function Rarities({ counts }: { counts: RarityCounts }) {
-  return (
-    <div className={styles.rarities}>
-      {(["ur", "sr", "r", "n"] as const).map((key) => (
-        <span key={key} className={styles.rarity} data-rarity={key.toUpperCase()}>
-          <b>{key.toUpperCase()}</b>
-          {counts[key]}
-        </span>
-      ))}
-    </div>
   );
 }

@@ -8,7 +8,9 @@ import { ImportScreen } from "../features/import/ImportScreen";
 import { ProfilesScreen } from "../features/profiles/ProfilesScreen";
 import { SettingsScreen } from "../features/settings/SettingsScreen";
 import { SyncBadge } from "../features/sync/SyncBadge";
+import { useUpdateStore } from "../features/updates/updateStore";
 import type { SyncStatus } from "../shared/bindings/SyncStatus";
+import { usePreferences } from "../shared/preferences";
 import { type Route, useAppStore } from "./appStore";
 import styles from "./Shell.module.css";
 
@@ -25,6 +27,19 @@ export function Shell({ status }: { status: SyncStatus }) {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  useEffect(() => {
+    if (!usePreferences.getState().checkUpdates) return;
+    const updates = useUpdateStore.getState();
+    void updates.check().then((available) => {
+      const { version, install } = useUpdateStore.getState();
+      if (available)
+        showNotice(t("updates.available", { version }), {
+          label: t("updates.install"),
+          run: () => void install(),
+        });
+    });
+  }, [showNotice, t]);
 
   return (
     <div className={styles.shell}>

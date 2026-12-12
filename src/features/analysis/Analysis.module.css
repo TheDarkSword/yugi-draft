@@ -206,15 +206,18 @@
   border-radius: 4px;
 }
 
-[data-kind="monster"] {
+.bar [data-kind="monster"],
+.legend i[data-kind="monster"] {
   background: var(--monster);
 }
 
-[data-kind="spell"] {
+.bar [data-kind="spell"],
+.legend i[data-kind="spell"] {
   background: var(--spell);
 }
 
-[data-kind="trap"] {
+.bar [data-kind="trap"],
+.legend i[data-kind="trap"] {
   background: var(--trap);
 }
 

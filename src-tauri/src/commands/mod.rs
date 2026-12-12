@@ -1,5 +1,6 @@
 pub mod banlist;
 pub mod collection;
+pub mod data;
 pub mod decks;
 pub mod profiles;
 pub mod search;
@@ -14,7 +15,6 @@ use ts_rs::TS;
 use crate::{
     catalog::Catalog,
     error::{AppError, AppResult},
-    images::VerifyReport,
     profiles::{UserStore, profile},
     search::Index,
     sync::{AppState, SyncStatus},
@@ -62,6 +62,22 @@ pub fn show(window: &tauri::WebviewWindow) {
     }
 }
 
+/// Opens the folder with the user's data and its automatic backups.
+#[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri hands the app handle over by value"
+)]
+pub fn reveal_data_folder(app: tauri::AppHandle) -> AppResult<()> {
+    use tauri::Manager;
+    let dir = app
+        .path()
+        .app_local_data_dir()
+        .map_err(|err| AppError::NotFound(format!("data folder ({err})")))?;
+    tauri_plugin_opener::open_path(dir, None::<&str>)
+        .map_err(|err| AppError::Io(std::io::Error::other(err.to_string())))
+}
+
 #[tauri::command]
 #[must_use]
 #[expect(
@@ -70,12 +86,6 @@ pub fn show(window: &tauri::WebviewWindow) {
 )]
 pub fn sync_status(state: State<'_, AppState>) -> SyncStatus {
     state.status()
-}
-
-#[tauri::command]
-pub async fn verify_images(state: State<'_, AppState>) -> AppResult<VerifyReport> {
-    let images = ready(state.images())?;
-    Ok(images.verify_all().await)
 }
 
 fn ready<T>(value: Option<T>) -> AppResult<T> {

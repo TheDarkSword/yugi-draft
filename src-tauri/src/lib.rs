@@ -19,6 +19,30 @@ use tauri::Manager;
 use tauri_plugin_log::{RotationStrategy, log::LevelFilter};
 
 static LAUNCHED: OnceLock<Instant> = OnceLock::new();
+const SHOW_FALLBACK: std::time::Duration = std::time::Duration::from_secs(4);
+
+fn logger<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
+    tauri_plugin_log::Builder::new()
+        .level(LevelFilter::Info)
+        .level_for("hyper_util", LevelFilter::Warn)
+        .level_for("reqwest", LevelFilter::Warn)
+        .rotation_strategy(RotationStrategy::KeepSome(5))
+        .max_file_size(2_000_000)
+        .build()
+}
+
+/// Starts the data services; the window shows itself once drawn, or after a few seconds anyway.
+fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
+    sync::start(app.handle())?;
+    let handle = app.handle().clone();
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(SHOW_FALLBACK).await;
+        if let Some(window) = handle.get_webview_window("main") {
+            commands::show(&window);
+        }
+    });
+    Ok(())
+}
 
 pub fn run() {
     LAUNCHED.get_or_init(Instant::now);
@@ -30,15 +54,7 @@ pub fn run() {
                 let _ = window.set_focus();
             }
         }))
-        .plugin(
-            tauri_plugin_log::Builder::new()
-                .level(LevelFilter::Info)
-                .level_for("hyper_util", LevelFilter::Warn)
-                .level_for("reqwest", LevelFilter::Warn)
-                .rotation_strategy(RotationStrategy::KeepSome(5))
-                .max_file_size(2_000_000)
-                .build(),
-        )
+        .plugin(logger())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
@@ -51,22 +67,19 @@ pub fn run() {
                 responder.respond(images::protocol::respond(images.as_deref(), &path).await);
             });
         })
-        .setup(|app| {
-            sync::start(app.handle())?;
-            let handle = app.handle().clone();
-            tauri::async_runtime::spawn(async move {
-                tokio::time::sleep(std::time::Duration::from_secs(4)).await;
-                if let Some(window) = handle.get_webview_window("main") {
-                    commands::show(&window);
-                }
-            });
-            Ok(())
-        })
+        .setup(setup)
         .invoke_handler(tauri::generate_handler![
             commands::app_info,
             commands::app_ready,
+            commands::reveal_data_folder,
             commands::sync_status,
-            commands::verify_images,
+            commands::data::verify_images,
+            commands::data::last_verify,
+            commands::data::repair_images,
+            commands::data::data_info,
+            commands::data::backups_list,
+            commands::data::backup_create,
+            commands::data::backup_restore,
             commands::profiles::profiles_list,
             commands::profiles::profile_create,
             commands::profiles::profile_rename,
@@ -106,8 +119,8 @@ pub fn run() {
             commands::settings::export_settings,
             commands::settings::export_folder_set,
             commands::settings::reveal_export,
-            commands::settings::language_settings,
-            commands::settings::language_settings_set
+            commands::settings::preferences,
+            commands::settings::preferences_set
         ])
         .build(tauri::generate_context!())
         .expect("failed to build Tauri");

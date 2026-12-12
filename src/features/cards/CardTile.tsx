@@ -2,7 +2,7 @@ import { type KeyboardEvent, type MouseEvent, type PointerEvent, useState } from
 import type { CardEntry } from "../../shared/bindings/CardEntry";
 import type { Rarity } from "../../shared/bindings/Rarity";
 import { cardImageUrl } from "../../shared/cardImage";
-import { useCardLanguage } from "../../shared/i18n/languageStore";
+import { useCardLanguage } from "../../shared/preferences";
 import { cardName } from "./cardName";
 import styles from "./cards.module.css";
 import { LimitBadge } from "./LimitBadge";

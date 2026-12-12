@@ -19,12 +19,13 @@ const images = {
   recent: [],
 };
 
-const empty = { catalogCards: null, dbVersion: null, images };
+const empty = { catalogCards: null, dbVersion: null, images, startupError: null };
 const ready = {
   catalogCards: 14724,
   dbVersion: "148.25",
   stage: { kind: "upToDate" },
   images,
+  startupError: null,
 } as const;
 
 function backend(status: SyncStatus, calls: string[] = []) {
@@ -89,4 +90,17 @@ it("opens the program at once while the local catalog is still being read", asyn
   await waitFor(() => expect(calls).toContain("app_ready"));
   act(() => useSyncStore.getState().apply({ ...ready, boot: "program" }));
   expect(screen.getByText("Progression Edison")).toBeDefined();
+});
+
+it("stops at a clear message when the data comes from a newer version", async () => {
+  backend({
+    ...empty,
+    stage: { kind: "starting" },
+    boot: "program",
+    startupError: { kind: "newerData" },
+  });
+  render(<App />);
+  expect(await screen.findByRole("heading", { name: "Impossibile aprire i dati" })).toBeDefined();
+  expect(screen.getByRole("button", { name: "Apri la cartella dei dati" })).toBeDefined();
+  expect(screen.queryByText("Progression Edison")).toBeNull();
 });

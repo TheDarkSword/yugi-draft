@@ -2,9 +2,10 @@
 import type { Boot } from "./Boot";
 import type { ImageProgress } from "./ImageProgress";
 import type { Stage } from "./Stage";
+import type { StartupError } from "./StartupError";
 
 export type SyncStatus = { 
 /**
  * Cards in the catalog in use; `None` until the first catalog is ready.
  */
-catalogCards: number | null, dbVersion: string | null, stage: Stage, images: ImageProgress, boot: Boot, };
+catalogCards: number | null, dbVersion: string | null, stage: Stage, images: ImageProgress, boot: Boot, startupError: StartupError | null, };

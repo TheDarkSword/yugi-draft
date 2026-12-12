@@ -215,3 +215,57 @@ button.tile[data-shine="UR"]:hover::before,
     display: none;
   }
 }
+
+.rarityCounts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  color: var(--text);
+  font: 600 13px / 1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.rarityLabel {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.rarityCount {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rarityTab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 17px;
+  padding: 0 6px;
+  border-radius: 3px;
+  color: #fff;
+  font: 700 11px / 1 var(--font-display);
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 0 rgb(0 0 0 / 55%);
+  outline: 1px solid rgb(255 255 255 / 25%);
+  outline-offset: -1px;
+}
+
+.rarityTab[data-rarity="N"] {
+  background: linear-gradient(var(--rarity-n-from), var(--rarity-n-to));
+}
+
+.rarityTab[data-rarity="R"] {
+  background: linear-gradient(var(--rarity-r-from), var(--rarity-r-to));
+}
+
+.rarityTab[data-rarity="SR"] {
+  background: linear-gradient(var(--rarity-sr-from), var(--rarity-sr-to));
+}
+
+.rarityTab[data-rarity="UR"] {
+  background: linear-gradient(var(--rarity-ur-from), var(--rarity-ur-to));
+}

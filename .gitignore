@@ -16,6 +16,7 @@
 !/.gitattributes
 !/.editorconfig
 !/README.md
+!/README.en.md
 !/LICENSE
 
 /docs/

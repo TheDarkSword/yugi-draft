@@ -109,19 +109,23 @@
   letter-spacing: 0.05em;
 }
 
-[data-rarity="N"] {
+.badge[data-rarity="N"],
+.rarity[data-rarity="N"] {
   background: linear-gradient(var(--rarity-n-from), var(--rarity-n-to));
 }
 
-[data-rarity="R"] {
+.badge[data-rarity="R"],
+.rarity[data-rarity="R"] {
   background: linear-gradient(var(--rarity-r-from), var(--rarity-r-to));
 }
 
-[data-rarity="SR"] {
+.badge[data-rarity="SR"],
+.rarity[data-rarity="SR"] {
   background: linear-gradient(var(--rarity-sr-from), var(--rarity-sr-to));
 }
 
-[data-rarity="UR"] {
+.badge[data-rarity="UR"],
+.rarity[data-rarity="UR"] {
   background: linear-gradient(var(--rarity-ur-from), var(--rarity-ur-to));
 }
 

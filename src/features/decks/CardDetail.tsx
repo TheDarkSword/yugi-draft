@@ -6,7 +6,7 @@ import type { CardDetail as Detail } from "../../shared/bindings/CardDetail";
 import type { OwnedCard } from "../../shared/bindings/OwnedCard";
 import { cardImageUrl } from "../../shared/cardImage";
 import { useAsync } from "../../shared/hooks/useAsync";
-import { useCardLanguage } from "../../shared/i18n/languageStore";
+import { useCardLanguage } from "../../shared/preferences";
 import { Button } from "../../shared/ui/Button";
 import { ErrorMessage } from "../../shared/ui/ErrorMessage";
 import { useSearchStore } from "../search/searchStore";

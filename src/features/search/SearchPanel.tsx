@@ -5,7 +5,7 @@ import type { Range } from "../../shared/bindings/Range";
 import type { SearchFacets } from "../../shared/bindings/SearchFacets";
 import type { SortKey } from "../../shared/bindings/SortKey";
 import { useAsync } from "../../shared/hooks/useAsync";
-import { useCardLanguage } from "../../shared/i18n/languageStore";
+import { useCardLanguage } from "../../shared/preferences";
 import { Button } from "../../shared/ui/Button";
 import { Combobox } from "../../shared/ui/Combobox";
 import { ErrorMessage } from "../../shared/ui/ErrorMessage";

@@ -18,10 +18,11 @@ use crate::{
         sources::{self, SourceError, SourceProgress, SourceStore},
         store::{self, CatalogMeta},
     },
+    db,
     images::{IMAGE_BASE, ImageProgress, ImageService, queue::Priority},
     net::{self, Http, YGOPRODECK_REQUESTS_PER_SECOND},
     paths::DataPaths,
-    profiles::{UserStore, collection, profile},
+    profiles::{UserError, UserStore, collection, profile},
     search,
 };
 
@@ -29,6 +30,34 @@ pub const STATUS_EVENT: &str = "sync-status";
 const EMIT_INTERVAL: Duration = Duration::from_millis(200);
 const FIRST_RUN_RETRY: Duration = Duration::from_secs(30);
 const CATALOG_WAIT: Duration = Duration::from_secs(60);
+
+/// Data the program cannot use: it stops at a clear message instead of half working.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(
+    tag = "kind",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
+#[ts(export)]
+pub enum StartupError {
+    /// Saved by a newer version of the program, for example after installing an older one.
+    NewerData,
+    Unreadable {
+        message: String,
+    },
+}
+
+impl StartupError {
+    fn of(err: &dyn std::fmt::Display, newer: bool) -> Self {
+        if newer {
+            Self::NewerData
+        } else {
+            Self::Unreadable {
+                message: err.to_string(),
+            }
+        }
+    }
+}
 
 /// The screen to open with, known before the catalog is read: the program when the local catalog
 /// and all its images are there, otherwise the download screen.
@@ -73,6 +102,7 @@ pub struct SyncStatus {
     pub stage: Stage,
     pub images: ImageProgress,
     pub boot: Boot,
+    pub startup_error: Option<StartupError>,
 }
 
 #[derive(Default)]
@@ -85,6 +115,7 @@ pub struct AppState {
     dirty: AtomicBool,
     boot: OnceLock<Boot>,
     catalog_ready: Notify,
+    startup_error: OnceLock<StartupError>,
 }
 
 impl AppState {
@@ -174,6 +205,7 @@ impl AppState {
                 .unwrap_or(Stage::Starting),
             images: self.images().map_or_default(|images| images.progress()),
             boot: self.boot.get().copied().unwrap_or_default(),
+            startup_error: self.startup_error.get().cloned(),
         }
     }
 
@@ -224,7 +256,12 @@ pub fn start(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         Ok(user) => {
             let _ = state.user.set(Arc::new(user));
         }
-        Err(err) => log::error!("user database: {err}"),
+        Err(err) => {
+            log::error!("user database: {err}");
+            let newer = matches!(err, UserError::Migration(db::MigrationError::TooNew { .. }));
+            let _ = state.startup_error.set(StartupError::of(&err, newer));
+            return Ok(());
+        }
     }
     let notifier = app.clone();
     let images = tauri::async_runtime::block_on(async {
@@ -236,6 +273,8 @@ pub fn start(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         Ok(images) => images,
         Err(err) => {
             log::error!("image registry: {err}");
+            let newer = matches!(err, db::MigrationError::TooNew { .. });
+            let _ = state.startup_error.set(StartupError::of(&err, newer));
             state.set_stage(Stage::Failed {
                 message: err.to_string(),
                 retry_in_seconds: 0,

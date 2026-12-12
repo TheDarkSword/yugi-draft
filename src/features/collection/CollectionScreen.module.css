@@ -21,9 +21,13 @@
   display: grid;
   gap: 4px;
   padding: 12px 14px;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 10px;
   background: var(--panel-raised);
+}
+
+.item[data-shown="true"] {
+  border-color: var(--accent);
 }
 
 .itemHead {
@@ -120,4 +124,16 @@
   font-size: 20px;
   font-weight: 700;
   text-align: center;
+}
+
+.gridHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.gridHead p {
+  margin: 0;
 }

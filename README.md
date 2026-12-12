@@ -1,0 +1,50 @@
+# Yugi-Draft
+
+**Italiano** · [English](README.en.md)
+
+Deck builder desktop per la **Progression Series** di Yu-Gi-Oh!: apri i box sul simulatore di buste di YGOPRODeck, importali in Yugi-Draft e costruisci i deck **solo con le carte che hai trovato**, con un'interfaccia ispirata a Master Duel. I deck si esportano in `.ydk` per giocarli su MDPro3.
+
+## Funzionalità
+
+- **Profili** per ogni serie, ciascuno con la sua collezione, i suoi deck e la sua banlist (modelli Edison, Goat e Unlimited inclusi).
+- **Import dei box** `draft.ydk` del simulatore di YGOPRODeck, con anteprima, riconoscimento del set e storico annullabile.
+- **Deck builder** con le stesse regole del motore di MDPro3: copie possedute, limiti della banlist, carte "considerate come" un'altra; trascinamento, annulla/ripeti e scorciatoie da tastiera.
+- **Ricerca e filtri** istantanei su circa 15.000 carte, con le rarità di Master Duel.
+- **Pescata di prova, statistiche** del deck e **probabilità** della mano iniziale.
+- **Export `.ydk`** compatibile con MDPro3 e caricamento di un `.ydk` come deck.
+- Testi delle carte **in italiano** (gli stessi di MDPro3) o in inglese; interfaccia in italiano o in inglese.
+- Funziona **offline** dopo il primo download; backup automatici, verifica dell'integrità delle immagini e **aggiornamenti automatici** firmati.
+
+## Download
+
+Dalla pagina [Releases](https://github.com/TheDarkSword/yugi-draft/releases):
+
+- **Windows 10/11** (x64): installer;
+- **Linux** (x64): AppImage.
+
+Al primo avvio Yugi-Draft scarica il database delle carte e le immagini (circa 2 GB); il download riprende da dove si era fermato se il programma viene chiuso.
+
+## Sviluppo
+
+Requisiti: Node.js 26, pnpm 11, Rust stabile (1.100 o successivo) e le [dipendenze di sistema di Tauri 2](https://v2.tauri.app/start/prerequisites/) (su Linux WebKitGTK 4.1).
+
+```sh
+pnpm install
+pnpm tauri dev                                    # avvia il programma in sviluppo
+pnpm test                                         # test del frontend
+cargo test --manifest-path src-tauri/Cargo.toml   # test di Rust
+pnpm lint && pnpm typecheck
+```
+
+- `src/`: interfaccia in React e TypeScript.
+- `src-tauri/`: backend in Rust (catalogo, ricerca, collezioni, deck, banlist, immagini, aggiornamenti).
+- I tipi condivisi tra Rust e TypeScript sono generati con [ts-rs](https://github.com/Aleph-Alpha/ts-rs) in `src/shared/bindings/`.
+
+## Fonti dei dati
+
+- Dati e immagini delle carte: [YGOPRODeck](https://ygoprodeck.com/), scaricati una volta e conservati in locale.
+- Testi italiani: database it-IT di [mycard/ygopro-database](https://github.com/mycard/ygopro-database), gli stessi di MDPro3.
+
+## Note legali
+
+Yu-Gi-Oh! è un marchio di Konami. Yugi-Draft è un progetto non ufficiale, non affiliato né approvato da Konami, e non contiene materiale estratto dai giochi.

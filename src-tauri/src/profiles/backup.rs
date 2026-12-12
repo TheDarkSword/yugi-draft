@@ -1,6 +1,12 @@
-use std::path::{Path, PathBuf};
+use std::{
+    path::{Path, PathBuf},
+    time::SystemTime,
+};
 
 use rusqlite::Connection;
+
+use serde::Serialize;
+use ts_rs::TS;
 
 use super::{UserResult, now};
 
@@ -14,6 +20,7 @@ pub enum BackupReason {
     DeleteDeck,
     ResetBanlist,
     Manual,
+    BeforeRestore,
 }
 
 impl BackupReason {
@@ -25,6 +32,7 @@ impl BackupReason {
             Self::DeleteDeck => "delete-deck",
             Self::ResetBanlist => "reset-banlist",
             Self::Manual => "manual",
+            Self::BeforeRestore => "before-restore",
         }
     }
 }
@@ -41,6 +49,41 @@ pub fn create(conn: &Connection, dir: &Path, reason: BackupReason) -> UserResult
     conn.execute("VACUUM INTO ?1", [path.to_string_lossy()])?;
     prune(dir)?;
     Ok(path)
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct BackupFile {
+    pub name: String,
+    pub at: u32,
+    /// Why it was made: `startup`, `undo-import`, `manual`, …
+    pub reason: String,
+    #[ts(type = "number")]
+    pub bytes: u64,
+}
+
+/// Newest first.
+pub fn list(dir: &Path) -> std::io::Result<Vec<BackupFile>> {
+    let mut backups: Vec<(SystemTime, BackupFile)> = std::fs::read_dir(dir)?
+        .filter_map(Result::ok)
+        .filter_map(|entry| {
+            let name = entry.file_name().into_string().ok()?;
+            let rest = name.strip_prefix("user-")?.strip_suffix(".sqlite")?;
+            let (stamp, reason) = rest.split_once('-')?;
+            let reason = reason.trim_end_matches(|c: char| c.is_ascii_digit() || c == '-');
+            let metadata = entry.metadata().ok()?;
+            let file = BackupFile {
+                at: stamp.parse().ok()?,
+                reason: reason.to_owned(),
+                bytes: metadata.len(),
+                name,
+            };
+            Some((metadata.modified().unwrap_or(SystemTime::UNIX_EPOCH), file))
+        })
+        .collect();
+    backups.sort_unstable_by(|a, b| b.1.at.cmp(&a.1.at).then_with(|| b.0.cmp(&a.0)));
+    Ok(backups.into_iter().map(|(_, file)| file).collect())
 }
 
 fn prune(dir: &Path) -> std::io::Result<()> {
@@ -90,6 +133,9 @@ mod tests {
                 .unwrap(),
             42
         );
+        let listed = list(dir.path()).unwrap();
+        assert_eq!(listed[0].reason, "manual");
+        assert_eq!(listed.len(), KEEP);
         let left = std::fs::read_dir(dir.path()).unwrap().count();
         assert_eq!(left, KEEP);
         assert!(!dir.path().join("user-1-startup.sqlite").exists());

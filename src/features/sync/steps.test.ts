@@ -23,6 +23,7 @@ const status = (stage: Stage, catalogCards: number | null = null): SyncStatus =>
   stage,
   images,
   boot: "preparation",
+  startupError: null,
 });
 
 describe("deriveSteps", () => {

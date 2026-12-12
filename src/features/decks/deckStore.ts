@@ -8,7 +8,7 @@ import type { DeckListItem } from "../../shared/bindings/DeckListItem";
 import type { Section } from "../../shared/bindings/Section";
 import type { Sections } from "../../shared/bindings/Sections";
 import { i18n } from "../../shared/i18n";
-import { cardLanguage } from "../../shared/i18n/languageStore";
+import { cardLanguage } from "../../shared/preferences";
 import {
   type Blocked,
   type Cards,

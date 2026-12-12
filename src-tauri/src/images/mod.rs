@@ -57,12 +57,15 @@ pub struct ImageProgress {
     pub recent: Vec<u32>,
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, serde::Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
 pub struct VerifyReport {
+    pub at: u32,
     pub checked: u32,
-    pub damaged: u32,
+    /// Removed from disk; they come back with `repair` or at the next start.
+    pub damaged: Vec<u32>,
+    pub repaired: bool,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -271,7 +274,7 @@ impl ImageService {
         self.lock().stored.contains_key(&card_id)
     }
 
-    /// Recomputes the SHA-256 of every image; damaged ones are deleted and downloaded again.
+    /// Recomputes the SHA-256 of every image; damaged ones are deleted, ready to be downloaded again.
     pub async fn verify_all(self: &Arc<Self>) -> VerifyReport {
         let stored = self.lock().stored.clone();
         let service = self.clone();
@@ -290,13 +293,18 @@ impl ImageService {
             state.stored.remove(id);
             state.progress.ready = state.progress.ready.saturating_sub(1);
         }
-        self.queue
-            .push_all(damaged.iter().map(|(id, _)| *id), Priority::Owned);
         self.changed();
         VerifyReport {
+            at: crate::profiles::now(),
             checked,
-            damaged: u32::try_from(damaged.len()).unwrap_or(u32::MAX),
+            damaged: damaged.into_iter().map(|(id, _)| id).collect(),
+            repaired: false,
         }
+    }
+
+    /// Downloads the given images again, before everything else.
+    pub fn repair(&self, card_ids: &[u32]) {
+        self.prioritize(card_ids.iter().copied(), Priority::Owned);
     }
 
     pub fn shutdown(&self) {

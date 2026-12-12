@@ -5,6 +5,8 @@ use super::UserResult;
 pub const EXPORT_FOLDER: &str = "export_folder";
 pub const UI_LANGUAGE: &str = "ui_language";
 pub const CARD_LANGUAGE: &str = "card_language";
+pub const CHECK_UPDATES: &str = "check_updates";
+pub const LAST_VERIFY: &str = "last_verify";
 
 pub fn get(conn: &Connection, key: &str) -> UserResult<Option<String>> {
     Ok(conn
