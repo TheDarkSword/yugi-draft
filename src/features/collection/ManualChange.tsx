@@ -5,6 +5,7 @@ import type { CardEntry } from "../../shared/bindings/CardEntry";
 import { Button } from "../../shared/ui/Button";
 import { ErrorMessage } from "../../shared/ui/ErrorMessage";
 import { Panel } from "../../shared/ui/Panel";
+import { TextField } from "../../shared/ui/TextField";
 import { cardName } from "../cards/cardName";
 import styles from "./CollectionScreen.module.css";
 
@@ -71,11 +72,12 @@ export function ManualChange({ onDone }: { onDone: () => Promise<void> }) {
           </div>
         ) : (
           <div className={styles.search}>
-            <input
+            <TextField
               aria-label={t("collection.searchCard")}
               placeholder={t("collection.searchCard")}
+              clearLabel={t("search.clearText")}
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={setQuery}
             />
             {results.length > 0 && (
               <ul className={styles.results}>
@@ -105,13 +107,13 @@ export function ManualChange({ onDone }: { onDone: () => Promise<void> }) {
           <Button aria-label="+" onClick={() => setQty((q) => q + 1)} disabled={!card}>
             +
           </Button>
-          <input
+          <TextField
             className={styles.reason}
             placeholder={t("collection.reason")}
             aria-label={t("collection.reason")}
             value={reason}
             maxLength={200}
-            onChange={(event) => setReason(event.target.value)}
+            onChange={setReason}
           />
         </div>
         <ErrorMessage error={error} />

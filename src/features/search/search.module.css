@@ -4,8 +4,8 @@
   gap: 10px;
   min-height: 0;
   height: 100%;
-  padding: 16px 18px;
-  border: 1px solid var(--border);
+  padding: 16px;
+  border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--panel);
 }
@@ -17,17 +17,6 @@
 
 .text {
   flex: 1;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
-  color: var(--text);
-  font: 14px var(--font-body);
-}
-
-.text:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
 }
 
 .options {
@@ -39,24 +28,10 @@
   color: var(--text-muted);
 }
 
-.check,
 .sort {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-}
-
-.check input {
-  accent-color: var(--accent);
-}
-
-.sort select {
-  padding: 6px 8px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--panel-raised);
-  color: var(--text);
-  font: 12px var(--font-body);
+  gap: 8px;
 }
 
 .switch {
@@ -115,10 +90,10 @@
 
 .chip {
   padding: 7px 11px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--chip-border);
   border-radius: 999px;
   background: var(--panel-raised);
-  color: #c4cee0;
+  color: var(--text-secondary);
   font: 500 12px / 1 var(--font-body);
   cursor: pointer;
 }
@@ -126,7 +101,7 @@
 .chip[data-on="true"] {
   border-color: var(--accent);
   background: var(--accent);
-  color: #04121c;
+  color: var(--on-accent);
 }
 
 .chip:focus-visible {
@@ -186,24 +161,14 @@
   text-transform: uppercase;
 }
 
-.archetype {
-  display: flex;
-  gap: 6px;
-}
-
-.archetype input,
 .range input {
   min-width: 0;
   padding: 8px 10px;
   border: 1px solid var(--border);
   border-radius: 6px;
-  background: var(--bg);
+  background: var(--input);
   color: var(--text);
   font: 12px var(--font-body);
-}
-
-.archetype input {
-  flex: 1;
 }
 
 .ranges {
@@ -231,4 +196,16 @@
 
 .filterActions > :last-child {
   flex: 1;
+}
+
+.empty {
+  align-self: start;
+  margin: 0;
+  padding: 18px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
 }

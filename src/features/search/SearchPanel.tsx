@@ -6,7 +6,11 @@ import type { SearchFacets } from "../../shared/bindings/SearchFacets";
 import type { SortKey } from "../../shared/bindings/SortKey";
 import { useAsync } from "../../shared/hooks/useAsync";
 import { Button } from "../../shared/ui/Button";
+import { Checkbox } from "../../shared/ui/Checkbox";
+import { Combobox } from "../../shared/ui/Combobox";
 import { ErrorMessage } from "../../shared/ui/ErrorMessage";
+import { Select } from "../../shared/ui/Select";
+import { TextField } from "../../shared/ui/TextField";
 import { activeChips, valueLabel } from "./chips";
 import { SearchGrid } from "./SearchGrid";
 import styles from "./search.module.css";
@@ -62,13 +66,13 @@ export function SearchPanel() {
   return (
     <section className={styles.panel} aria-label={t("search.title")}>
       <div className={styles.searchRow}>
-        <input
+        <TextField
           className={styles.text}
-          type="search"
           placeholder={t("search.placeholder")}
           aria-label={t("search.placeholder")}
+          clearLabel={t("search.clearText")}
           value={query.text}
-          onChange={(event) => update({ text: event.target.value })}
+          onChange={(text) => update({ text })}
         />
         <Button
           aria-expanded={open}
@@ -81,27 +85,18 @@ export function SearchPanel() {
         </Button>
       </div>
       <div className={styles.options}>
-        <label className={styles.check}>
-          <input
-            type="checkbox"
-            checked={query.inEffect}
-            onChange={(event) => update({ inEffect: event.target.checked })}
-          />
+        <Checkbox checked={query.inEffect} onChange={(inEffect) => update({ inEffect })}>
           {t("search.inEffect")}
-        </label>
-        <label className={styles.sort}>
+        </Checkbox>
+        <span className={styles.sort}>
           <span>{t("search.sortLabel")}</span>
-          <select
+          <Select<SortKey>
+            label={t("search.sortLabel")}
             value={query.sort}
-            onChange={(event) => update({ sort: event.target.value as SortKey })}
-          >
-            {sortKeys.map((key) => (
-              <option key={key} value={key}>
-                {t(`search.sort.${key}`)}
-              </option>
-            ))}
-          </select>
-        </label>
+            options={sortKeys.map((key) => ({ value: key, label: t(`search.sort.${key}`) }))}
+            onChange={(sort) => update({ sort })}
+          />
+        </span>
         <Button
           variant="ghost"
           aria-label={query.descending ? t("search.descending") : t("search.ascending")}
@@ -148,7 +143,15 @@ export function SearchPanel() {
             {t("search.count", { count: hits.length, copies: result?.copies ?? 0 })}
           </p>
           <ErrorMessage error={error} />
-          <SearchGrid hits={hits} selected={selected} onSelect={select} />
+          {result && hits.length === 0 ? (
+            <p className={styles.empty}>
+              {query.wholeFormat || chips.length > 0 || query.text
+                ? t("search.noResults")
+                : t("search.emptyCollection")}
+            </p>
+          ) : (
+            <SearchGrid hits={hits} selected={selected} onSelect={select} />
+          )}
         </>
       )}
       {open && <ErrorMessage error={error} />}
@@ -197,6 +200,19 @@ function Filters({
           ),
       )}
       <fieldset className={styles.group}>
+        <legend>{t("search.groups.ranges")}</legend>
+        <div className={styles.ranges}>
+          {(["level", "atk", "def", "owned"] as const).map((key) => (
+            <RangeField
+              key={key}
+              label={t(`search.range.${key}`)}
+              value={query[key]}
+              onChange={(range) => update({ [key]: range })}
+            />
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className={styles.group}>
         <legend>{t("search.groups.other")}</legend>
         <div className={styles.chipList}>
           <button
@@ -211,19 +227,6 @@ function Filters({
         </div>
         <ArchetypeField archetypes={facets?.archetypes ?? []} />
       </fieldset>
-      <fieldset className={styles.group}>
-        <legend>{t("search.groups.ranges")}</legend>
-        <div className={styles.ranges}>
-          {(["level", "atk", "def", "owned"] as const).map((key) => (
-            <RangeField
-              key={key}
-              label={t(`search.range.${key}`)}
-              value={query[key]}
-              onChange={(range) => update({ [key]: range })}
-            />
-          ))}
-        </div>
-      </fieldset>
       <div className={styles.filterActions}>
         <Button onClick={clearFilters}>{t("search.clear")}</Button>
         <Button variant="primary" onClick={onClose}>
@@ -237,33 +240,13 @@ function Filters({
 function ArchetypeField({ archetypes }: { archetypes: string[] }) {
   const { t } = useTranslation();
   const { query, toggle } = useSearchStore();
-  const [text, setText] = useState("");
-  const add = () => {
-    const match = archetypes.find((a) => a.toLowerCase() === text.trim().toLowerCase());
-    if (match && !query.archetypes.includes(match)) toggle("archetypes", match);
-    setText("");
-  };
   return (
-    <div className={styles.archetype}>
-      <input
-        list="archetypes"
-        placeholder={t("search.archetype")}
-        aria-label={t("search.archetype")}
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") add();
-        }}
-      />
-      <datalist id="archetypes">
-        {archetypes.map((a) => (
-          <option key={a} value={a} />
-        ))}
-      </datalist>
-      <Button onClick={add} disabled={!text.trim()}>
-        {t("search.add")}
-      </Button>
-    </div>
+    <Combobox
+      label={t("search.archetype")}
+      placeholder={t("search.archetypePlaceholder")}
+      options={archetypes.filter((a) => !query.archetypes.includes(a))}
+      onPick={(archetype) => toggle("archetypes", archetype)}
+    />
   );
 }
 

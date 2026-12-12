@@ -62,14 +62,11 @@
     "navigation": "Sections",
     "profileLine": "Episode {{episode}} · {{cards, number}} cards",
     "tabs": {
+      "cards": "Deck builder",
       "collection": "Collection and history",
-      "profiles": "Profiles",
-      "import": "Import box",
-      "cards": "Cards"
+      "profiles": "Profiles and banlist",
+      "import": "Import box"
     }
-  },
-  "cards": {
-    "new": "NEW"
   },
   "presets": {
     "edison": {
@@ -125,7 +122,7 @@
     "confirm": "Confirm import · {{cards}} cards",
     "done": "Box imported: episode {{episode}}, {{cards}} cards.",
     "preview": "Preview",
-    "previewHint": "Sorted by Master Duel rarity · cards new to the profile are marked NEW",
+    "previewHint": "Sorted by Master Duel rarity, then by name",
     "stats": {
       "copies": "cards in the box",
       "new": "cards new to the profile",
@@ -176,7 +173,8 @@
     "record": "Record change",
     "newTitle": "Ep. {{episode}} · {{set}}",
     "newCount_one": "{{count}} new card with the last box",
-    "newCount_other": "{{count}} new cards with the last box"
+    "newCount_other": "{{count}} new cards with the last box",
+    "importsOf": "boxes imported of {{total}}"
   },
   "values": {
     "attribute": {
@@ -192,7 +190,6 @@
       "Aqua": "Aqua",
       "Beast": "Beast",
       "Beast-Warrior": "Beast-Warrior",
-      "Creator-God": "Creator-God",
       "Cyberse": "Cyberse",
       "Dinosaur": "Dinosaur",
       "Divine-Beast": "Divine-Beast",
@@ -214,7 +211,8 @@
       "Warrior": "Warrior",
       "Winged Beast": "Winged Beast",
       "Wyrm": "Wyrm",
-      "Zombie": "Zombie"
+      "Zombie": "Zombie",
+      "Creator God": "Creator God"
     },
     "spellTrap": {
       "Normal": "Normal",
@@ -301,7 +299,11 @@
       "atk": "ATK",
       "def": "DEF",
       "owned": "Copies"
-    }
+    },
+    "clearText": "Clear text",
+    "archetypePlaceholder": "Add an archetype…",
+    "noResults": "No card matches the search.",
+    "emptyCollection": "This profile's collection is empty: import a box, or turn on “Show the whole format” to see every card of the format."
   },
   "detail": {
     "empty": "Select a card to see its details.",

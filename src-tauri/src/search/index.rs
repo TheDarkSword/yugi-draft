@@ -108,6 +108,7 @@ impl Index {
             .iter()
             .filter(|e| (e.category == Category::Monster) == (category == Category::Monster))
             .filter_map(|e| e.race.as_deref())
+            .filter(|race| !race.is_empty())
             .collect();
         set.into_iter().map(str::to_owned).collect()
     }

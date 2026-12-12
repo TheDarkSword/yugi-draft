@@ -79,7 +79,6 @@ function HitTile({
       name={name}
       rarity={hit.rarity}
       qty={hit.qty}
-      isNew={hit.isNew}
       limit={hit.limit}
       dimmed={hit.qty === 0}
       selected={selected}

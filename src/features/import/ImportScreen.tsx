@@ -9,7 +9,9 @@ import type { RarityCounts } from "../../shared/bindings/RarityCounts";
 import { formatDate, formatMonth } from "../../shared/format";
 import { Button } from "../../shared/ui/Button";
 import { ErrorMessage } from "../../shared/ui/ErrorMessage";
+import { NumberField } from "../../shared/ui/NumberField";
 import { Columns, Panel, Stat } from "../../shared/ui/Panel";
+import { TextField } from "../../shared/ui/TextField";
 import { CardGrid } from "../cards/CardTile";
 import { cardName } from "../cards/cardName";
 import styles from "./ImportScreen.module.css";
@@ -86,8 +88,8 @@ export function ImportScreen() {
         note: note.trim() || null,
       });
       await refresh();
-      showNotice(t("import.done", { episode, cards: preview.copies }));
       navigate("collection");
+      showNotice(t("import.done", { episode, cards: preview.copies }));
     } catch (reason) {
       setError(reason);
       setBusy(false);
@@ -96,114 +98,118 @@ export function ImportScreen() {
 
   const guess = preview?.sets.find((s) => s.name === setName);
 
-  return (
-    <Columns>
-      <Panel title={t("import.title")}>
-        {overview && (
-          <p className={styles.muted}>{t("import.profile", { name: overview.profile.name })}</p>
+  const form = (
+    <Panel title={t("import.title")}>
+      {overview && (
+        <p className={styles.muted}>{t("import.profile", { name: overview.profile.name })}</p>
+      )}
+      {!preview && (
+        <ol className={styles.steps}>
+          <li>{t("import.step1")}</li>
+          <li>{t("import.step2")}</li>
+          <li>{t("import.step3")}</li>
+        </ol>
+      )}
+      <div className={styles.drop} data-dragging={dragging} data-loaded={preview !== null}>
+        {preview && path ? (
+          <div className={styles.file}>
+            <strong>{fileName(path)}</strong>
+            <span className={styles.muted}>
+              {t("import.read", {
+                copies: preview.copies,
+                main: preview.main,
+                extra: preview.extra,
+              })}
+            </span>
+          </div>
+        ) : (
+          <span>{t("import.dropHere")}</span>
         )}
-        {!preview && (
-          <ol className={styles.steps}>
-            <li>{t("import.step1")}</li>
-            <li>{t("import.step2")}</li>
-            <li>{t("import.step3")}</li>
-          </ol>
-        )}
-        <div className={styles.drop} data-dragging={dragging} data-loaded={preview !== null}>
-          {preview && path ? (
-            <>
-              <strong>{fileName(path)}</strong>
-              <span className={styles.muted}>
-                {t("import.read", {
-                  copies: preview.copies,
-                  main: preview.main,
-                  extra: preview.extra,
-                })}
-              </span>
-            </>
-          ) : (
-            <span>{t("import.dropHere")}</span>
-          )}
-          <Button onClick={choose} disabled={busy}>
-            {preview ? t("import.change") : t("import.choose")}
-          </Button>
-        </div>
-        <ErrorMessage error={error} />
-
-        {preview && (
-          <>
-            <fieldset className={styles.sets}>
-              <legend>{t("import.set")}</legend>
-              {preview.sets.map((set) => (
-                <label key={set.name} className={styles.set} data-checked={set.name === setName}>
-                  <input
-                    type="radio"
-                    name="set"
-                    checked={set.name === setName}
-                    onChange={() => setSetName(set.name)}
-                  />
-                  <span>
-                    {set.name} ({set.code})
-                  </span>
-                  <span className={styles.muted}>
-                    {set.tcgDate ? formatMonth(set.tcgDate, i18n.language) : ""}
-                  </span>
-                </label>
-              ))}
-              {guess && (
-                <p className={styles.muted}>
-                  {t("import.covered", { covered: guess.covered, total: preview.copies })}
-                </p>
-              )}
-            </fieldset>
-
-            <div className={styles.row}>
-              <label className={styles.field}>
-                <span>{t("import.episode")}</span>
-                <input
-                  type="number"
-                  min={1}
-                  value={episode}
-                  onChange={(event) => setEpisode(Math.max(1, Number(event.target.value) || 1))}
-                />
-              </label>
-              <label className={`${styles.field} ${styles.grow}`}>
-                <span>{t("import.note")}</span>
-                <input
-                  value={note}
-                  maxLength={200}
-                  onChange={(event) => setNote(event.target.value)}
-                />
-              </label>
-            </div>
-
-            <Checks preview={preview} />
-
-            <div className={styles.buttons}>
-              <Button onClick={() => navigate("collection")} disabled={busy}>
-                {t("common.cancel")}
-              </Button>
-              <Button variant="primary" onClick={confirm} disabled={busy}>
-                {t("import.confirm", { cards: preview.copies })}
-              </Button>
-            </div>
-          </>
-        )}
-      </Panel>
+        <Button onClick={choose} disabled={busy}>
+          {preview ? t("import.change") : t("import.choose")}
+        </Button>
+      </div>
+      <ErrorMessage error={error} />
 
       {preview && (
-        <Panel title={t("import.preview")}>
-          <p className={styles.muted}>{t("import.previewHint")}</p>
-          <div className={styles.stats}>
-            <Stat value={preview.copies} label={t("import.stats.copies")} />
-            <Stat value={preview.newCards} label={t("import.stats.new")} />
-            <Stat value={preview.copies - preview.newCards} label={t("import.stats.duplicates")} />
-            <Stat value={preview.collectionAfter} label={t("import.stats.after")} />
+        <>
+          <fieldset className={styles.sets}>
+            <legend>{t("import.set")}</legend>
+            {preview.sets.map((set) => (
+              <label key={set.name} className={styles.set} data-checked={set.name === setName}>
+                <input
+                  type="radio"
+                  name="set"
+                  checked={set.name === setName}
+                  onChange={() => setSetName(set.name)}
+                />
+                <span>
+                  {set.name} ({set.code})
+                </span>
+                <span className={styles.muted}>
+                  {set.tcgDate ? formatMonth(set.tcgDate, i18n.language) : ""}
+                </span>
+              </label>
+            ))}
+            {guess && (
+              <p className={styles.muted}>
+                {t("import.covered", { covered: guess.covered, total: preview.copies })}
+              </p>
+            )}
+          </fieldset>
+
+          <div className={styles.row}>
+            <div className={styles.field}>
+              <span>{t("import.episode")}</span>
+              <NumberField
+                label={t("import.episode")}
+                min={1}
+                value={episode}
+                onChange={setEpisode}
+              />
+            </div>
+            <div className={`${styles.field} ${styles.grow}`}>
+              <span>{t("import.note")}</span>
+              <TextField
+                aria-label={t("import.note")}
+                value={note}
+                maxLength={200}
+                onChange={setNote}
+              />
+            </div>
           </div>
-          <Rarities counts={preview.rarity} />
-          <CardGrid cards={preview.cards} />
-        </Panel>
+
+          <Checks preview={preview} />
+
+          <div className={styles.buttons}>
+            <Button onClick={() => navigate("collection")} disabled={busy}>
+              {t("common.cancel")}
+            </Button>
+            <Button variant="primary" onClick={confirm} disabled={busy}>
+              {t("import.confirm", { cards: preview.copies })}
+            </Button>
+          </div>
+        </>
       )}
+    </Panel>
+  );
+
+  if (!preview) return <div className={styles.start}>{form}</div>;
+
+  return (
+    <Columns>
+      {form}
+      <Panel title={t("import.preview")}>
+        <p className={styles.muted}>{t("import.previewHint")}</p>
+        <div className={styles.stats}>
+          <Stat value={preview.copies} label={t("import.stats.copies")} />
+          <Stat value={preview.newCards} label={t("import.stats.new")} />
+          <Stat value={preview.copies - preview.newCards} label={t("import.stats.duplicates")} />
+          <Stat value={preview.collectionAfter} label={t("import.stats.after")} />
+        </div>
+        <Rarities counts={preview.rarity} />
+        <CardGrid cards={preview.cards} />
+      </Panel>
     </Columns>
   );
 }

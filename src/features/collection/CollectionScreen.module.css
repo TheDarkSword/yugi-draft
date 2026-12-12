@@ -21,7 +21,7 @@
   display: grid;
   gap: 4px;
   padding: 12px 14px;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: 10px;
   background: var(--panel-raised);
 }
@@ -59,21 +59,8 @@
   position: relative;
 }
 
-.search input,
 .reason {
-  width: 100%;
-  padding: 9px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
-  color: var(--text);
-  font: 14px var(--font-body);
-}
-
-.search input:focus,
-.reason:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  flex: 1;
 }
 
 .results {
@@ -110,7 +97,7 @@
 
 .results button:hover,
 .results button:focus-visible {
-  background: #1c2a4b;
+  background: var(--raised-hover);
   outline: none;
 }
 

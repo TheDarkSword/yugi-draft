@@ -30,7 +30,7 @@
   border: 1px solid var(--accent);
   border-radius: 8px;
   background: var(--accent);
-  color: #04121c;
+  color: var(--on-accent);
   font: 600 13px var(--font-body);
   cursor: pointer;
 }

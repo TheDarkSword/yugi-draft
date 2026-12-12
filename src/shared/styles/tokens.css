@@ -1,11 +1,20 @@
 :root {
-  --bg: #0a1020;
+  --bg: #070c18;
+  --header: #0b1224;
   --panel: #0f1830;
-  --panel-raised: #15203d;
-  --border: #22305a;
+  --panel-raised: #131d35;
+  --raised: #16213c;
+  --raised-hover: #1c2a4b;
+  --input: #0a1222;
+  --line: #1f2c4a;
+  --border: #2a3b62;
+  --chip-border: #26365a;
   --accent: #3fc8f2;
-  --text: #e6ecf5;
-  --text-muted: #8a9bb8;
+  --accent-hover: #7fd8f7;
+  --on-accent: #04121c;
+  --text: #e8eef9;
+  --text-secondary: #c4cee0;
+  --text-muted: #9aa8c2;
 
   --rarity-n-from: #c9cdd4;
   --rarity-n-to: #7e848e;
@@ -20,7 +29,7 @@
   --spell: #00a888;
   --trap: #9887ef;
 
-  --font-display: "Rajdhani", "Segoe UI", system-ui, sans-serif;
-  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
-  --radius: 6px;
+  --font-display: "Rajdhani", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --radius: 8px;
 }

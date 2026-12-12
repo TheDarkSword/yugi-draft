@@ -62,14 +62,11 @@
     "navigation": "Sezioni",
     "profileLine": "Episodio {{episode}} · {{cards, number}} carte",
     "tabs": {
+      "cards": "Deck builder",
       "collection": "Collezione e storico",
-      "profiles": "Profili",
-      "import": "Importa box",
-      "cards": "Carte"
+      "profiles": "Profili e banlist",
+      "import": "Importa box"
     }
-  },
-  "cards": {
-    "new": "NEW"
   },
   "presets": {
     "edison": {
@@ -125,7 +122,7 @@
     "confirm": "Conferma import · {{cards}} carte",
     "done": "Box importato: episodio {{episode}}, {{cards}} carte.",
     "preview": "Anteprima",
-    "previewHint": "Ordinate per rarità Master Duel · le carte nuove per il profilo sono segnate NEW",
+    "previewHint": "Ordinate per rarità Master Duel e, a parità, per nome",
     "stats": {
       "copies": "carte nel box",
       "new": "carte nuove per il profilo",
@@ -176,7 +173,8 @@
     "record": "Registra modifica",
     "newTitle": "Ep. {{episode}} · {{set}}",
     "newCount_one": "{{count}} carta nuova con l'ultimo box",
-    "newCount_other": "{{count}} carte nuove con l'ultimo box"
+    "newCount_other": "{{count}} carte nuove con l'ultimo box",
+    "importsOf": "box importati su {{total}}"
   },
   "values": {
     "attribute": {
@@ -192,7 +190,6 @@
       "Aqua": "Acqua",
       "Beast": "Bestia",
       "Beast-Warrior": "Guerriero-Bestia",
-      "Creator-God": "Divinità Creatrice",
       "Cyberse": "Cyberso",
       "Dinosaur": "Dinosauro",
       "Divine-Beast": "Divinità-Bestia",
@@ -214,7 +211,8 @@
       "Warrior": "Guerriero",
       "Winged Beast": "Bestia Alata",
       "Wyrm": "Wyrm",
-      "Zombie": "Zombie"
+      "Zombie": "Zombie",
+      "Creator God": "Divinità Creatrice"
     },
     "spellTrap": {
       "Normal": "Normale",
@@ -301,7 +299,11 @@
       "atk": "ATK",
       "def": "DEF",
       "owned": "Copie"
-    }
+    },
+    "clearText": "Cancella il testo",
+    "archetypePlaceholder": "Aggiungi un archetipo…",
+    "noResults": "Nessuna carta corrisponde alla ricerca.",
+    "emptyCollection": "La collezione di questo profilo è vuota: importa un box, oppure attiva “Mostra tutto il formato” per vedere tutte le carte del formato."
   },
   "detail": {
     "empty": "Seleziona una carta per vederne i dettagli.",

@@ -17,6 +17,9 @@ import { Rarities } from "../import/ImportScreen";
 import styles from "./CollectionScreen.module.css";
 import { ManualChange } from "./ManualChange";
 
+// The Edison series runs from LOB to ABPF plus HA01 (SPEC §7.5).
+const EDISON_BOXES = 35;
+
 type ImportEntry = Extract<HistoryEntry, { kind: "import" }>;
 type ManualEntry = Extract<HistoryEntry, { kind: "manual" }>;
 
@@ -90,7 +93,14 @@ export function CollectionScreen() {
           <div className={styles.stats}>
             <Stat value={overview.total} label={t("collection.total")} />
             <Stat value={overview.distinct} label={t("collection.distinct")} />
-            <Stat value={overview.imports} label={t("collection.imports")} />
+            <Stat
+              value={overview.imports}
+              label={
+                overview.profile.preset === "edison"
+                  ? t("collection.importsOf", { total: EDISON_BOXES })
+                  : t("collection.imports")
+              }
+            />
             <Stat value={overview.profile.decks} label={t("collection.decks")} />
           </div>
           <Rarities counts={overview.rarity} />

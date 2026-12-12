@@ -22,7 +22,21 @@ export function Shell({ status }: { status: SyncStatus }) {
   return (
     <div className={styles.shell}>
       <header className={styles.header}>
-        <span className={styles.brand}>Yugi-Draft</span>
+        <div className={styles.brand}>
+          <svg
+            width="26"
+            height="26"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            aria-hidden="true"
+          >
+            <rect x="5" y="2.5" width="14" height="19" rx="2" />
+            <path d="M12 7l3.5 5L12 17l-3.5-5z" />
+          </svg>
+          <span>YUGI-DRAFT</span>
+        </div>
         {overview && (
           <span className={styles.profile}>
             <strong>{overview.profile.name}</strong>
@@ -56,6 +70,17 @@ export function Shell({ status }: { status: SyncStatus }) {
           disabled={!hasProfile}
           onClick={() => navigate("import")}
         >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
+            <path d="M12 3v12M7 10l5 5 5-5M4 20h16" />
+          </svg>
           {t("shell.tabs.import")}
         </button>
       </header>

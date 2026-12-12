@@ -5,13 +5,13 @@ import type { Rarity } from "../../shared/bindings/Rarity";
 import { cardImageUrl } from "../../shared/cardImage";
 import { cardName } from "./cardName";
 import styles from "./cards.module.css";
+import { sortByRarityThenName } from "./sortCards";
 
 export type TileProps = {
   id: number;
   name: string | undefined;
   rarity: Rarity | null;
   qty?: number;
-  isNew?: boolean;
   limit?: number | null;
   dimmed?: boolean;
   selected?: boolean;
@@ -23,7 +23,6 @@ export function CardTile({
   name,
   rarity,
   qty = 0,
-  isNew = false,
   limit = null,
   dimmed = false,
   selected = false,
@@ -54,7 +53,6 @@ export function CardTile({
           {limit === 0 ? "" : limit}
         </span>
       )}
-      {isNew && <span className={styles.new}>{t("cards.new")}</span>}
       {qty > 1 && <span className={styles.qty}>×{qty}</span>}
     </>
   );
@@ -79,7 +77,6 @@ export function entryTile(card: CardEntry, language: string, showQty = true): Ti
     name: cardName(card, language),
     rarity: card.rarity,
     qty: showQty ? card.qty : 0,
-    isNew: card.isNew,
   };
 }
 
@@ -87,7 +84,7 @@ export function CardGrid({ cards, showQty = true }: { cards: CardEntry[]; showQt
   const { i18n } = useTranslation();
   return (
     <ul className={styles.grid}>
-      {cards.map((card) => (
+      {sortByRarityThenName(cards, i18n.language).map((card) => (
         <li key={card.id}>
           <CardTile {...entryTile(card, i18n.language, showQty)} />
         </li>

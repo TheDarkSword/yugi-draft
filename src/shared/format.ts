@@ -37,3 +37,11 @@ export function formatMonth(isoDate: string, language = "it"): string {
   if (Number.isNaN(date.getTime())) return isoDate;
   return new Intl.DateTimeFormat(locale(language), { month: "long", year: "numeric" }).format(date);
 }
+
+export function normalizeText(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .trim();
+}

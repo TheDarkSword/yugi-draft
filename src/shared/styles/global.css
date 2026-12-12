@@ -31,17 +31,45 @@ input[type="radio"] {
   margin: 0;
   border: 2px solid var(--border);
   border-radius: 50%;
-  background: var(--bg);
+  background: var(--input);
   cursor: pointer;
 }
 
 input[type="radio"]:checked {
   border-color: var(--accent);
-  box-shadow: inset 0 0 0 3px var(--bg);
+  box-shadow: inset 0 0 0 3px var(--input);
   background: var(--accent);
 }
 
 input[type="radio"]:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--border) padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #33477a;
+}
+
+::selection {
+  background: rgb(63 200 242 / 35%);
 }
