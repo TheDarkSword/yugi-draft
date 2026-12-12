@@ -11,6 +11,7 @@ pub enum BackupReason {
     Startup,
     UndoImport,
     DeleteProfile,
+    DeleteDeck,
     Manual,
 }
 
@@ -20,6 +21,7 @@ impl BackupReason {
             Self::Startup => "startup",
             Self::UndoImport => "undo-import",
             Self::DeleteProfile => "delete-profile",
+            Self::DeleteDeck => "delete-deck",
             Self::Manual => "manual",
         }
     }

@@ -15,6 +15,12 @@
   --text: #e8eef9;
   --text-secondary: #c4cee0;
   --text-muted: #9aa8c2;
+  --bar: #0c1428;
+  --bar-line: #16213a;
+  --pill: #101a31;
+  --pill-border: #22304d;
+  --valid: #3fd0a8;
+  --invalid: #ff8a5c;
 
   --rarity-n-from: #c9cdd4;
   --rarity-n-to: #7e848e;

@@ -32,7 +32,7 @@ it("searches as the user types, filters and removes filters", async () => {
   render(<SearchPanel />);
 
   expect(await screen.findByText("1 carte · 2 copie")).toBeDefined();
-  fireEvent.change(screen.getByLabelText("Cerca per nome"), { target: { value: "drago" } });
+  fireEvent.change(screen.getByLabelText("Cerca per nome…"), { target: { value: "drago" } });
   await waitFor(() => expect(lastQuery(calls)?.text).toBe("drago"));
 
   fireEvent.click(screen.getByRole("button", { name: "Filtri" }));

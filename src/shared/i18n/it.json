@@ -66,7 +66,8 @@
       "collection": "Collezione e storico",
       "profiles": "Profili e banlist",
       "import": "Importa box"
-    }
+    },
+    "settings": "Impostazioni"
   },
   "presets": {
     "edison": {
@@ -226,7 +227,7 @@
   },
   "search": {
     "title": "Ricerca carte",
-    "placeholder": "Cerca per nome",
+    "placeholder": "Cerca per nome…",
     "inEffect": "Cerca anche nel testo",
     "filters": "Filtri",
     "filtersCount": "Filtri ({{count}})",
@@ -303,20 +304,155 @@
     "clearText": "Cancella il testo",
     "archetypePlaceholder": "Aggiungi un archetipo…",
     "noResults": "Nessuna carta corrisponde alla ricerca.",
-    "emptyCollection": "La collezione di questo profilo è vuota: importa un box, oppure attiva “Mostra tutto il formato” per vedere tutte le carte del formato."
+    "emptyCollection": "La collezione di questo profilo è vuota: importa un box, oppure attiva “Mostra tutto il formato” per vedere tutte le carte del formato.",
+    "notOwned": "non posseduta",
+    "placeholderEffect": "Cerca per nome o effetto…",
+    "inEffectChip": "Anche nel testo"
   },
   "detail": {
-    "empty": "Seleziona una carta per vederne i dettagli.",
-    "owned": "Possedute",
-    "limit": "Banlist",
-    "obtained": "Ottenuta in",
-    "byHand": "aggiunta a mano",
     "treatedAs": "Il nome di questa carta è sempre considerato «{{name}}»: conta insieme a quella per le copie e la banlist.",
-    "notExportable": "Questa carta non esiste in MDPro3: non potrà essere esportata in un deck."
+    "notExportable": "Questa carta non esiste in MDPro3: non potrà essere esportata in un deck.",
+    "label": "Dettaglio della carta",
+    "empty": "Seleziona una carta per vederne i dettagli."
   },
   "crash": {
     "title": "Qualcosa è andato storto",
     "body": "Questa schermata ha avuto un errore. I dati sono al sicuro: ricarica per continuare.",
     "reload": "Ricarica"
+  },
+  "deck": {
+    "title": "Deck",
+    "defaultName": "Nuovo deck",
+    "count_one": "{{count}} deck in questo profilo",
+    "count_other": "{{count}} deck in questo profilo",
+    "none": "Nessun deck",
+    "valid": "Deck valido per {{format}}",
+    "invalid": {
+      "notOwned": "Carte non possedute",
+      "overLimit": "Copie oltre il limite",
+      "mainShort": "Main sotto le 40 carte",
+      "mainLong": "Main oltre le 60 carte",
+      "generic": "Deck non valido"
+    },
+    "issuesTitle": "Problemi del deck",
+    "noIssues": "Il deck rispetta tutte le regole del profilo.",
+    "saved": "Salvato automaticamente",
+    "saving": "Salvataggio…",
+    "saveFailed": "Salvataggio non riuscito",
+    "undo": "Annulla modifica (Ctrl+Z)",
+    "redo": "Ripeti modifica (Ctrl+Y)",
+    "export": "Esporta .ydk",
+    "exportMore": "Altre opzioni di export",
+    "saveAs": "Salva come…",
+    "exported": "Deck esportato in {{path}}",
+    "openFolder": "Apri cartella",
+    "exportInvalidTitle": "Il deck ha dei problemi",
+    "exportInvalidBody": "Puoi esportarlo lo stesso, ma MDPro3 potrebbe non accettarlo così com'è:",
+    "exportAnyway": "Esporta comunque",
+    "replaceTitle": "Sostituire il file?",
+    "replaceBody": "Esiste già {{path}}. Vuoi sostituirlo con questo deck?",
+    "replace": "Sostituisci",
+    "sections": {
+      "main": "MAIN DECK",
+      "extra": "EXTRA DECK",
+      "side": "SIDE DECK"
+    },
+    "sectionNames": {
+      "main": "Main Deck",
+      "extra": "Extra Deck",
+      "side": "Side Deck"
+    },
+    "legend": {
+      "monster": "Mostri",
+      "spell": "Magie",
+      "trap": "Trappole"
+    },
+    "emptyMain": "Trascina qui le carte dai risultati, oppure fai doppio clic su una carta.",
+    "slotMissing": "copia non posseduta",
+    "slotOver": "oltre il limite per questo nome",
+    "menu": "Scegli il deck",
+    "menuTitle": "I deck del profilo",
+    "new": "Nuovo deck",
+    "load": "Carica .ydk",
+    "rename": "Rinomina",
+    "duplicate": "Duplica",
+    "delete": "Elimina",
+    "cards": "{{main}} · {{extra}} · {{side}}",
+    "copyName": "{{name}} (copia)",
+    "nameLabel": "Nome del deck",
+    "create": "Crea",
+    "deleteTitle": "Eliminare il deck?",
+    "deleteBody": "«{{name}}» verrà eliminato. Prima salvo un backup dei dati, per sicurezza.",
+    "deleteConfirm": "Elimina deck",
+    "loaded": "Deck caricato: {{name}}.",
+    "loadedMissing_one": "{{count}} carta non posseduta è evidenziata in rosso.",
+    "loadedMissing_other": "{{count}} carte non possedute sono evidenziate in rosso.",
+    "loadedUnknown_one": "{{count}} codice sconosciuto è stato ignorato.",
+    "loadedUnknown_other": "{{count}} codici sconosciuti sono stati ignorati.",
+    "emptyTitle": "Nessun deck in questo profilo",
+    "emptyBody": "Crea un deck nuovo oppure carica un file .ydk: le carte che non possiedi restano evidenziate.",
+    "add": "Aggiungi",
+    "side": "Side",
+    "remove": "Togli",
+    "addHint": "Aggiungi al deck (A, oppure doppio clic sulla carta)",
+    "sideHint": "Aggiungi al Side Deck (S, oppure doppio clic destro sulla carta)",
+    "removeHint": "Togli una copia (Canc, oppure doppio clic sulla carta nel deck)",
+    "cover": "Usa come copertina del deck",
+    "isCover": "Copertina del deck",
+    "owned": "possedute",
+    "inDeck": "nel deck",
+    "max": "massimo",
+    "obtained": "Ottenuta in Ep. {{episode}} · {{set}}",
+    "obtainedNoSet": "Ottenuta nell'episodio {{episode}}",
+    "byHand": "Aggiunta a mano alla collezione",
+    "rarity": {
+      "N": "N · Normale",
+      "R": "R · Rara",
+      "SR": "SR · Super Rara",
+      "UR": "UR · Ultra Rara"
+    },
+    "ban": {
+      "0": "Proibita",
+      "1": "Limitata · 1 copia",
+      "2": "Semi-limitata · 2 copie"
+    },
+    "scale": "Scala {{scale}}",
+    "blocked": {
+      "notOwned": "Non ancora trovata nei box aperti",
+      "banned": "Proibita nella banlist del profilo",
+      "limited": {
+        "1": "Limitata: massimo 1 copia",
+        "2": "Semi-limitata: massimo 2 copie"
+      },
+      "treatedAs": "Conta insieme alle carte con lo stesso nome: massimo {{max}} copie in tutto",
+      "maxCopies": "Massimo 3 copie per carta",
+      "allUsed_one": "Hai 1 sola copia ed è già nel deck",
+      "allUsed_other": "Hai {{count}} copie e sono già tutte nel deck",
+      "full": {
+        "main": "Il Main Deck ha già 60 carte",
+        "extra": "L'Extra Deck ha già 15 carte",
+        "side": "Il Side Deck ha già 15 carte"
+      }
+    },
+    "issues": {
+      "mainSize": "Main Deck: {{count}} carte (ne servono da 40 a 60)",
+      "extraSize": "Extra Deck: {{count}} carte (massimo 15)",
+      "sideSize": "Side Deck: {{count}} carte (massimo 15)",
+      "notOwned": "{{name}}: {{used}} nel deck, ne possiedi {{owned}}",
+      "overLimit": "{{name}}: {{used}} copie, massimo {{max}}",
+      "wrongSection": "{{name}} non può stare nel {{section}}",
+      "notExportable": "{{name}} non esiste in MDPro3: non verrà caricata",
+      "unknown": "Carta sconosciuta (codice {{id}})"
+    }
+  },
+  "settings": {
+    "title": "Impostazioni",
+    "export": "EXPORT DEI DECK",
+    "folderLabel": "Cartella in cui salvo i file .ydk",
+    "change": "Cambia…",
+    "open": "Apri cartella",
+    "reset": "Ripristina predefinita",
+    "hint": "Poi carichi il deck in MDPro3 con la sua funzione di import .ydk: Yugi-Draft non scrive nelle cartelle di MDPro3.",
+    "chooseFolder": "Scegli la cartella per i deck"
   }
 }

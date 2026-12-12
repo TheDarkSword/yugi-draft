@@ -8,9 +8,12 @@ import "@fontsource/rajdhani/700.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./app/App";
+import { disableBrowserBehaviour } from "./app/desktopFeel";
 import { ErrorBoundary } from "./app/ErrorBoundary";
 import "./shared/i18n";
 import "./shared/styles/global.css";
+
+disableBrowserBehaviour();
 
 const root = document.getElementById("root");
 if (!root) {

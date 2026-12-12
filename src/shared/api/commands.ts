@@ -3,8 +3,15 @@ import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { AppInfo } from "../bindings/AppInfo";
 import type { CardEntry } from "../bindings/CardEntry";
 import type { CollectionOverview } from "../bindings/CollectionOverview";
+import type { DeckCard } from "../bindings/DeckCard";
+import type { DeckCheck } from "../bindings/DeckCheck";
 import type { DeckImpact } from "../bindings/DeckImpact";
+import type { DeckImported } from "../bindings/DeckImported";
+import type { DeckListItem } from "../bindings/DeckListItem";
+import type { DeckView } from "../bindings/DeckView";
 import type { ErrorPayload } from "../bindings/ErrorPayload";
+import type { ExportResult } from "../bindings/ExportResult";
+import type { ExportSettings } from "../bindings/ExportSettings";
 import type { FormatPreset } from "../bindings/FormatPreset";
 import type { HistoryEntry } from "../bindings/HistoryEntry";
 import type { ImportPreview } from "../bindings/ImportPreview";
@@ -14,11 +21,13 @@ import type { Profile } from "../bindings/Profile";
 import type { Query } from "../bindings/Query";
 import type { SearchFacets } from "../bindings/SearchFacets";
 import type { SearchResult } from "../bindings/SearchResult";
+import type { Sections } from "../bindings/Sections";
 import type { SyncStatus } from "../bindings/SyncStatus";
 import type { VerifyReport } from "../bindings/VerifyReport";
 
 export const commands = {
   appInfo: () => invoke<AppInfo>("app_info"),
+  appReady: () => invoke<void>("app_ready"),
   syncStatus: () => invoke<SyncStatus>("sync_status"),
   verifyImages: () => invoke<VerifyReport>("verify_images"),
 
@@ -47,6 +56,29 @@ export const commands = {
   search: (query: Query) => invoke<SearchResult>("search", { query }),
   searchFacets: () => invoke<SearchFacets>("search_facets"),
   cardDetail: (id: number) => invoke<OwnedCard>("card_detail", { id }),
+
+  decksList: () => invoke<DeckListItem[]>("decks_list"),
+  deckOpen: (deckId: number) => invoke<DeckView>("deck_open", { deckId }),
+  deckCards: (ids: number[]) => invoke<DeckCard[]>("deck_cards", { ids }),
+  deckSave: (deckId: number, sections: Sections) =>
+    invoke<DeckCheck>("deck_save", { deckId, sections }),
+  deckCreate: (name: string) => invoke<number>("deck_create", { name }),
+  deckDuplicate: (deckId: number, name: string) =>
+    invoke<number>("deck_duplicate", { deckId, name }),
+  deckRename: (deckId: number, name: string) => invoke<void>("deck_rename", { deckId, name }),
+  deckDelete: (deckId: number) => invoke<void>("deck_delete", { deckId }),
+  deckSetCover: (deckId: number, cardId: number | null) =>
+    invoke<void>("deck_set_cover", { deckId, cardId }),
+  deckImport: (path: string) => invoke<DeckImported>("deck_import", { path }),
+  deckExport: (deckId: number, overwrite: boolean) =>
+    invoke<ExportResult>("deck_export", { deckId, overwrite }),
+  deckExportTo: (deckId: number, path: string) =>
+    invoke<string>("deck_export_to", { deckId, path }),
+
+  exportSettings: () => invoke<ExportSettings>("export_settings"),
+  exportFolderSet: (folder: string | null) =>
+    invoke<ExportSettings>("export_folder_set", { folder }),
+  revealExport: (path: string | null) => invoke<void>("reveal_export", { path }),
 } as const;
 
 export const events = {

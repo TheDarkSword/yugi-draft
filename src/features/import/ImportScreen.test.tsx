@@ -35,7 +35,7 @@ afterEach(() => {
 });
 
 it("previews a chosen file and confirms it with the selected set and episode", async () => {
-  useAppStore.setState({ overview, route: "import" });
+  useAppStore.setState({ overview, profile: overview.profile, route: "import" });
   const calls = mockBackend({
     "plugin:dialog|open": () => "/home/rick/Scaricati/draft.ydk",
     import_preview: () => preview,

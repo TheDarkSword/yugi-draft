@@ -1,4 +1,6 @@
-use rusqlite::{Transaction, params};
+use std::collections::HashMap;
+
+use rusqlite::{Connection, Transaction, params};
 use serde::Deserialize;
 
 use super::{UserResult, profile::FormatPreset};
@@ -31,6 +33,16 @@ pub fn preset_entries(preset: FormatPreset) -> Vec<(u32, u8)> {
         .into_iter()
         .map(|card| (card.code, card.limit))
         .collect()
+}
+
+/// Limits keyed by the code copies count against (`Catalog::duel_code`).
+pub fn limits(conn: &Connection, profile_id: u32) -> UserResult<HashMap<u32, u8>> {
+    let mut stmt =
+        conn.prepare("SELECT card_id, max_copies FROM banlist_entries WHERE profile_id = ?1")?;
+    let limits = stmt
+        .query_map([profile_id], |r| Ok((r.get(0)?, r.get(1)?)))?
+        .collect::<rusqlite::Result<_>>()?;
+    Ok(limits)
 }
 
 pub fn copy_preset(tx: &Transaction, profile_id: u32, preset: FormatPreset) -> UserResult<()> {

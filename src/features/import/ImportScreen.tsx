@@ -20,7 +20,7 @@ const fileName = (path: string) => path.split(/[\\/]/).pop() ?? path;
 
 export function ImportScreen() {
   const { t, i18n } = useTranslation();
-  const { overview, refresh, navigate, showNotice } = useAppStore();
+  const { profile, refresh, navigate, showNotice } = useAppStore();
   const [path, setPath] = useState<string | null>(null);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [setName, setSetName] = useState<string | null>(null);
@@ -100,9 +100,7 @@ export function ImportScreen() {
 
   const form = (
     <Panel title={t("import.title")}>
-      {overview && (
-        <p className={styles.muted}>{t("import.profile", { name: overview.profile.name })}</p>
-      )}
+      {profile && <p className={styles.muted}>{t("import.profile", { name: profile.name })}</p>}
       {!preview && (
         <ol className={styles.steps}>
           <li>{t("import.step1")}</li>

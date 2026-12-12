@@ -1,16 +1,13 @@
-use std::sync::Arc;
-
 use serde::Serialize;
 use tauri::State;
 use ts_rs::TS;
 
-use super::ready;
+use super::{Active, active, catalog};
 use crate::{
-    catalog::Catalog,
     error::{AppError, AppResult},
     images::queue::Priority,
     profiles::{
-        BackupReason, UserStore,
+        BackupReason,
         collection::{self, DeckImpact, HistoryEntry},
         import::{self, ImportPreview, ImportRequest},
         profile::{self, Profile},
@@ -33,32 +30,13 @@ pub struct CollectionOverview {
     pub latest_import: Option<u32>,
 }
 
-struct Active {
-    user: Arc<UserStore>,
-    catalog: Arc<Catalog>,
-    profile_id: u32,
-}
-
-fn active(state: &AppState) -> AppResult<Active> {
-    let user = ready(state.user())?;
-    let catalog = ready(state.catalog())?;
-    let profile_id = user
-        .read(profile::active_id)?
-        .ok_or_else(|| AppError::NotFound("profile".into()))?;
-    Ok(Active {
-        user,
-        catalog,
-        profile_id,
-    })
-}
-
 #[tauri::command]
 pub async fn collection_overview(state: State<'_, AppState>) -> AppResult<CollectionOverview> {
     let Active {
         user,
         catalog,
         profile_id,
-    } = active(&state)?;
+    } = active(&state).await?;
     Ok(user.read(|conn| {
         let owned = collection::owned(conn, profile_id)?;
         let mut rarity = RarityCounts::default();
@@ -85,7 +63,7 @@ pub async fn collection_overview(state: State<'_, AppState>) -> AppResult<Collec
 pub async fn collection_history(state: State<'_, AppState>) -> AppResult<Vec<HistoryEntry>> {
     let Active {
         user, profile_id, ..
-    } = active(&state)?;
+    } = active(&state).await?;
     Ok(user.read(|conn| collection::history(conn, profile_id))?)
 }
 
@@ -96,7 +74,7 @@ pub async fn import_cards(state: State<'_, AppState>, import_id: u32) -> AppResu
         user,
         catalog,
         profile_id,
-    } = active(&state)?;
+    } = active(&state).await?;
     Ok(user.read(|conn| {
         let owned = collection::owned(conn, profile_id)?;
         let cards = collection::import_cards(conn, profile_id, import_id)?;
@@ -121,7 +99,7 @@ pub async fn import_preview(state: State<'_, AppState>, path: String) -> AppResu
         user,
         catalog,
         profile_id,
-    } = active(&state)?;
+    } = active(&state).await?;
     let bytes = tokio::fs::read(&path).await?;
     let images = state.images();
     let has_image = |card| images.as_ref().is_some_and(|i| i.has(card));
@@ -134,7 +112,7 @@ pub async fn import_confirm(state: State<'_, AppState>, request: ImportRequest) 
         user,
         catalog,
         profile_id,
-    } = active(&state)?;
+    } = active(&state).await?;
     let bytes = tokio::fs::read(&request.path).await?;
     let (import_id, cards) =
         user.write(|tx| import::confirm(tx, &catalog, profile_id, &bytes, &request))?;
@@ -151,7 +129,7 @@ pub async fn import_undo_impact(
 ) -> AppResult<Vec<DeckImpact>> {
     let Active {
         user, profile_id, ..
-    } = active(&state)?;
+    } = active(&state).await?;
     Ok(user.read(|conn| collection::undo_impact(conn, profile_id, import_id))?)
 }
 
@@ -159,7 +137,7 @@ pub async fn import_undo_impact(
 pub async fn import_undo(state: State<'_, AppState>, import_id: u32) -> AppResult<()> {
     let Active {
         user, profile_id, ..
-    } = active(&state)?;
+    } = active(&state).await?;
     user.backup(BackupReason::UndoImport)?;
     Ok(user.write(|tx| collection::undo_import(tx, profile_id, import_id))?)
 }
@@ -175,7 +153,7 @@ pub async fn manual_change(
         user,
         catalog,
         profile_id,
-    } = active(&state)?;
+    } = active(&state).await?;
     if catalog.card(card_id).is_none() {
         return Err(AppError::NotFound("card".into()));
     }
@@ -187,7 +165,7 @@ pub async fn manual_change(
 pub async fn manual_undo(state: State<'_, AppState>, movement_id: u32) -> AppResult<()> {
     let Active {
         user, profile_id, ..
-    } = active(&state)?;
+    } = active(&state).await?;
     Ok(user.write(|tx| collection::undo_manual(tx, profile_id, movement_id))?)
 }
 
@@ -198,7 +176,7 @@ pub async fn cards_find(state: State<'_, AppState>, query: String) -> AppResult<
         user,
         catalog,
         profile_id,
-    } = active(&state)?;
+    } = active(&state).await?;
     let owned = user.read(|conn| collection::owned(conn, profile_id))?;
     let found = catalog.find_by_name(&query, FIND_LIMIT);
     let mut entries = card_entries(
@@ -214,7 +192,7 @@ pub async fn cards_find(state: State<'_, AppState>, query: String) -> AppResult<
 
 #[tauri::command]
 pub async fn cards_lookup(state: State<'_, AppState>, ids: Vec<u32>) -> AppResult<Vec<CardEntry>> {
-    let catalog = ready(state.catalog())?;
+    let catalog = catalog(&state).await?;
     Ok(card_entries(
         &catalog,
         ids.into_iter().map(|id| (id, 0, false)),

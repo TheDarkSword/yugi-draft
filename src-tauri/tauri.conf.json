@@ -20,6 +20,7 @@
         "minHeight": 760,
         "center": true,
         "maximized": true,
+        "visible": false,
         "backgroundColor": "#0A1020"
       }
     ],

@@ -8,11 +8,12 @@ use ts_rs::TS;
 use super::{UserError, UserResult, collection, now};
 use crate::{
     catalog::Catalog,
+    decks::Sections,
     views::{CardEntry, RarityCounts, card_entries},
     ydk,
 };
 
-const MAX_FILE_BYTES: usize = 1 << 20;
+pub(crate) const MAX_FILE_BYTES: usize = 1 << 20;
 const SET_GUESSES: usize = 3;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
@@ -69,7 +70,7 @@ pub struct ImportRequest {
 
 struct ReadBox {
     hash: String,
-    deck: ydk::Deck,
+    deck: Sections,
     invalid_lines: u32,
     copies: HashMap<u32, u32>,
     unknown: Vec<u32>,

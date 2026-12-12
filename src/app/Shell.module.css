@@ -75,8 +75,19 @@
   cursor: pointer;
 }
 
-.tab:hover {
+.settingsButton {
+  display: inline-flex;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
   background: var(--raised);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.tab:hover,
+.settingsButton:hover {
+  background: var(--raised-hover);
 }
 
 .importButton:hover {
@@ -84,7 +95,9 @@
   background: var(--accent-hover);
 }
 
-.tab[aria-current="page"] {
+.tab[aria-current="page"],
+.settingsButton[aria-current="page"] {
+  border-color: var(--accent);
   background: var(--accent);
   color: var(--on-accent);
 }
@@ -96,7 +109,8 @@
 }
 
 .tab:focus-visible,
-.importButton:focus-visible {
+.importButton:focus-visible,
+.settingsButton:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -110,6 +124,20 @@
   border-bottom: 1px solid rgb(63 200 242 / 30%);
   color: var(--text);
   font-size: 13px;
+}
+
+.notice span {
+  flex: 1;
+}
+
+.notice .noticeAction {
+  margin-right: 12px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--raised);
+  color: var(--text);
+  font: 600 12px / 1 var(--font-body);
 }
 
 .notice button {

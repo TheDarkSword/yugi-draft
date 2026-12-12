@@ -19,13 +19,26 @@ const images = {
   recent: [],
 };
 
-function backend(status: SyncStatus) {
+const empty = { catalogCards: null, dbVersion: null, images };
+const ready = {
+  catalogCards: 14724,
+  dbVersion: "148.25",
+  stage: { kind: "upToDate" },
+  images,
+} as const;
+
+function backend(status: SyncStatus, calls: string[] = []) {
   mockIPC((cmd) => {
+    calls.push(cmd);
     switch (cmd) {
       case "sync_status":
         return status;
       case "collection_overview":
         return overview;
+      case "profiles_list":
+        return [overview.profile];
+      case "decks_list":
+        return [];
       case "plugin:event|listen":
         return 1;
       default:
@@ -41,7 +54,7 @@ afterEach(() => {
 });
 
 it("shows the preparation screen until the first catalog is ready", async () => {
-  backend({ catalogCards: null, dbVersion: null, stage: { kind: "checking" }, images });
+  backend({ ...empty, stage: { kind: "checking" }, boot: "preparation" });
   render(<App />);
   expect(await screen.findByRole("heading", { name: "Preparazione dei dati" })).toBeDefined();
   expect(screen.getByRole("button", { name: "Vai al programma" })).toHaveProperty("disabled", true);
@@ -49,10 +62,9 @@ it("shows the preparation screen until the first catalog is ready", async () => 
 
 it("opens the download screen while images are missing, until the user moves on", async () => {
   backend({
-    catalogCards: 14724,
-    dbVersion: "148.25",
-    stage: { kind: "upToDate" },
+    ...ready,
     images: { ...images, ready: 4 },
+    boot: "preparation",
   });
   render(<App />);
   const goOn = await screen.findByRole("button", { name: "Vai al programma" });
@@ -62,23 +74,19 @@ it("opens the download screen while images are missing, until the user moves on"
 });
 
 it("goes straight to the program when everything is on disk", async () => {
-  backend({ catalogCards: 14724, dbVersion: "148.25", stage: { kind: "upToDate" }, images });
+  backend({ ...ready, boot: "program" });
   render(<App />);
   expect(await screen.findByText("Progression Edison")).toBeDefined();
   expect(screen.queryByRole("heading", { name: "Preparazione dei dati" })).toBeNull();
 });
 
-it("waits while the local catalog is read instead of showing the download screen", async () => {
-  backend({ catalogCards: null, dbVersion: null, stage: { kind: "starting" }, images });
+it("opens the program at once while the local catalog is still being read", async () => {
+  const calls: string[] = [];
+  backend({ ...empty, stage: { kind: "starting" }, boot: "program" }, calls);
   render(<App />);
-  await waitFor(() => expect(useSyncStore.getState().status).not.toBeNull());
-  expect(screen.queryByRole("heading", { name: "Preparazione dei dati" })).toBeNull();
-
-  act(() =>
-    useSyncStore
-      .getState()
-      .apply({ catalogCards: 14724, dbVersion: "148.25", stage: { kind: "upToDate" }, images }),
-  );
   expect(await screen.findByText("Progression Edison")).toBeDefined();
   expect(screen.queryByRole("heading", { name: "Preparazione dei dati" })).toBeNull();
+  await waitFor(() => expect(calls).toContain("app_ready"));
+  act(() => useSyncStore.getState().apply({ ...ready, boot: "program" }));
+  expect(screen.getByText("Progression Edison")).toBeDefined();
 });

@@ -73,6 +73,8 @@ export function activeChips(query: Query, t: TFunction, imports: ImportOption[] 
     const label = rangeLabel(t(`search.range.${key}`), query[key]);
     if (label) chips.push({ id: key, label, patch: { [key]: empty[key] } });
   }
+  if (query.inEffect)
+    chips.push({ id: "inEffect", label: t("search.inEffectChip"), patch: { inEffect: false } });
   if (query.onlyNew)
     chips.push({ id: "onlyNew", label: t("search.onlyNew"), patch: { onlyNew: false } });
   return chips;

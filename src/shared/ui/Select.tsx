@@ -8,9 +8,18 @@ type Props<T extends string> = {
   options: SelectOption<T>[];
   label: string;
   onChange: (value: T) => void;
+  prefix?: string;
+  chip?: boolean;
 };
 
-export function Select<T extends string>({ value, options, label, onChange }: Props<T>) {
+export function Select<T extends string>({
+  value,
+  options,
+  label,
+  onChange,
+  prefix,
+  chip = false,
+}: Props<T>) {
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -75,14 +84,17 @@ export function Select<T extends string>({ value, options, label, onChange }: Pr
       <button
         ref={button}
         type="button"
-        className={styles.selectButton}
+        className={chip ? styles.selectChip : styles.selectButton}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={label}
         onClick={() => (open ? setOpen(false) : show())}
         onKeyDown={onButtonKey}
       >
-        <span>{options[selectedIndex]?.label}</span>
+        <span>
+          {prefix ? `${prefix} ` : ""}
+          {options[selectedIndex]?.label}
+        </span>
         <span className={styles.chevron} aria-hidden="true" />
       </button>
       {open && (

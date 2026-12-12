@@ -2,7 +2,7 @@ use serde::Serialize;
 use tauri::State;
 use ts_rs::TS;
 
-use super::ready;
+use super::{catalog, index, ready};
 use crate::{
     error::{AppError, AppResult},
     profiles::{
@@ -31,13 +31,15 @@ pub struct OwnedCard {
     pub detail: CardDetail,
     pub owned: u32,
     pub limit: Option<u8>,
-    /// `None` when not owned; `Some(None)` when the first copy was added by hand.
-    pub obtained: Option<Option<ImportOption>>,
+    /// The import that brought the first copy.
+    pub obtained: Option<ImportOption>,
+    /// Owned, and the first copy was added by hand.
+    pub by_hand: bool,
 }
 
 #[tauri::command]
 pub async fn search(state: State<'_, AppState>, query: Query) -> AppResult<SearchResult> {
-    let index = ready(state.index())?;
+    let index = index(&state).await?;
     let user = ready(state.user())?;
     let (data, preset) = user.read(|conn| {
         let id =
@@ -61,7 +63,7 @@ pub async fn search(state: State<'_, AppState>, query: Query) -> AppResult<Searc
 
 #[tauri::command]
 pub async fn search_facets(state: State<'_, AppState>) -> AppResult<SearchFacets> {
-    let index = ready(state.index())?;
+    let index = index(&state).await?;
     let user = ready(state.user())?;
     let imports = user.read(|conn| match profile::active_id(conn)? {
         Some(id) => collection::import_options(conn, id),
@@ -77,7 +79,7 @@ pub async fn search_facets(state: State<'_, AppState>) -> AppResult<SearchFacets
 
 #[tauri::command]
 pub async fn card_detail(state: State<'_, AppState>, id: u32) -> AppResult<OwnedCard> {
-    let catalog = ready(state.catalog())?;
+    let catalog = catalog(&state).await?;
     let user = ready(state.user())?;
     let detail =
         views::card_detail(&catalog, id).ok_or_else(|| AppError::NotFound("card".into()))?;
@@ -89,13 +91,16 @@ pub async fn card_detail(state: State<'_, AppState>, id: u32) -> AppResult<Owned
                 owned: 0,
                 limit: None,
                 obtained: None,
+                by_hand: false,
             });
         };
         let data = collection::search_data(conn, profile_id, &[])?;
+        let first = collection::first_obtained(conn, profile_id, id)?;
         Ok(OwnedCard {
             owned: data.owned.get(&id).map_or(0, |&(qty, _)| qty),
             limit: data.limits.get(&duel_code).copied(),
-            obtained: collection::first_obtained(conn, profile_id, id)?,
+            by_hand: matches!(first, Some(None)),
+            obtained: first.flatten(),
             detail,
         })
     })?)

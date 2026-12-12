@@ -73,3 +73,9 @@ input[type="radio"]:focus-visible {
 ::selection {
   background: rgb(63 200 242 / 35%);
 }
+
+html body[data-dragging="true"],
+html body[data-dragging="true"] * {
+  cursor: grabbing;
+  user-select: none;
+}

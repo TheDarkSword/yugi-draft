@@ -146,6 +146,12 @@ pub fn read_meta(path: &Path) -> Option<CatalogMeta> {
     })
 }
 
+pub fn card_ids(path: &Path) -> rusqlite::Result<Vec<u32>> {
+    let conn = open_read_only(path)?;
+    let mut stmt = conn.prepare("SELECT id FROM cards")?;
+    stmt.query_map([], |r| r.get(0))?.collect()
+}
+
 pub fn load(path: &Path) -> rusqlite::Result<Catalog> {
     let conn = open_read_only(path)?;
     let db_version: String =

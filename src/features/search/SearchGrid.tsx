@@ -1,11 +1,15 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useLayoutEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { SearchHit } from "../../shared/bindings/SearchHit";
 import { CardTile } from "../cards/CardTile";
 import { useCardName } from "../cards/cardNames";
+import { useDeckStore, useDeckUsage } from "../decks/deckStore";
+import { onRightClick } from "../decks/doubleRightClick";
+import { startCardDrag } from "../decks/drag";
 import styles from "./search.module.css";
 
-const MIN_TILE = 96;
+const MIN_TILE = 72;
 const GAP = 8;
 const CARD_RATIO = 391 / 268;
 
@@ -14,6 +18,7 @@ type Props = { hits: SearchHit[]; selected: number | null; onSelect: (id: number
 export function SearchGrid({ hits, selected, onSelect }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
+  const used = useDeckUsage();
 
   useLayoutEffect(() => {
     const node = scroller.current;
@@ -54,7 +59,13 @@ export function SearchGrid({ hits, selected, onSelect }: Props) {
             }}
           >
             {hits.slice(row.index * columns, (row.index + 1) * columns).map((hit) => (
-              <HitTile key={hit.id} hit={hit} selected={hit.id === selected} onSelect={onSelect} />
+              <HitTile
+                key={hit.id}
+                hit={hit}
+                used={used.get(hit.id) ?? 0}
+                selected={hit.id === selected}
+                onSelect={onSelect}
+              />
             ))}
           </div>
         ))}
@@ -65,24 +76,41 @@ export function SearchGrid({ hits, selected, onSelect }: Props) {
 
 function HitTile({
   hit,
+  used,
   selected,
   onSelect,
 }: {
   hit: SearchHit;
+  used: number;
   selected: boolean;
   onSelect: (id: number) => void;
 }) {
+  const { t } = useTranslation();
   const name = useCardName(hit.id);
+  const add = (side: boolean) => {
+    onSelect(hit.id);
+    void useDeckStore.getState().add(hit.id, side);
+  };
   return (
     <CardTile
       id={hit.id}
       name={name}
       rarity={hit.rarity}
-      qty={hit.qty}
       limit={hit.limit}
       dimmed={hit.qty === 0}
       selected={selected}
+      counter={
+        hit.qty === 0
+          ? { text: t("search.notOwned"), muted: true }
+          : { text: `${used}/${hit.qty}`, muted: used >= hit.qty }
+      }
       onClick={() => onSelect(hit.id)}
+      onDoubleClick={(event) => {
+        event.preventDefault();
+        add(false);
+      }}
+      onContextMenu={(event) => onRightClick(event, `result:${hit.id}`, () => add(true))}
+      onPointerDown={(event) => startCardDrag(event, hit.id, null, () => onSelect(hit.id))}
     />
   );
 }

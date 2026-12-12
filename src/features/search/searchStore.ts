@@ -98,7 +98,6 @@ export const useSearchStore = create<SearchState>((set, get) => {
         query: {
           ...emptyQuery(state.query.language),
           text: state.query.text,
-          inEffect: state.query.inEffect,
           sort: state.query.sort,
           descending: state.query.descending,
           wholeFormat: state.query.wholeFormat,

@@ -1,0 +1,106 @@
+import { describe, expect, it } from "vitest";
+import type { DeckCard } from "../../shared/bindings/DeckCard";
+import type { Sections } from "../../shared/bindings/Sections";
+import {
+  type Cards,
+  lastSlotOf,
+  mainCounts,
+  slotProblems,
+  sortIds,
+  usage,
+  whyNot,
+  withCard,
+  withoutSlot,
+} from "./deckRules";
+
+const deckCard = (id: number, extra: Partial<DeckCard> = {}): DeckCard => ({
+  id,
+  nameIt: `Carta ${id}`,
+  nameEn: `Card ${id}`,
+  frameType: "normal",
+  rarity: "N",
+  category: "monster",
+  level: 4,
+  duelCode: id,
+  owned: 3,
+  max: 3,
+  limit: null,
+  extraDeck: false,
+  exportable: true,
+  ...extra,
+});
+
+const index = (...list: DeckCard[]): Cards => Object.fromEntries(list.map((c) => [c.id, c]));
+const deck = (main: number[], extra: number[] = [], side: number[] = []): Sections => ({
+  main,
+  extra,
+  side,
+});
+
+describe("whyNot", () => {
+  const harpie = deckCard(1, { nameIt: "Lady Arpia" });
+  const harpieOne = deckCard(2, { duelCode: 1, nameIt: "Lady Arpia 1" });
+  const pot = deckCard(3, { limit: 1, max: 1, category: "spell" });
+  const single = deckCard(4, { owned: 1 });
+  const banned = deckCard(5, { limit: 0, max: 0 });
+  const unowned = deckCard(6, { owned: 0 });
+  const cards = index(harpie, harpieOne, pot, single, banned, unowned);
+
+  it("explains each limit in the order the mockup shows them", () => {
+    expect(whyNot(deck([]), cards, unowned, "main")).toEqual({ kind: "notOwned" });
+    expect(whyNot(deck([]), cards, banned, "main")).toEqual({ kind: "banned" });
+    expect(whyNot(deck([3]), cards, pot, "main")).toEqual({ kind: "limited", limit: 1 });
+    expect(whyNot(deck([4]), cards, single, "side")).toEqual({ kind: "allUsed", owned: 1 });
+    expect(whyNot(deck([1, 1], [], [1]), cards, harpie, "main")).toEqual({ kind: "maxCopies" });
+    expect(whyNot(deck([1, 2], [], [2]), cards, harpie, "main")).toEqual({
+      kind: "treatedAs",
+      max: 3,
+    });
+    expect(whyNot(deck([1]), cards, harpie, "main")).toBeNull();
+  });
+
+  it("stops at the size of each section", () => {
+    const filler = Array.from({ length: 15 }, (_, i) => 100 + i);
+    const many = index(...filler.map((id) => deckCard(id)), harpie);
+    expect(whyNot(deck([], [], filler), many, harpie, "side")).toEqual({
+      kind: "full",
+      section: "side",
+    });
+  });
+});
+
+it("sorts monsters by level, then spells and traps, then by name", () => {
+  const cards = index(
+    deckCard(1, { level: 4, nameIt: "Zeta" }),
+    deckCard(2, { level: 8 }),
+    deckCard(3, { category: "trap", level: null }),
+    deckCard(4, { category: "spell", level: null }),
+    deckCard(5, { level: 4, nameIt: "Àlfa" }),
+    deckCard(6, { extraDeck: true, frameType: "xyz", level: 4 }),
+    deckCard(7, { extraDeck: true, frameType: "fusion", level: 6 }),
+  );
+  expect(sortIds([1, 3, 4, 2, 5], cards, "it")).toEqual([2, 5, 1, 4, 3]);
+  expect(sortIds([6, 7], cards, "it")).toEqual([7, 6]);
+});
+
+it("adds sorted, removes one slot and finds the last copy", () => {
+  const cards = index(deckCard(1, { level: 3 }), deckCard(2, { level: 7 }));
+  const added = withCard(deck([1]), "main", 2, cards, "it");
+  expect(added.main).toEqual([2, 1]);
+  expect(withoutSlot(deck([1, 2, 1]), { section: "main", index: 1 }).main).toEqual([1, 1]);
+  expect(lastSlotOf(deck([1, 1], [], [1]), 1)).toEqual({ section: "side", index: 0 });
+  expect(lastSlotOf(deck([2]), 1)).toBeNull();
+  expect(usage(deck([1, 1], [], [2])).get(1)).toBe(2);
+});
+
+it("marks copies that are not owned or over the limit of their name", () => {
+  const cards = index(
+    deckCard(1, { owned: 1 }),
+    deckCard(2, { duelCode: 1, owned: 3 }),
+    deckCard(3, { max: 1, limit: 1 }),
+  );
+  const problems = slotProblems(deck([1, 1, 2, 3, 3], [], [99]), cards);
+  expect(problems.main).toEqual([null, "missing", null, null, "over"]);
+  expect(problems.side).toEqual(["missing"]);
+  expect(mainCounts(deck([1, 3]), cards)).toEqual({ monster: 2, spell: 0, trap: 0 });
+});

@@ -1,14 +1,21 @@
 pub mod collection;
+pub mod decks;
 pub mod profiles;
 pub mod search;
+pub mod settings;
+
+use std::sync::Arc;
 
 use serde::Serialize;
 use tauri::State;
 use ts_rs::TS;
 
 use crate::{
+    catalog::Catalog,
     error::{AppError, AppResult},
     images::VerifyReport,
+    profiles::{UserStore, profile},
+    search::Index,
     sync::{AppState, SyncStatus},
 };
 
@@ -31,6 +38,29 @@ pub fn app_info() -> AppInfo {
     }
 }
 
+/// The window opens hidden and shows itself once the first screen is drawn, so it never flashes.
+#[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri hands the window over by value"
+)]
+pub fn app_ready(window: tauri::WebviewWindow) {
+    show(&window);
+}
+
+pub fn show(window: &tauri::WebviewWindow) {
+    if !window.is_visible().unwrap_or(true) {
+        let _ = window.show();
+        let _ = window.set_focus();
+        if let Some(launched) = crate::LAUNCHED.get() {
+            log::info!(
+                "window shown {} ms after launch",
+                launched.elapsed().as_millis()
+            );
+        }
+    }
+}
+
 #[tauri::command]
 #[must_use]
 #[expect(
@@ -49,4 +79,33 @@ pub async fn verify_images(state: State<'_, AppState>) -> AppResult<VerifyReport
 
 fn ready<T>(value: Option<T>) -> AppResult<T> {
     value.ok_or(AppError::NotReady)
+}
+
+struct Active {
+    user: Arc<UserStore>,
+    catalog: Arc<Catalog>,
+    profile_id: u32,
+}
+
+/// Waits for the catalog while it is still being read at startup.
+async fn catalog(state: &AppState) -> AppResult<Arc<Catalog>> {
+    state.wait_catalog().await.ok_or(AppError::NotReady)
+}
+
+async fn index(state: &AppState) -> AppResult<Arc<Index>> {
+    catalog(state).await?;
+    ready(state.index())
+}
+
+async fn active(state: &AppState) -> AppResult<Active> {
+    let user = ready(state.user())?;
+    let catalog = catalog(state).await?;
+    let profile_id = user
+        .read(profile::active_id)?
+        .ok_or_else(|| AppError::NotFound("profile".into()))?;
+    Ok(Active {
+        user,
+        catalog,
+        profile_id,
+    })
 }

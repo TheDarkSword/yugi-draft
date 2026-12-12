@@ -4,6 +4,10 @@ import type { ImportOption } from "./ImportOption";
 
 export type OwnedCard = { detail: CardDetail, owned: number, limit: number | null, 
 /**
- * `None` when not owned; `Some(None)` when the first copy was added by hand.
+ * The import that brought the first copy.
  */
-obtained: ImportOption | null | null, };
+obtained: ImportOption | null, 
+/**
+ * Owned, and the first copy was added by hand.
+ */
+byHand: boolean, };

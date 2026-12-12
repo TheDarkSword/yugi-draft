@@ -1,6 +1,7 @@
 pub mod catalog;
 pub mod commands;
 pub mod db;
+pub mod decks;
 pub mod error;
 pub mod images;
 pub mod net;
@@ -12,10 +13,15 @@ pub mod text;
 pub mod views;
 pub mod ydk;
 
+use std::{sync::OnceLock, time::Instant};
+
 use tauri::Manager;
 use tauri_plugin_log::{RotationStrategy, log::LevelFilter};
 
+static LAUNCHED: OnceLock<Instant> = OnceLock::new();
+
 pub fn run() {
+    LAUNCHED.get_or_init(Instant::now);
     let app = tauri::Builder::default()
         // Must stay the first plugin: a second instance must never open the same databases.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
@@ -45,9 +51,20 @@ pub fn run() {
                 responder.respond(images::protocol::respond(images.as_deref(), &path).await);
             });
         })
-        .setup(|app| sync::start(app.handle()))
+        .setup(|app| {
+            sync::start(app.handle())?;
+            let handle = app.handle().clone();
+            tauri::async_runtime::spawn(async move {
+                tokio::time::sleep(std::time::Duration::from_secs(4)).await;
+                if let Some(window) = handle.get_webview_window("main") {
+                    commands::show(&window);
+                }
+            });
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             commands::app_info,
+            commands::app_ready,
             commands::sync_status,
             commands::verify_images,
             commands::profiles::profiles_list,
@@ -69,7 +86,22 @@ pub fn run() {
             commands::collection::cards_lookup,
             commands::search::search,
             commands::search::search_facets,
-            commands::search::card_detail
+            commands::search::card_detail,
+            commands::decks::decks_list,
+            commands::decks::deck_open,
+            commands::decks::deck_cards,
+            commands::decks::deck_save,
+            commands::decks::deck_create,
+            commands::decks::deck_duplicate,
+            commands::decks::deck_rename,
+            commands::decks::deck_delete,
+            commands::decks::deck_set_cover,
+            commands::decks::deck_import,
+            commands::decks::deck_export,
+            commands::decks::deck_export_to,
+            commands::settings::export_settings,
+            commands::settings::export_folder_set,
+            commands::settings::reveal_export
         ])
         .build(tauri::generate_context!())
         .expect("failed to build Tauri");

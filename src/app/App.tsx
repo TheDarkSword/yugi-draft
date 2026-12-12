@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { PreparationScreen } from "../features/sync/PreparationScreen";
 import { startSync, useSyncStore } from "../features/sync/syncStore";
+import { commands } from "../shared/api/commands";
 import { Shell } from "./Shell";
 
 export function App() {
@@ -21,6 +22,11 @@ export function App() {
       stop?.();
     };
   }, []);
+
+  const decided = status !== null && screen !== "pending";
+  useEffect(() => {
+    if (decided) commands.appReady().catch(() => {});
+  }, [decided]);
 
   if (!status || screen === "pending") return null;
   if (screen === "preparation") return <PreparationScreen status={status} />;

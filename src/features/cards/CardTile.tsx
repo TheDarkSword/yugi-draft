@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type KeyboardEvent, type MouseEvent, type PointerEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { CardEntry } from "../../shared/bindings/CardEntry";
 import type { Rarity } from "../../shared/bindings/Rarity";
@@ -15,7 +15,14 @@ export type TileProps = {
   limit?: number | null;
   dimmed?: boolean;
   selected?: boolean;
+  counter?: { text: string; muted: boolean };
+  problem?: "missing" | "over" | null;
+  accessibleName?: string | undefined;
   onClick?: () => void;
+  onDoubleClick?: (event: MouseEvent) => void;
+  onContextMenu?: (event: MouseEvent) => void;
+  onPointerDown?: (event: PointerEvent) => void;
+  onKeyDown?: (event: KeyboardEvent) => void;
 };
 
 export function CardTile({
@@ -26,7 +33,11 @@ export function CardTile({
   limit = null,
   dimmed = false,
   selected = false,
+  counter,
+  problem = null,
+  accessibleName,
   onClick,
+  ...handlers
 }: TileProps) {
   const { t } = useTranslation();
   const [missing, setMissing] = useState(false);
@@ -49,21 +60,44 @@ export function CardTile({
         {shownRarity}
       </span>
       {limit !== null && (
-        <span className={styles.limit} data-limit={limit} title={t(`search.limit.${limit}`)}>
+        <span
+          className={styles.limit}
+          data-limit={limit}
+          role="img"
+          aria-label={t(`search.limit.${limit}`)}
+        >
           {limit === 0 ? "" : limit}
         </span>
       )}
-      {qty > 1 && <span className={styles.qty}>×{qty}</span>}
+      {counter ? (
+        <span className={styles.qty} data-muted={counter.muted}>
+          {counter.text}
+        </span>
+      ) : (
+        qty > 1 && <span className={styles.qty}>×{qty}</span>
+      )}
+      {problem && (
+        <span className={styles.problem} aria-hidden="true">
+          !
+        </span>
+      )}
     </>
   );
   const common = {
     className: styles.tile,
     "data-dimmed": dimmed,
     "data-selected": selected,
-    title: label,
+    "data-problem": problem ?? undefined,
   };
   return onClick ? (
-    <button type="button" {...common} onClick={onClick} aria-pressed={selected} aria-label={label}>
+    <button
+      type="button"
+      {...common}
+      {...handlers}
+      onClick={onClick}
+      aria-pressed={selected}
+      aria-label={accessibleName ?? label}
+    >
       {body}
     </button>
   ) : (

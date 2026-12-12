@@ -1,33 +1,45 @@
 import { create } from "zustand";
 import { commands, errorPayload } from "../shared/api/commands";
 import type { CollectionOverview } from "../shared/bindings/CollectionOverview";
+import type { Profile } from "../shared/bindings/Profile";
 
-export type Route = "cards" | "collection" | "import" | "profiles";
+export type Route = "cards" | "collection" | "import" | "profiles" | "settings";
+
+export type Notice = { text: string; action?: { label: string; run: () => void } };
 
 type AppState = {
   route: Route;
+  profile: Profile | null;
   overview: CollectionOverview | null;
   hasProfile: boolean | null;
-  notice: string | null;
+  notice: Notice | null;
   navigate: (route: Route) => void;
   refresh: () => Promise<void>;
-  showNotice: (notice: string | null) => void;
+  showNotice: (text: string | null, action?: Notice["action"]) => void;
 };
 
 export const useAppStore = create<AppState>((set) => ({
   route: "cards",
+  profile: null,
   overview: null,
   hasProfile: null,
   notice: null,
   navigate: (route) => set({ route, notice: null }),
-  showNotice: (notice) => set({ notice }),
+  showNotice: (text, action) =>
+    set({ notice: text === null ? null : action ? { text, action } : { text } }),
   refresh: async () => {
     try {
+      const profile = (await commands.profilesList()).find((p) => p.active) ?? null;
+      if (!profile) {
+        set({ profile: null, overview: null, hasProfile: false, route: "profiles" });
+        return;
+      }
+      set({ profile, hasProfile: true });
       const overview = await commands.collectionOverview();
-      set({ overview, hasProfile: true });
+      set({ overview, profile: overview.profile });
     } catch (error) {
       if (errorPayload(error).kind === "notFound") {
-        set({ overview: null, hasProfile: false, route: "profiles" });
+        set({ profile: null, overview: null, hasProfile: false, route: "profiles" });
       }
     }
   },

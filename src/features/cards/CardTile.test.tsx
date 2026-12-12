@@ -17,8 +17,10 @@ it("shows rarity, banlist status and copies, and dims cards not owned", () => {
       <CardTile id={2} name="Sangan" rarity="R" limit={1} qty={3} />
     </>,
   );
-  expect(screen.getByTitle("Proibita")).toBeDefined();
-  expect(screen.getByTitle("Limitata").textContent).toBe("1");
+  expect(screen.getByRole("img", { name: "Proibita" })).toBeDefined();
+  expect(screen.getByRole("img", { name: "Limitata" }).textContent).toBe("1");
   expect(screen.getByText("×3")).toBeDefined();
-  expect(container.querySelector('[data-dimmed="true"]')?.getAttribute("title")).toBe("Raigeki");
+  const dimmed = container.querySelector('[data-dimmed="true"]');
+  expect(dimmed?.getAttribute("title")).toBeNull();
+  expect(dimmed?.querySelector("img")?.getAttribute("alt")).toBe("Raigeki");
 });

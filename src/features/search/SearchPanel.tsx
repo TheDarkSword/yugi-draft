@@ -6,11 +6,11 @@ import type { SearchFacets } from "../../shared/bindings/SearchFacets";
 import type { SortKey } from "../../shared/bindings/SortKey";
 import { useAsync } from "../../shared/hooks/useAsync";
 import { Button } from "../../shared/ui/Button";
-import { Checkbox } from "../../shared/ui/Checkbox";
 import { Combobox } from "../../shared/ui/Combobox";
 import { ErrorMessage } from "../../shared/ui/ErrorMessage";
 import { Select } from "../../shared/ui/Select";
 import { TextField } from "../../shared/ui/TextField";
+import { SEARCH_INPUT_ID } from "../decks/useDeckShortcuts";
 import { activeChips, valueLabel } from "./chips";
 import { SearchGrid } from "./SearchGrid";
 import styles from "./search.module.css";
@@ -67,8 +67,23 @@ export function SearchPanel() {
     <section className={styles.panel} aria-label={t("search.title")}>
       <div className={styles.searchRow}>
         <TextField
+          id={SEARCH_INPUT_ID}
           className={styles.text}
-          placeholder={t("search.placeholder")}
+          icon={
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
+            </svg>
+          }
+          placeholder={query.inEffect ? t("search.placeholderEffect") : t("search.placeholder")}
           aria-label={t("search.placeholder")}
           clearLabel={t("search.clearText")}
           value={query.text}
@@ -85,25 +100,23 @@ export function SearchPanel() {
         </Button>
       </div>
       <div className={styles.options}>
-        <Checkbox checked={query.inEffect} onChange={(inEffect) => update({ inEffect })}>
-          {t("search.inEffect")}
-        </Checkbox>
-        <span className={styles.sort}>
-          <span>{t("search.sortLabel")}</span>
-          <Select<SortKey>
-            label={t("search.sortLabel")}
-            value={query.sort}
-            options={sortKeys.map((key) => ({ value: key, label: t(`search.sort.${key}`) }))}
-            onChange={(sort) => update({ sort })}
-          />
-        </span>
-        <Button
-          variant="ghost"
+        <Select<SortKey>
+          chip
+          prefix={t("search.sortLabel")}
+          label={t("search.sortLabel")}
+          value={query.sort}
+          options={sortKeys.map((key) => ({ value: key, label: t(`search.sort.${key}`) }))}
+          onChange={(sort) => update({ sort })}
+        />
+        <button
+          type="button"
+          className={styles.chip}
           aria-label={query.descending ? t("search.descending") : t("search.ascending")}
+          title={query.descending ? t("search.descending") : t("search.ascending")}
           onClick={() => update({ descending: !query.descending })}
         >
           {query.descending ? "↓" : "↑"}
-        </Button>
+        </button>
         <button
           type="button"
           role="switch"
@@ -215,6 +228,15 @@ function Filters({
       <fieldset className={styles.group}>
         <legend>{t("search.groups.other")}</legend>
         <div className={styles.chipList}>
+          <button
+            type="button"
+            className={styles.chip}
+            data-on={query.inEffect}
+            aria-pressed={query.inEffect}
+            onClick={() => update({ inEffect: !query.inEffect })}
+          >
+            {t("search.inEffect")}
+          </button>
           <button
             type="button"
             className={styles.chip}

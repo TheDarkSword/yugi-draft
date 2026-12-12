@@ -434,11 +434,7 @@ pub fn search_data(conn: &Connection, profile_id: u32, imports: &[u32]) -> UserR
             .query_map(params![profile_id, latest], |r| r.get(0))?
             .collect::<rusqlite::Result<_>>()?;
     }
-    let mut stmt =
-        conn.prepare("SELECT card_id, max_copies FROM banlist_entries WHERE profile_id = ?1")?;
-    data.limits = stmt
-        .query_map([profile_id], |r| Ok((r.get(0)?, r.get(1)?)))?
-        .collect::<rusqlite::Result<_>>()?;
+    data.limits = super::banlist::limits(conn, profile_id)?;
     let mut stmt = conn.prepare(
         "SELECT DISTINCT card_id FROM movements WHERE profile_id = ?1 AND import_id = ?2",
     )?;

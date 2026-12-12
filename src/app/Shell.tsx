@@ -1,19 +1,20 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { CollectionScreen } from "../features/collection/CollectionScreen";
+import { DeckBuilder } from "../features/decks/DeckBuilder";
 import { ImportScreen } from "../features/import/ImportScreen";
 import { ProfilesScreen } from "../features/profiles/ProfilesScreen";
-import { CardsScreen } from "../features/search/CardsScreen";
+import { SettingsScreen } from "../features/settings/SettingsScreen";
 import { SyncBadge } from "../features/sync/SyncBadge";
 import type { SyncStatus } from "../shared/bindings/SyncStatus";
 import { type Route, useAppStore } from "./appStore";
 import styles from "./Shell.module.css";
 
-const tabs: Exclude<Route, "import">[] = ["cards", "collection", "profiles"];
+const tabs: Exclude<Route, "import" | "settings">[] = ["cards", "collection", "profiles"];
 
 export function Shell({ status }: { status: SyncStatus }) {
   const { t } = useTranslation();
-  const { route, overview, hasProfile, notice, navigate, refresh, showNotice } = useAppStore();
+  const { route, profile, hasProfile, notice, navigate, refresh, showNotice } = useAppStore();
 
   useEffect(() => {
     void refresh();
@@ -37,13 +38,13 @@ export function Shell({ status }: { status: SyncStatus }) {
           </svg>
           <span>YUGI-DRAFT</span>
         </div>
-        {overview && (
+        {profile && (
           <span className={styles.profile}>
-            <strong>{overview.profile.name}</strong>
+            <strong>{profile.name}</strong>
             <span>
               {t("shell.profileLine", {
-                episode: overview.profile.episodes,
-                cards: overview.total,
+                episode: profile.episodes,
+                cards: profile.cards,
               })}
             </span>
           </span>
@@ -83,24 +84,52 @@ export function Shell({ status }: { status: SyncStatus }) {
           </svg>
           {t("shell.tabs.import")}
         </button>
+        <button
+          type="button"
+          className={styles.settingsButton}
+          aria-label={t("shell.settings")}
+          title={t("shell.settings")}
+          aria-current={route === "settings" ? "page" : undefined}
+          onClick={() => navigate("settings")}
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z" />
+          </svg>
+        </button>
       </header>
       {notice && (
         <div className={styles.notice} role="status">
-          <span>{notice}</span>
+          <span>{notice.text}</span>
+          {notice.action && (
+            <button type="button" className={styles.noticeAction} onClick={notice.action.run}>
+              {notice.action.label}
+            </button>
+          )}
           <button type="button" onClick={() => showNotice(null)} aria-label={t("common.close")}>
             ×
           </button>
         </div>
       )}
       <main className={styles.main}>
-        {route === "profiles" || hasProfile === false ? (
+        {route === "settings" ? (
+          <SettingsScreen />
+        ) : route === "profiles" || hasProfile === false ? (
           <ProfilesScreen firstProfile={hasProfile === false} />
         ) : route === "import" ? (
           <ImportScreen />
         ) : route === "collection" ? (
           <CollectionScreen />
         ) : (
-          <CardsScreen />
+          <DeckBuilder />
         )}
       </main>
     </div>

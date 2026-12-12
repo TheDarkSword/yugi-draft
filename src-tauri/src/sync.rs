@@ -4,11 +4,12 @@ use std::{
         Arc, Mutex, OnceLock, PoisonError, RwLock,
         atomic::{AtomicBool, Ordering},
     },
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
+use tokio::sync::Notify;
 use ts_rs::TS;
 
 use crate::{
@@ -27,6 +28,18 @@ use crate::{
 pub const STATUS_EVENT: &str = "sync-status";
 const EMIT_INTERVAL: Duration = Duration::from_millis(200);
 const FIRST_RUN_RETRY: Duration = Duration::from_secs(30);
+const CATALOG_WAIT: Duration = Duration::from_secs(60);
+
+/// The screen to open with, known before the catalog is read: the program when the local catalog
+/// and all its images are there, otherwise the download screen.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub enum Boot {
+    Program,
+    #[default]
+    Preparation,
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(
@@ -59,6 +72,7 @@ pub struct SyncStatus {
     pub db_version: Option<String>,
     pub stage: Stage,
     pub images: ImageProgress,
+    pub boot: Boot,
 }
 
 #[derive(Default)]
@@ -69,6 +83,8 @@ pub struct AppState {
     user: OnceLock<Arc<UserStore>>,
     stage: Mutex<Option<Stage>>,
     dirty: AtomicBool,
+    boot: OnceLock<Boot>,
+    catalog_ready: Notify,
 }
 
 impl AppState {
@@ -78,6 +94,20 @@ impl AppState {
             .read()
             .unwrap_or_else(PoisonError::into_inner)
             .clone()
+    }
+
+    /// The catalog, waiting for it while it is still being read at startup.
+    pub async fn wait_catalog(&self) -> Option<Arc<Catalog>> {
+        let deadline = tokio::time::Instant::now() + CATALOG_WAIT;
+        loop {
+            let published = self.catalog_ready.notified();
+            if let Some(catalog) = self.catalog() {
+                return Some(catalog);
+            }
+            if tokio::time::timeout_at(deadline, published).await.is_err() {
+                return None;
+            }
+        }
     }
 
     #[must_use]
@@ -143,6 +173,7 @@ impl AppState {
                 .clone()
                 .unwrap_or(Stage::Starting),
             images: self.images().map_or_default(|images| images.progress()),
+            boot: self.boot.get().copied().unwrap_or_default(),
         }
     }
 
@@ -154,12 +185,15 @@ impl AppState {
     /// Builds the search index off the async threads, then publishes catalog and index together.
     async fn set_catalog(&self, catalog: Arc<Catalog>) {
         let source = catalog.clone();
+        let started = std::time::Instant::now();
         let index = tauri::async_runtime::spawn_blocking(move || search::Index::build(&source))
             .await
             .map(Arc::new)
             .ok();
+        log::info!("search index built in {} ms", started.elapsed().as_millis());
         *self.index.write().unwrap_or_else(PoisonError::into_inner) = index;
         *self.catalog.write().unwrap_or_else(PoisonError::into_inner) = Some(catalog);
+        self.catalog_ready.notify_waiters();
         self.mark_dirty();
     }
 
@@ -179,39 +213,62 @@ enum UpdateError {
 }
 
 pub fn start(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
+    let started = Instant::now();
     let paths = DataPaths::new(app.path().app_local_data_dir()?);
     paths.create_dirs()?;
     let version = app.package_info().version.to_string();
     let user_agent = format!("Yugi-Draft/{version} (+https://github.com/TheDarkSword/yugi-draft)");
     let http = Arc::new(Http::new(&user_agent, YGOPRODECK_REQUESTS_PER_SECOND)?);
+    let state = app.state::<AppState>();
     match UserStore::open(&paths.user_db(), &paths.backups()) {
         Ok(user) => {
-            let _ = app.state::<AppState>().user.set(Arc::new(user));
+            let _ = state.user.set(Arc::new(user));
         }
         Err(err) => log::error!("user database: {err}"),
     }
+    let notifier = app.clone();
+    let images = tauri::async_runtime::block_on(async {
+        ImageService::start(paths.clone(), http.clone(), IMAGE_BASE, move || {
+            notifier.state::<AppState>().mark_dirty();
+        })
+    });
+    let images = match images {
+        Ok(images) => images,
+        Err(err) => {
+            log::error!("image registry: {err}");
+            state.set_stage(Stage::Failed {
+                message: err.to_string(),
+                retry_in_seconds: 0,
+            });
+            return Ok(());
+        }
+    };
+    let _ = state.images.set(images.clone());
+    let boot = boot(&paths, &images);
+    let _ = state.boot.set(boot);
+    log::info!(
+        "ready to open in {} ms ({boot:?})",
+        started.elapsed().as_millis()
+    );
+
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
-        let state = app.state::<AppState>();
-        let notifier = app.clone();
-        let images = match ImageService::start(paths.clone(), http.clone(), IMAGE_BASE, move || {
-            notifier.state::<AppState>().mark_dirty();
-        }) {
-            Ok(images) => images,
-            Err(err) => {
-                log::error!("image registry: {err}");
-                state.set_stage(Stage::Failed {
-                    message: err.to_string(),
-                    retry_in_seconds: 0,
-                });
-                return;
-            }
-        };
-        let _ = state.images.set(images.clone());
         tokio::spawn(emit_status(app.clone()));
+        let state = app.state::<AppState>();
         keep_catalog_current(&state, &paths, &http, &images).await;
     });
     Ok(())
+}
+
+fn boot(paths: &DataPaths, images: &ImageService) -> Boot {
+    let catalog = paths.catalog_db();
+    let Some(meta) = store::read_meta(&catalog) else {
+        return Boot::Preparation;
+    };
+    match store::card_ids(&catalog) {
+        Ok(ids) if images.missing_among(&ids, &meta.db_version) == 0 => Boot::Program,
+        _ => Boot::Preparation,
+    }
 }
 
 async fn emit_status(app: AppHandle) {
@@ -287,8 +344,16 @@ async fn keep_catalog_current(
 
 async fn load(path: &Path) -> Option<Arc<Catalog>> {
     let path = path.to_owned();
+    let started = std::time::Instant::now();
     match tauri::async_runtime::spawn_blocking(move || store::load(&path)).await {
-        Ok(Ok(catalog)) => Some(Arc::new(catalog)),
+        Ok(Ok(catalog)) => {
+            log::info!(
+                "local catalog read in {} ms ({} cards)",
+                started.elapsed().as_millis(),
+                catalog.cards().len()
+            );
+            Some(Arc::new(catalog))
+        }
         Ok(Err(err)) => {
             log::warn!("local catalog unreadable, rebuilding: {err}");
             None

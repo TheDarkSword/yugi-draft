@@ -1,38 +1,13 @@
 use std::fmt::Write as _;
 
+use crate::decks::Sections;
+
 pub const CREATED_BY: &str = "#created by Yugi-Draft";
 const NEWLINE: &str = "\r\n";
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Deck {
-    pub main: Vec<u32>,
-    pub extra: Vec<u32>,
-    pub side: Vec<u32>,
-}
-
-impl Deck {
-    pub fn codes(&self) -> impl Iterator<Item = u32> + '_ {
-        self.main
-            .iter()
-            .chain(&self.extra)
-            .chain(&self.side)
-            .copied()
-    }
-
-    #[must_use]
-    pub fn len(&self) -> usize {
-        self.main.len() + self.extra.len() + self.side.len()
-    }
-
-    #[must_use]
-    pub fn is_empty(&self) -> bool {
-        self.len() == 0
-    }
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Parsed {
-    pub deck: Deck,
+    pub deck: Sections,
     pub invalid_lines: Vec<usize>,
 }
 
@@ -90,7 +65,7 @@ fn parse_code(line: &str) -> Option<u32> {
 }
 
 #[must_use]
-pub fn write(deck: &Deck) -> String {
+pub fn write(deck: &Sections) -> String {
     let mut out = String::with_capacity(32 + deck.len() * 11);
     out.push_str(CREATED_BY);
     out.push_str(NEWLINE);
@@ -114,8 +89,8 @@ mod tests {
 
     const YGOPRODECK_DRAFT: &str = "#created by ygoprodeck.com\r\n#main\r\n1784619\r\n77007920\r\n1784619\r\n#extra\r\n66889139\r\n";
 
-    fn deck(main: &[u32], extra: &[u32], side: &[u32]) -> Deck {
-        Deck {
+    fn deck(main: &[u32], extra: &[u32], side: &[u32]) -> Sections {
+        Sections {
             main: main.to_vec(),
             extra: extra.to_vec(),
             side: side.to_vec(),

@@ -146,6 +146,18 @@ impl ImageService {
         }
     }
 
+    /// Cards among `ids` with no stored image that are not known to be missing from the server.
+    #[must_use]
+    pub fn missing_among(&self, ids: &[u32], db_version: &str) -> usize {
+        let state = self.lock();
+        ids.iter()
+            .filter(|id| {
+                !state.stored.contains_key(id)
+                    && state.unavailable.get(id).is_none_or(|v| v != db_version)
+            })
+            .count()
+    }
+
     #[must_use]
     pub fn progress(&self) -> ImageProgress {
         self.lock().progress.clone()
@@ -179,10 +191,12 @@ impl ImageService {
         self.changed();
 
         let paths = self.paths.clone();
+        let started = std::time::Instant::now();
         let plan =
             tokio::task::spawn_blocking(move || scan(&paths, &stored, &wanted, &unavailable))
                 .await
                 .unwrap_or_default();
+        log::info!("image check done in {} ms", started.elapsed().as_millis());
         let adopted = self.adopt_all(plan.adopt.clone()).await;
         let service = self.clone();
         let thumbs = plan.thumbs.clone();
