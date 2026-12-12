@@ -661,6 +661,13 @@
       "text": "Va bene! Se cambi idea mi trovi in Impostazioni → Tutorial, tutto intero o un capitolo alla volta.",
       "ok": "Ho capito"
     },
+    "unfinished": {
+      "text": "Eccoti di nuovo, duellante! L'ultima volta ci siamo fermati a **{{chapter}}**. Vuoi riprendere da lì o ricominciare da capo?",
+      "again": "Eccoti di nuovo, duellante! L'ultima volta il tutorial è rimasto a metà. Vuoi ricominciarlo?",
+      "resume": "Riprendi",
+      "restart": "Ricomincia",
+      "skip": "Lascia perdere"
+    },
     "chapters": {
       "welcome": "Benvenuto",
       "profiles": "Profili e banlist",

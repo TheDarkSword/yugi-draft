@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from "react";
-import { type Chapter, type StartOptions, Tour, tauriStorage } from "tauri-plugin-tutorial";
+import { type StartOptions, type StepAction, Tour, tauriStorage } from "tauri-plugin-tutorial";
 import { type Route, useAppStore } from "../../app/appStore";
 import { commands } from "../../shared/api/commands";
 import { i18n } from "../../shared/i18n";
 import { useDeckStore } from "../decks/deckStore";
 import { useSearchStore } from "../search/searchStore";
+import { CHAPTERS } from "./chapterIds";
 import { session } from "./session";
 
 let returnTo: Route = "cards";
@@ -43,46 +44,62 @@ export async function startTutorial({
   if (!tour.running) tour.start(buildChapters({ greeted }), options);
 }
 
-const say = (id: string, actions: NonNullable<Chapter["steps"][number]["actions"]>): Chapter => ({
-  id,
-  title: "",
-  steps: [{ id, text: i18n.t(`tutorial.${id}.text`), closable: false, actions }],
+const ask = (id: string, text: string, actions: readonly StepAction[]) =>
+  tour.start([{ id, title: "", steps: [{ id, text, closable: false, actions }] }], {
+    track: false,
+  });
+
+const action = (label: string, run: StepAction["run"], primary = false): StepAction => ({
+  label: i18n.t(label),
+  run,
+  primary,
 });
 
-/** On the first launch the guide introduces itself and asks; the answer is remembered. */
+const decline = (label: string) =>
+  action(label, async () => {
+    await tour.setOffer("declined");
+    ask("declined", i18n.t("tutorial.declined.text"), [
+      action("tutorial.declined.ok", () => tour.exit(), true),
+    ]);
+  });
+
+const begin = (options: Parameters<typeof startTutorial>[0]) => async () => {
+  tour.exit();
+  await startTutorial(options);
+};
+
+/**
+ * At startup the guide speaks only if he has something to ask: on the first launch whether to show
+ * the program, later whether to finish the tutorial accepted then and left halfway. Declining is
+ * remembered; the tutorial stays available in Settings.
+ */
 export async function offerTutorial(): Promise<void> {
-  const state = await tour.load();
-  if (state.offer !== "pending" || tour.running) return;
-  tour.start(
-    [
-      say("offer", [
-        {
-          label: i18n.t("tutorial.offer.yes"),
-          primary: true,
-          run: async () => {
-            await tour.setOffer("accepted");
-            tour.exit();
-            await startTutorial({ greeted: true });
-          },
-        },
-        {
-          label: i18n.t("tutorial.offer.no"),
-          run: async () => {
-            await tour.setOffer("declined");
-            tour.start(
-              [
-                say("declined", [
-                  { label: i18n.t("tutorial.declined.ok"), primary: true, run: () => tour.exit() },
-                ]),
-              ],
-              {
-                track: false,
-              },
-            );
-          },
-        },
-      ]),
-    ],
-    { track: false },
-  );
+  const { offer, position } = await tour.load();
+  if (tour.running) return;
+  if (offer === "pending") {
+    const accept = async () => {
+      await tour.setOffer("accepted");
+      await begin({ greeted: true })();
+    };
+    ask("offer", i18n.t("tutorial.offer.text"), [
+      action("tutorial.offer.yes", accept, true),
+      decline("tutorial.offer.no"),
+    ]);
+    return;
+  }
+  if (offer !== "accepted" || !position) return;
+  const skip = decline("tutorial.unfinished.skip");
+  if (position.chapter === CHAPTERS[0]) {
+    ask("unfinished", i18n.t("tutorial.unfinished.again"), [
+      action("tutorial.unfinished.restart", begin({ greeted: true }), true),
+      skip,
+    ]);
+    return;
+  }
+  const chapter = i18n.t(`tutorial.chapters.${position.chapter}`);
+  ask("unfinished", i18n.t("tutorial.unfinished.text", { chapter }), [
+    action("tutorial.unfinished.resume", begin({ from: position.chapter }), true),
+    action("tutorial.unfinished.restart", begin({ greeted: true })),
+    skip,
+  ]);
 }

@@ -661,6 +661,13 @@
       "text": "All right! If you change your mind, you'll find me in Settings → Tutorial, whole or one chapter at a time.",
       "ok": "Got it"
     },
+    "unfinished": {
+      "text": "Welcome back, duelist! Last time we stopped at **{{chapter}}**. Shall we pick up from there or start over?",
+      "again": "Welcome back, duelist! Last time the tutorial was left halfway. Shall we start it again?",
+      "resume": "Resume",
+      "restart": "Start over",
+      "skip": "Never mind"
+    },
     "chapters": {
       "welcome": "Welcome",
       "profiles": "Profiles and banlist",
