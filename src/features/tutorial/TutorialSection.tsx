@@ -1,15 +1,14 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useTour } from "tauri-plugin-tutorial/react";
 import { Button } from "../../shared/ui/Button";
 import styles from "../settings/SettingsScreen.module.css";
-import { CHAPTERS } from "./chapters";
-import { startTutorial, tour } from "./tour";
+import { CHAPTERS } from "./chapterIds";
+import { startTutorial, tour, useTourView } from "./tour";
 
 export function TutorialSection() {
   const { t } = useTranslation();
   const [loaded, setLoaded] = useState(false);
-  const running = useTour(tour).status === "running";
+  const running = useTourView().status === "running";
 
   useEffect(() => {
     void tour.load().then(() => setLoaded(true));
@@ -23,11 +22,11 @@ export function TutorialSection() {
       <h2 id="settings-tutorial">{t("tutorial.settings.title")}</h2>
       <p className={styles.hint}>{t("tutorial.settings.hint")}</p>
       <div className={styles.buttons}>
-        <Button variant="primary" disabled={running} onClick={() => startTutorial()}>
+        <Button variant="primary" disabled={running} onClick={() => void startTutorial()}>
           {t("tutorial.settings.start")}
         </Button>
         {resume && (
-          <Button disabled={running} onClick={() => startTutorial({ from: resume })}>
+          <Button disabled={running} onClick={() => void startTutorial({ from: resume })}>
             {t("tutorial.settings.resume", { chapter: t(`tutorial.chapters.${resume}`) })}
           </Button>
         )}
@@ -46,7 +45,7 @@ export function TutorialSection() {
               aria-label={t("tutorial.settings.startOne", {
                 chapter: t(`tutorial.chapters.${id}`),
               })}
-              onClick={() => startTutorial({ from: id, only: true })}
+              onClick={() => void startTutorial({ from: id, only: true })}
             >
               {t("tutorial.settings.play")}
             </Button>

@@ -1,16 +1,56 @@
+import { useEffect, useState } from "react";
 import styles from "./Vael.module.css";
 
 type Props = { speaking: boolean; paused: boolean };
 
-/** The tutorial guide: an original knight, drawn in layers that move on their own. */
+const LIVELY_MS = 4000;
+const BLINK_MS = 180;
+
+/**
+ * The tutorial guide: an original knight, drawn in layers that move on their own. He moves while
+ * speaking and for a few seconds after, then holds still and only blinks now and then, so a
+ * waiting tutorial costs nothing to draw.
+ */
 export function Vael({ speaking, paused }: Props) {
+  const [lively, setLively] = useState(true);
+  const [blinking, setBlinking] = useState(false);
+
+  useEffect(() => {
+    if (speaking) {
+      setLively(true);
+      return;
+    }
+    const timer = setTimeout(() => setLively(false), LIVELY_MS);
+    return () => clearTimeout(timer);
+  }, [speaking]);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const next = () => {
+      timer = setTimeout(
+        () => {
+          setBlinking(true);
+          timer = setTimeout(() => {
+            setBlinking(false);
+            next();
+          }, BLINK_MS);
+        },
+        3500 + Math.random() * 3000,
+      );
+    };
+    next();
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 300 460"
       className={styles.vael}
+      data-lively={lively || undefined}
       data-speaking={speaking || undefined}
       data-paused={paused || undefined}
+      data-blinking={blinking || undefined}
       aria-hidden="true"
     >
       <defs>

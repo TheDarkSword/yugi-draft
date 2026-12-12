@@ -108,6 +108,7 @@ function Scene({
   );
   const figures = useMemo(() => outlines(bridge(holes, BRIDGE)), [holes]);
   const border = useMemo(() => outlinePath(figures), [figures]);
+  const shade = useMemo(() => shadePath(figures, viewport), [figures, viewport]);
   const corner = usePlacement(
     { side: chooseSide(holes, viewport, stageSize, step.side ?? side, MARGIN, edge), edge },
     reduced,
@@ -121,19 +122,20 @@ function Scene({
   const interactive = step.interactive ?? view.waiting;
 
   return (
-    <div className={styles.root} data-leaving={leaving || undefined}>
+    <div className={styles.root} data-leaving={leaving || undefined} data-tutorial-overlay="">
       <svg
         className={styles.shade}
         width={viewport.width}
         height={viewport.height}
         aria-hidden="true"
       >
-        <path d={shadePath(figures, viewport)} fillRule="evenodd" />
+        <path d={shade} fillRule="evenodd" />
       </svg>
       {!interactive && <div className={styles.blocker} />}
       {border && (
         <>
           <svg
+            key={step.id}
             className={styles.glow}
             width={viewport.width}
             height={viewport.height}

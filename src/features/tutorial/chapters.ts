@@ -4,22 +4,15 @@ import { i18n } from "../../shared/i18n";
 import { cardLanguage } from "../../shared/preferences";
 import { useDeckStore } from "../decks/deckStore";
 import { useSearchStore } from "../search/searchStore";
+import type { ChapterId } from "./chapterIds";
 import { prepare, session } from "./session";
 import { elementReady, whenClick, whenElement, whenStore } from "./waits";
 
-export const CHAPTERS = [
-  "welcome",
-  "profiles",
-  "import",
-  "collection",
-  "deck",
-  "analysis",
-  "settings",
-] as const;
-export type ChapterId = (typeof CHAPTERS)[number];
-
 const REBORN = 83764718;
-const FUSION = { it: "Drago Millenario", en: "Thousand Dragon" };
+const CARD_NAMES = {
+  it: { reborn: "Mostro Resuscitato", fusion: "Drago Millenario", harpie: "Lady Arpia" },
+  en: { reborn: "Monster Reborn", fusion: "Thousand Dragon", harpie: "Harpie Lady" },
+};
 
 const at = (selector: string) => `[data-tutorial="${selector}"]`;
 const pool = "[data-results]";
@@ -44,7 +37,10 @@ function chapter(id: ChapterId, steps: Draft[], enter?: Chapter["enter"]): Chapt
   return {
     id,
     title: t(`tutorial.chapters.${id}`),
-    steps: steps.map((step) => ({ ...step, text: t(`tutorial.steps.${id}.${step.id}`) })),
+    steps: steps.map((step) => ({
+      ...step,
+      text: t(`tutorial.steps.${id}.${step.id}`, CARD_NAMES[cardLanguage()]),
+    })),
     ...(enter ? { enter } : {}),
   };
 }
@@ -152,7 +148,8 @@ export function buildChapters(): Chapter[] {
           id: "fusion",
           target: `${pool}, ${zone("extra")}`,
           edge: "top",
-          enter: () => useSearchStore.getState().update({ text: FUSION[cardLanguage()] }),
+          enter: () =>
+            useSearchStore.getState().update({ text: CARD_NAMES[cardLanguage()].fusion }),
           wait: grows((s) => s.extra),
         },
         {

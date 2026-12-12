@@ -1,12 +1,8 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { AnalysisHeader } from "../features/analysis/AnalysisHeader";
-import { AnalysisScreen } from "../features/analysis/AnalysisScreen";
-import { CollectionScreen } from "../features/collection/CollectionScreen";
 import { DeckBuilder } from "../features/decks/DeckBuilder";
-import { ImportScreen } from "../features/import/ImportScreen";
 import { ProfilesScreen } from "../features/profiles/ProfilesScreen";
-import { SettingsScreen } from "../features/settings/SettingsScreen";
 import { SyncBadge } from "../features/sync/SyncBadge";
 import { TutorialHost } from "../features/tutorial/TutorialHost";
 import { useUpdateStore } from "../features/updates/updateStore";
@@ -14,6 +10,19 @@ import type { SyncStatus } from "../shared/bindings/SyncStatus";
 import { usePreferences } from "../shared/preferences";
 import { type Route, useAppStore } from "./appStore";
 import styles from "./Shell.module.css";
+
+const AnalysisScreen = lazy(() =>
+  import("../features/analysis/AnalysisScreen").then((m) => ({ default: m.AnalysisScreen })),
+);
+const CollectionScreen = lazy(() =>
+  import("../features/collection/CollectionScreen").then((m) => ({ default: m.CollectionScreen })),
+);
+const ImportScreen = lazy(() =>
+  import("../features/import/ImportScreen").then((m) => ({ default: m.ImportScreen })),
+);
+const SettingsScreen = lazy(() =>
+  import("../features/settings/SettingsScreen").then((m) => ({ default: m.SettingsScreen })),
+);
 
 const tabs: Exclude<Route, "import" | "settings" | "analysis">[] = [
   "cards",
@@ -146,19 +155,21 @@ export function Shell({ status }: { status: SyncStatus }) {
         </div>
       )}
       <main key={profile?.id ?? 0} className={styles.main}>
-        {route === "settings" ? (
-          <SettingsScreen />
-        ) : route === "analysis" && hasProfile ? (
-          <AnalysisScreen />
-        ) : route === "profiles" || hasProfile === false ? (
-          <ProfilesScreen firstProfile={hasProfile === false} />
-        ) : route === "import" ? (
-          <ImportScreen />
-        ) : route === "collection" ? (
-          <CollectionScreen />
-        ) : (
-          <DeckBuilder />
-        )}
+        <Suspense fallback={null}>
+          {route === "settings" ? (
+            <SettingsScreen />
+          ) : route === "analysis" && hasProfile ? (
+            <AnalysisScreen />
+          ) : route === "profiles" || hasProfile === false ? (
+            <ProfilesScreen firstProfile={hasProfile === false} />
+          ) : route === "import" ? (
+            <ImportScreen />
+          ) : route === "collection" ? (
+            <CollectionScreen />
+          ) : (
+            <DeckBuilder />
+          )}
+        </Suspense>
       </main>
       <TutorialHost />
     </div>

@@ -81,6 +81,53 @@ describe("TutorialOverlay", () => {
     expect(screen.queryByRole("button", { name: "Exit" })).toBeNull();
   });
 
+  it("joins neighbouring highlights into one figure and lets clicks through only on practical steps", async () => {
+    document.body.insertAdjacentHTML("beforeend", '<div id="zone"></div>');
+    const box = (id: string, x: number, y: number, width: number, height: number) => {
+      const element = document.getElementById(id);
+      if (element)
+        element.getBoundingClientRect = () =>
+          ({
+            x,
+            y,
+            left: x,
+            top: y,
+            width,
+            height,
+            right: x + width,
+            bottom: y + height,
+          }) as DOMRect;
+    };
+    box("target", 600, 0, 200, 500);
+    box("zone", 100, 300, 490, 100);
+    const { tour } = setup();
+    act(() =>
+      tour.start([
+        {
+          id: "a",
+          title: "A",
+          steps: [
+            { id: "look", text: "Look", target: "#target, #zone" },
+            { id: "do", text: "Do", target: "#target, #zone", wait: () => undefined },
+          ],
+        },
+      ]),
+    );
+    await act(() => vi.advanceTimersByTimeAsync(100));
+    const svgs = () => document.querySelectorAll("svg[aria-hidden='true']");
+    expect(svgs()).toHaveLength(3);
+    const shade = svgs()[0]?.querySelector("path")?.getAttribute("d") ?? "";
+    expect(shade.match(/M/g)).toHaveLength(2);
+    const blockers = () =>
+      document.querySelectorAll("body > div > div:not([class*='stage']):empty");
+    const before = blockers().length;
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    await act(() => vi.advanceTimersByTimeAsync(100));
+    expect(blockers().length).toBe(before - 1);
+    document.getElementById("zone")?.remove();
+  });
+
   it("leaves the screen when the tour ends", async () => {
     const { tour } = setup();
     act(() => tour.start([{ id: "a", title: "A", steps: [{ id: "one", text: "Bye" }] }]));

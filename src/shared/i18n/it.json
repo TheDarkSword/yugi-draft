@@ -674,57 +674,57 @@
       "welcome": {
         "hello": "Salve, duellante! Sono Vael, guardiano dei duelli. Ti guiderò in Yugi-Draft, una sezione alla volta.",
         "idea": "L'idea è semplice: apri i box sul simulatore di YGOPRODeck, li importi qui e costruisci i deck solo con le carte che hai trovato. Poi li esporti per MDPro3.",
-        "sections": "Lassù ci sono le sezioni: deck builder, collezione e storico, profili e banlist. A destra trovi l'import dei box e le impostazioni.",
+        "sections": "Lassù ci sono le sezioni: **Deck builder**, **Collezione e storico** e **Profili e banlist**. A destra trovi **Importa box** e le impostazioni.",
         "sandbox": "Per non toccare i tuoi dati useremo un profilo di prova, con un box vetrina che ho portato io. Alla fine lo cancello e tutto torna com'era."
       },
       "profiles": {
         "list": "Ogni Progression Series ha il suo profilo, con collezione, deck e banlist separati. Quello in uso è il profilo di prova che ho appena creato.",
-        "create": "Qui ne crei uno nuovo: gli dai un nome e scegli il formato. Edison e GOAT partono dalla banlist ufficiale di quel periodo.",
-        "banlist": "Questa è la banlist del profilo, copiata dal formato. Vale solo qui: puoi cambiarla senza toccare gli altri profili.",
-        "change": "Proviamo! Mostro Resuscitato è proibito: rendilo limitato scegliendo **1** nella sua riga.",
+        "create": "Qui ne crei uno nuovo: gli dai un nome e scegli la banlist di partenza. Edison e Goat partono da quella ufficiale di quel periodo, Unlimited non ha limiti.",
+        "banlist": "Questa è la banlist del profilo, copiata dal modello scelto. Vale solo qui: puoi cambiarla senza toccare gli altri profili.",
+        "change": "Proviamo! {{reborn}} è proibito: rendilo limitato scegliendo **1** nella sua riga.",
         "counts": "I contatori si aggiornano subito, e accanto a ogni carta modificata vedi com'era nel modello.",
-        "reset": "Se cambi idea, **Ripristina il modello** riporta la banlist a quella ufficiale. Prima di farlo salvo sempre un backup."
+        "reset": "Se cambi idea, **Ripristina il modello** riporta la banlist a quella ufficiale. Prima il programma salva sempre un backup."
       },
       "import": {
-        "simulator": "Ogni box si apre sul simulatore di pacchetti di YGOPRODeck. Finita l'apertura esporti il risultato e ottieni un file draft.ydk.",
-        "drop": "Quel file lo trascini qui, oppure lo scegli con **Scegli il file**. Per la prova uso il box vetrina che ho portato: premi il pulsante qui sotto.",
-        "preview": "Ecco l'anteprima: le carte del box ordinate per rarità, dalle UR alle N, con il conto di quelle nuove e di quelle doppie.",
-        "set": "Il programma indovina da quale set arriva il box. Se sbaglia, scegli tu quello giusto.",
-        "details": "L'episodio si compila da solo, uno dopo l'altro, e puoi aggiungere una nota. I controlli qui sotto ti avvisano se il box era già stato importato.",
+        "simulator": "Ogni box si apre sul simulatore di pacchetti di YGOPRODeck. Finita l'apertura premi **Download as .YDK** e ottieni un file draft.ydk.",
+        "drop": "Quel file lo trascini qui, oppure lo scegli con **Scegli il file**. Per la prova uso il box vetrina che ho portato: premi **Carica il box vetrina**.",
+        "preview": "Ecco l'anteprima: le carte del box ordinate per rarità, dalle UR alle N, con quante sono nuove, quante doppie e quante carte avrai dopo l'import.",
+        "set": "Il programma riconosce da quale set arriva il box. Se sbaglia, scegli tu quello giusto.",
+        "details": "L'episodio si compila da solo, uno dopo l'altro, e puoi aggiungere una nota. I controlli qui sotto ti avvisano se il box era già stato importato o se contiene codici sconosciuti.",
         "confirm": "Tutto in ordine: premi **Conferma import** per aggiungere le carte alla collezione."
       },
       "collection": {
-        "stats": "Questa è la collezione del profilo: copie totali, carte diverse, box importati e deck, con le rarità di tutta la collezione.",
+        "stats": "Questa è la collezione del profilo: carte in totale, carte diverse, box importati e deck salvati, con le rarità di tutta la collezione.",
         "latest": "Qui ci sono le carte nuove dell'ultimo box, ordinate per rarità e poi per nome.",
         "history": "Lo storico tiene ogni box importato, episodio per episodio, e ogni modifica fatta a mano.",
         "show": "Premi **Vedi carte** sull'import: le sue carte compaiono nel pannello a destra, al posto delle nuove.",
-        "undo": "Hai importato il box sbagliato? **Annulla import** lo toglie, dopo averti mostrato quali deck ne risentono.",
-        "manual": "Per le carte avute fuori dai box c'è la modifica manuale: aggiungi o togli copie, con una nota per ricordarti il perché."
+        "undo": "Hai importato il box sbagliato? **Annulla import** lo toglie, dopo averti mostrato quali deck ne risentono. Prima viene salvato un backup.",
+        "manual": "Per le carte avute fuori dai box c'è la **Modifica manuale**: aggiungi o togli copie, con un motivo se vuoi. Anche questa resta nello storico e si può annullare."
       },
       "deck": {
         "create": "È il momento di costruire! Premi **Nuovo deck** e dagli un nome.",
-        "search": "A destra ci sono le carte che possiedi in questo profilo. Cerca per nome o per testo; con **Mostra tutto il formato** vedi anche quelle che ti mancano.",
-        "filters": "I filtri restringono per tipo, attributo, livello, rarità e altro; l'ordinamento decide in che ordine vedi le carte.",
+        "search": "A destra c'è la pool: le carte che possiedi in questo profilo. Cerca per nome, o anche nel testo attivandolo dai filtri; con **Mostra tutto il formato** vedi anche quelle che ti mancano.",
+        "filters": "I **Filtri** restringono per tipo, attributo, livello, rarità e altro; l'ordinamento decide in che ordine vedi le carte.",
         "add": "Fai doppio clic su una carta nella pool, oppure trascinala nel deck: ci entra subito.",
-        "fusion": "Le Fusion vanno da sole nell'Extra Deck. Ho cercato Drago Millenario per te: fai doppio clic su di lui, o trascinalo nel deck.",
+        "fusion": "Le Fusion vanno da sole nell'Extra Deck. Ho cercato {{fusion}} per te: fai doppio clic sulla carta, o trascinala nel deck.",
         "side": "Doppio clic con il tasto destro manda una carta nel Side Deck, oppure trascinala lì; dal Side, lo stesso gesto la riporta nel Main o nell'Extra. Provalo!",
         "drag": "Puoi anche trascinare le carte: dalla pool al deck, tra Main, Extra e Side, o fuori dal deck per toglierle. Doppio clic su una carta del deck la toglie.",
-        "check": "Qui vedi se il deck è valido: da 40 a 60 carte nel Main, fino a 15 nell'Extra e nel Side, e i limiti della banlist. Cliccalo per l'elenco dei problemi.",
-        "treated": "Attento ai nomi: Lady Arpia 1, 2 e 3 sono **considerate come** Lady Arpia, quindi contano insieme per il limite di copie. Il programma lo sa già.",
+        "check": "Qui vedi se il deck è valido: da 40 a 60 carte nel Main, fino a 15 nell'Extra e nel Side, le copie che possiedi e i limiti della banlist. Cliccalo per l'elenco dei problemi.",
+        "treated": "Attento ai nomi: {{harpie}} 1, 2 e 3 valgono come {{harpie}}, quindi contano insieme per il limite di copie. Il programma lo sa già.",
         "shortcuts": "Hai sbagliato? Ctrl+Z annulla e Ctrl+Y ripete. Con / o Ctrl+F vai alla ricerca; sulla carta selezionata, A la aggiunge, S la manda nel Side e Canc la toglie.",
-        "export": "Quando il deck è pronto, **Esporta .ydk** lo salva nella cartella delle impostazioni, pronto per MDPro3. Dalla freccia accanto c'è anche **Salva come…**."
+        "export": "Quando il deck è pronto, **Esporta .ydk** lo salva nella cartella delle impostazioni, pronto per MDPro3. Con **Salva come…**, dalla freccia accanto, scegli un'altra cartella."
       },
       "analysis": {
-        "open": "Vediamo come gira un deck. Ne ho preparato uno di prova: premi **Pescata di prova**.",
-        "hand": "Ecco una mano iniziale. Scegli se vai primo o secondo, con 5 o 6 carte, poi pesca le carte successive una alla volta.",
+        "open": "Vediamo come gira un deck: premi **Pescata di prova**.",
+        "hand": "Ecco una mano iniziale. Scegli **Vado primo** o **Vado secondo**, per 5 o 6 carte, poi con **Pesca una carta** peschi le successive.",
         "shuffle": "Prova tu: premi **Mescola e ripesca** per una mano nuova.",
         "stats": "Le statistiche mostrano la composizione del deck, i livelli dei mostri con i tributi che servono, e poi attributi e tipi.",
-        "odds": "E qui calcoli la probabilità di avere in mano una carta, o una qualsiasi tra un gruppo di carte, andando primo o secondo."
+        "odds": "E qui calcoli la probabilità di avere in mano una carta, o una qualsiasi tra un gruppo di carte, andando primo o secondo. Con **Aggiungi carta o gruppo** scegli tu quali."
       },
       "settings": {
         "language": "Qui scegli la lingua del programma e quella di nomi ed effetti delle carte: i nomi italiani sono gli stessi di MDPro3.",
         "export": "Questa è la cartella dove finiscono i deck esportati. Il programma non scrive mai nelle cartelle di MDPro3.",
-        "updates": "All'avvio il programma controlla se c'è una versione nuova e te lo propone, se vuoi.",
+        "updates": "Se lasci attivo il controllo, all'avvio il programma cerca una versione nuova e te la propone: l'installazione parte solo se confermi.",
         "data": "Qui vedi dove stanno i dati e puoi controllare che le immagini delle carte siano integre, riparandole se serve.",
         "backups": "Prima di ogni operazione delicata viene salvato un backup. Da qui ne crei uno quando vuoi, o torni a uno precedente.",
         "tutorial": "E qui mi ritrovi quando vuoi: tutto il tutorial o un capitolo alla volta. Buoni duelli, duellante!"

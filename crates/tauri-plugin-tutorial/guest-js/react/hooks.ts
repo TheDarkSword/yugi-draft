@@ -73,11 +73,20 @@ function rects(elements: readonly Element[]): Rect[] {
 }
 
 const NONE: Rect[] = [];
+const FOLLOW_MS = 500;
+const CHECK_MS = 1000;
+
+/** The overlay's own updates, such as the typing, never count as the page changing. */
+const outsideOverlay = (record: MutationRecord) => {
+  const node = record.target instanceof Element ? record.target : record.target.parentElement;
+  return !node?.closest("[data-tutorial-overlay]");
+};
 
 /**
- * The boxes of every element the target matches, followed frame by frame so the highlights stay
- * on them while the page scrolls, resizes or opens a menu. An element hidden off screen or in the
- * bottom band where the guide stands is scrolled into view first.
+ * The boxes of every element the target matches. They are measured again, frame by frame for a
+ * moment, whenever the page changes, scrolls or resizes, and once a second anyway, so the
+ * highlights follow the page without keeping the browser busy while nothing moves. An element
+ * hidden off screen or in the bottom band where the guide stands is scrolled into view first.
  */
 export function useTargetRects(target: Target | undefined, bottomBand = 0): Rect[] {
   const [found, setFound] = useState<Rect[]>(NONE);
@@ -87,9 +96,10 @@ export function useTargetRects(target: Target | undefined, bottomBand = 0): Rect
       return;
     }
     let frame = 0;
+    let until = 0;
     let last: Rect[] = NONE;
     let scrolled = false;
-    const tick = () => {
+    const measure = () => {
       const elements = resolve(target);
       const first = elements[0];
       if (!scrolled && first) {
@@ -109,10 +119,31 @@ export function useTargetRects(target: Target | undefined, bottomBand = 0): Rect
         last = next;
         setFound(next);
       }
-      frame = requestAnimationFrame(tick);
     };
-    tick();
-    return () => cancelAnimationFrame(frame);
+    const follow = () => {
+      measure();
+      frame = performance.now() < until ? requestAnimationFrame(follow) : 0;
+    };
+    const wake = () => {
+      until = performance.now() + FOLLOW_MS;
+      if (!frame) frame = requestAnimationFrame(follow);
+    };
+    const changes = new MutationObserver((records) => {
+      if (records.some(outsideOverlay)) wake();
+    });
+    changes.observe(document.body, { childList: true, subtree: true, attributes: true });
+    window.addEventListener("resize", wake);
+    window.addEventListener("scroll", wake, { capture: true, passive: true });
+    const check = setInterval(measure, CHECK_MS);
+    measure();
+    wake();
+    return () => {
+      cancelAnimationFrame(frame);
+      changes.disconnect();
+      window.removeEventListener("resize", wake);
+      window.removeEventListener("scroll", wake, { capture: true });
+      clearInterval(check);
+    };
   }, [target, bottomBand]);
   return found;
 }

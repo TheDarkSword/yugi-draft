@@ -674,57 +674,57 @@
       "welcome": {
         "hello": "Greetings, duelist! I'm Vael, guardian of duels. I'll guide you through Yugi-Draft, one section at a time.",
         "idea": "The idea is simple: you open boxes on the YGOPRODeck pack simulator, import them here and build decks only from the cards you found. Then you export them for MDPro3.",
-        "sections": "Up there are the sections: deck builder, collection and history, profiles and banlist. On the right you'll find box import and settings.",
+        "sections": "Up there are the sections: **Deck builder**, **Collection and history** and **Profiles and banlist**. On the right you'll find **Import box** and the settings.",
         "sandbox": "To keep your data untouched we'll use a practice profile, with a showcase box I brought along. At the end I delete it and everything is as before."
       },
       "profiles": {
         "list": "Each Progression Series has its own profile, with its own collection, decks and banlist. The one in use is the practice profile I just created.",
-        "create": "Here you create a new one: give it a name and pick the format. Edison and GOAT start from the official banlist of that time.",
-        "banlist": "This is the profile's banlist, copied from the format. It only applies here: you can change it without touching other profiles.",
-        "change": "Let's try! Monster Reborn is forbidden: make it limited by choosing **1** in its row.",
+        "create": "Here you create a new one: give it a name and pick the starting banlist. Edison and Goat start from the official one of that time, Unlimited has no limits.",
+        "banlist": "This is the profile's banlist, copied from the chosen template. It only applies here: you can change it without touching other profiles.",
+        "change": "Let's try! {{reborn}} is forbidden: make it limited by choosing **1** in its row.",
         "counts": "The counters update right away, and next to each changed card you see how it was in the template.",
-        "reset": "If you change your mind, **Restore the template** brings back the official banlist. A backup is always saved first."
+        "reset": "If you change your mind, **Restore the template** brings back the official banlist. The program always saves a backup first."
       },
       "import": {
-        "simulator": "Each box is opened on the YGOPRODeck pack simulator. When you're done you export the result and get a draft.ydk file.",
-        "drop": "You drop that file here, or pick it with **Choose file**. For practice I'll use the showcase box I brought: press the button below.",
-        "preview": "Here's the preview: the box's cards sorted by rarity, from UR to N, with how many are new and how many are duplicates.",
-        "set": "The program guesses which set the box comes from. If it's wrong, pick the right one.",
-        "details": "The episode fills in by itself, one after the other, and you can add a note. The checks below warn you if the box was already imported.",
+        "simulator": "Each box is opened on the YGOPRODeck pack simulator. When you're done, press **Download as .YDK** and you get a draft.ydk file.",
+        "drop": "You drop that file here, or pick it with **Choose file**. For practice I'll use the showcase box I brought: press **Load the showcase box**.",
+        "preview": "Here's the preview: the box's cards sorted by rarity, from UR to N, with how many are new, how many are duplicates and how many cards you'll have after the import.",
+        "set": "The program recognises which set the box comes from. If it's wrong, pick the right one.",
+        "details": "The episode fills in by itself, one after the other, and you can add a note. The checks below warn you if the box was already imported or holds unknown codes.",
         "confirm": "All good: press **Confirm import** to add the cards to the collection."
       },
       "collection": {
-        "stats": "This is the profile's collection: total copies, different cards, imported boxes and decks, with the rarities of the whole collection.",
+        "stats": "This is the profile's collection: cards in total, different cards, imported boxes and saved decks, with the rarities of the whole collection.",
         "latest": "Here are the new cards from the latest box, sorted by rarity and then by name.",
         "history": "The history keeps every imported box, episode by episode, and every change made by hand.",
         "show": "Press **Show cards** on the import: its cards appear in the panel on the right, in place of the new ones.",
-        "undo": "Imported the wrong box? **Undo import** removes it, after showing you which decks are affected.",
-        "manual": "For cards you got outside the boxes there's the manual change: add or remove copies, with a note to remember why."
+        "undo": "Imported the wrong box? **Undo import** removes it, after showing you which decks are affected. A backup is saved first.",
+        "manual": "For cards you got outside the boxes there's the **Manual change**: add or remove copies, with a reason if you like. It stays in the history too and can be undone."
       },
       "deck": {
         "create": "Time to build! Press **New deck** and give it a name.",
-        "search": "On the right are the cards you own in this profile. Search by name or text; with **Show the whole format** you also see the ones you're missing.",
-        "filters": "Filters narrow by type, attribute, level, rarity and more; the sort decides the order of the cards.",
+        "search": "On the right is the pool: the cards you own in this profile. Search by name, or in the card text too by turning it on in the filters; with **Show the whole format** you also see the ones you're missing.",
+        "filters": "**Filters** narrow by type, attribute, level, rarity and more; the sort decides the order of the cards.",
         "add": "Double-click a card in the pool, or drag it into the deck: it goes straight in.",
-        "fusion": "Fusions go to the Extra Deck by themselves. I searched Thousand Dragon for you: double-click it, or drag it into the deck.",
+        "fusion": "Fusions go to the Extra Deck by themselves. I searched {{fusion}} for you: double-click the card, or drag it into the deck.",
         "side": "A right double-click sends a card to the Side Deck, or you can drag it there; from the Side, the same move brings it back to the Main or Extra. Try it!",
         "drag": "You can also drag cards: from the pool to the deck, between Main, Extra and Side, or out of the deck to remove them. Double-clicking a deck card removes it.",
-        "check": "Here you see if the deck is legal: 40 to 60 cards in the Main, up to 15 in the Extra and Side, and the banlist limits. Click it for the list of problems.",
-        "treated": "Mind the names: Harpie Lady 1, 2 and 3 are **treated as** Harpie Lady, so they count together towards the copy limit. The program already knows.",
-        "shortcuts": "Made a mistake? Ctrl+Z undoes and Ctrl+Y redoes. / or Ctrl+F jumps to the search; on the selected card, A adds it, S sends it to the Side and Delete removes it.",
-        "export": "When the deck is ready, **Export .ydk** saves it in the folder from the settings, ready for MDPro3. The arrow next to it also offers **Save as…**."
+        "check": "Here you see if the deck is legal: 40 to 60 cards in the Main, up to 15 in the Extra and Side, the copies you own and the banlist limits. Click it for the list of problems.",
+        "treated": "Mind the names: {{harpie}} 1, 2 and 3 count as {{harpie}}, so they share the copy limit. The program already knows.",
+        "shortcuts": "Made a mistake? Ctrl+Z undoes and Ctrl+Y redoes. Press / or Ctrl+F to jump to the search; on the selected card, A adds it, S sends it to the Side and Delete removes it.",
+        "export": "When the deck is ready, **Export .ydk** saves it in the folder from the settings, ready for MDPro3. With **Save as…**, from the arrow next to it, you pick another folder."
       },
       "analysis": {
-        "open": "Let's see how a deck plays. I prepared a practice one: press **Test hand**.",
-        "hand": "Here's an opening hand. Choose whether you go first or second, with 5 or 6 cards, then draw the next cards one at a time.",
+        "open": "Let's see how a deck plays: press **Test hand**.",
+        "hand": "Here's an opening hand. Choose **Going first** or **Going second**, for 5 or 6 cards, then **Draw a card** draws the next ones.",
         "shuffle": "Your turn: press **Shuffle and draw again** for a new hand.",
         "stats": "The stats show the deck's composition, monster levels with the tributes they need, then attributes and types.",
-        "odds": "And here you work out the odds of having a card in hand, or any one of a group of cards, going first or second."
+        "odds": "And here you work out the odds of having a card in hand, or any one of a group of cards, going first or second. **Add card or group** lets you pick which."
       },
       "settings": {
         "language": "Here you choose the language of the program and of card names and effects: the Italian names match MDPro3.",
         "export": "This is the folder where exported decks end up. The program never writes into MDPro3's folders.",
-        "updates": "At startup the program checks for a new version and offers it to you, if you like.",
+        "updates": "If you leave the check on, at startup the program looks for a new version and offers it to you: installing starts only when you confirm.",
         "data": "Here you see where the data lives and can check that card images are intact, repairing them if needed.",
         "backups": "A backup is saved before every delicate operation. From here you create one whenever you like, or go back to an earlier one.",
         "tutorial": "And here you'll find me whenever you want: the whole tutorial or one chapter at a time. Good duels, duelist!"

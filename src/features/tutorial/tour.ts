@@ -1,10 +1,10 @@
+import { useSyncExternalStore } from "react";
 import { type Chapter, type StartOptions, Tour, tauriStorage } from "tauri-plugin-tutorial";
 import { type Route, useAppStore } from "../../app/appStore";
 import { commands } from "../../shared/api/commands";
 import { i18n } from "../../shared/i18n";
 import { useDeckStore } from "../decks/deckStore";
 import { useSearchStore } from "../search/searchStore";
-import { buildChapters } from "./chapters";
 import { session } from "./session";
 
 let returnTo: Route = "cards";
@@ -31,10 +31,15 @@ export const tour = new Tour({
   },
 });
 
-export function startTutorial(options: Pick<StartOptions, "from" | "only"> = {}): void {
+export const useTourView = () => useSyncExternalStore(tour.subscribe, tour.getView, tour.getView);
+
+export async function startTutorial(
+  options: Pick<StartOptions, "from" | "only"> = {},
+): Promise<void> {
   if (tour.running) return;
   returnTo = useAppStore.getState().route;
-  tour.start(buildChapters(), options);
+  const { buildChapters } = await import("./chapters");
+  if (!tour.running) tour.start(buildChapters(), options);
 }
 
 const say = (id: string, actions: NonNullable<Chapter["steps"][number]["actions"]>): Chapter => ({
@@ -56,7 +61,7 @@ export async function offerTutorial(): Promise<void> {
           run: async () => {
             await tour.setOffer("accepted");
             tour.exit();
-            startTutorial();
+            await startTutorial();
           },
         },
         {

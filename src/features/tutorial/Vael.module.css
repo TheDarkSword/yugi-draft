@@ -5,38 +5,43 @@
   overflow: visible;
 }
 
+.vael[data-lively] :is(.aura, .breath, .cape, .veins, .shine) {
+  animation-play-state: running;
+}
+
 .aura {
-  animation: aura 5s ease-in-out infinite;
+  animation: aura 5s ease-in-out infinite paused;
   transform-box: fill-box;
   transform-origin: center;
 }
 
 .breath {
-  animation: breath 3.4s ease-in-out infinite;
+  animation: breath 3.4s ease-in-out infinite paused;
   transform-box: view-box;
   transform-origin: 150px 436px;
 }
 
 .cape {
-  animation: cape 4.6s ease-in-out infinite;
+  animation: cape 4.6s ease-in-out infinite paused;
   transform-box: view-box;
   transform-origin: 150px 262px;
 }
 
 .veins {
-  animation: glow 2.8s ease-in-out infinite;
+  animation: glow 2.8s ease-in-out infinite paused;
+}
+
+.shine {
+  animation: shine 5s ease-in-out infinite paused;
 }
 
 .eyes {
-  animation:
-    blink 5.5s infinite,
-    glow 2.8s ease-in-out infinite;
   transform-box: fill-box;
   transform-origin: center;
 }
 
-.shine {
-  animation: shine 5s ease-in-out infinite;
+.vael[data-blinking] .eyes {
+  animation: blink 0.18s ease-in-out;
 }
 
 .head {
@@ -78,12 +83,7 @@
 }
 
 @keyframes blink {
-  0%,
-  92%,
-  100% {
-    transform: scaleY(1);
-  }
-  95% {
+  50% {
     transform: scaleY(0.12);
   }
 }
@@ -112,8 +112,8 @@
   .breath,
   .cape,
   .veins,
-  .eyes,
   .shine,
+  .vael[data-blinking] .eyes,
   .vael[data-speaking] .head {
     animation: none;
   }
