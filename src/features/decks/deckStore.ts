@@ -5,15 +5,17 @@ import type { DeckCard } from "../../shared/bindings/DeckCard";
 import type { DeckCheck } from "../../shared/bindings/DeckCheck";
 import type { DeckImported } from "../../shared/bindings/DeckImported";
 import type { DeckListItem } from "../../shared/bindings/DeckListItem";
+import type { Section } from "../../shared/bindings/Section";
 import type { Sections } from "../../shared/bindings/Sections";
 import { i18n } from "../../shared/i18n";
 import {
   type Blocked,
   type Cards,
   emptySections,
-  lastSlotOf,
   SECTION_MAX,
   type Slot,
+  sideMove,
+  slotToRemove,
   sortIds,
   targetSection,
   usage,
@@ -51,7 +53,8 @@ type DeckState = {
   flush: () => Promise<void>;
   add: (id: number, side?: boolean) => Promise<Blocked | null>;
   removeSlot: (slot: Slot) => void;
-  removeCopy: (id: number) => void;
+  removeCopy: (id: number, from?: Section | null) => void;
+  moveSide: (id: number, from: Section | null) => Promise<void>;
   drop: (id: number, from: Slot | null, target: DropTarget | null) => Promise<void>;
   undo: () => void;
   redo: () => void;
@@ -245,9 +248,15 @@ export const useDeckStore = create<DeckState>((set, get) => {
       commit(withoutSlot(get().sections, slot));
     },
 
-    removeCopy: (id) => {
-      const slot = lastSlotOf(get().sections, id);
+    removeCopy: (id, from = null) => {
+      const slot = slotToRemove(get().sections, id, from);
       if (slot) get().removeSlot(slot);
+    },
+
+    moveSide: async (id, from) => {
+      const move = sideMove(get().sections, id, from);
+      if (move.kind === "addSide") await get().add(id, true);
+      else await get().drop(id, move.slot, move.kind === "toSide" ? "side" : "deck");
     },
 
     drop: async (id, from, target) => {

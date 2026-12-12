@@ -8,8 +8,9 @@ import { cardImageUrl } from "../../shared/cardImage";
 import { useAsync } from "../../shared/hooks/useAsync";
 import { Button } from "../../shared/ui/Button";
 import { ErrorMessage } from "../../shared/ui/ErrorMessage";
+import { useSearchStore } from "../search/searchStore";
 import styles from "./CardDetail.module.css";
-import { copiesOf, targetSection, whyNot } from "./deckRules";
+import { copiesOf, SECTION_MAX, sideMove, targetSection, whyNot } from "./deckRules";
 import { useDeckStore } from "./deckStore";
 import { blockedText } from "./deckText";
 
@@ -50,13 +51,27 @@ function Content({ card }: { card: OwnedCard }) {
   const treatedAs = en ? detail.treatedAsEn : (detail.treatedAsIt ?? detail.treatedAsEn);
   const rarity = detail.rarity ?? "N";
 
-  const { sections, cards, coverCardId, deckId, add, removeCopy, setCover } = useDeckStore();
+  const { sections, cards, coverCardId, deckId, add, removeCopy, moveSide, setCover } =
+    useDeckStore();
+  const from = useSearchStore((state) =>
+    state.selected === detail.id ? state.selectedFrom : null,
+  );
   const deckCard = cards[detail.id];
   const used = copiesOf(sections, detail.id);
   const blocked = deckCard
     ? whyNot(sections, cards, deckCard, targetSection(deckCard, false))
     : { kind: "notOwned" as const };
-  const blockedSide = deckCard ? whyNot(sections, cards, deckCard, "side") : blocked;
+  const move = sideMove(sections, detail.id, from);
+  const back = deckCard ? targetSection(deckCard, false) : "main";
+  const moveTarget = move.kind === "toDeck" ? back : "side";
+  const moveBlocked =
+    move.kind === "addSide"
+      ? deckCard
+        ? whyNot(sections, cards, deckCard, "side")
+        : blocked
+      : sections[moveTarget].length >= SECTION_MAX[moveTarget]
+        ? ({ kind: "full", section: moveTarget } as const)
+        : null;
   const max = deckCard ? Math.min(deckCard.owned, deckCard.max) : 0;
   const isCover = coverCardId === detail.id;
 
@@ -133,16 +148,20 @@ function Content({ card }: { card: OwnedCard }) {
           {t("deck.add")}
         </Button>
         <Button
-          disabled={blockedSide !== null}
-          title={blockedSide ? blockedText(blockedSide, t) : t("deck.sideHint")}
-          onClick={() => void add(detail.id, true)}
+          disabled={moveBlocked !== null}
+          title={
+            moveBlocked
+              ? blockedText(moveBlocked, t)
+              : t(move.kind === "addSide" ? "deck.sideHint" : `deck.moveHint.${moveTarget}`)
+          }
+          onClick={() => void moveSide(detail.id, from)}
         >
-          {t("deck.side")}
+          {t(`deck.moveTo.${moveTarget}`)}
         </Button>
         <Button
           disabled={used === 0}
           title={t("deck.removeHint")}
-          onClick={() => removeCopy(detail.id)}
+          onClick={() => removeCopy(detail.id, from)}
         >
           {t("deck.remove")}
         </Button>

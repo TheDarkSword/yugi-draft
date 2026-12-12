@@ -27,16 +27,16 @@ export function useDeckShortcuts() {
       const target = event.target instanceof Element ? event.target : null;
       if (target?.closest("input, textarea, [contenteditable='true']")) return;
       const deck = useDeckStore.getState();
-      const selected = useSearchStore.getState().selected;
+      const { selected, selectedFrom } = useSearchStore.getState();
       if (mod && !event.shiftKey && key === "z") deck.undo();
       else if (mod && (key === "y" || (event.shiftKey && key === "z"))) deck.redo();
       else if (!mod && !event.altKey && key === "/") focusSearch();
       else if (!mod && !event.altKey && selected !== null && (key === "a" || key === "+"))
         void deck.add(selected);
       else if (!mod && !event.altKey && selected !== null && key === "s")
-        void deck.add(selected, true);
+        void deck.moveSide(selected, selectedFrom);
       else if (!mod && selected !== null && (key === "delete" || key === "-"))
-        deck.removeCopy(selected);
+        deck.removeCopy(selected, selectedFrom);
       else return;
       event.preventDefault();
     };

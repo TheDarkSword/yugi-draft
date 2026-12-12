@@ -119,6 +119,42 @@ export function lastSlotOf(sections: Sections, id: number): Slot | null {
   return null;
 }
 
+export type SideMove =
+  | { kind: "toDeck"; slot: Slot }
+  | { kind: "toSide"; slot: Slot }
+  | { kind: "addSide" };
+
+/**
+ * What the Side button does for a card: a copy clicked in the Side, or found only there, goes back
+ * to Main/Extra; a copy in Main/Extra moves to the Side; a card not in the deck is added to the Side.
+ */
+export function sideMove(sections: Sections, id: number, from: Section | null): SideMove {
+  const sideIndex = sections.side.lastIndexOf(id);
+  const extraIndex = sections.extra.lastIndexOf(id);
+  const mainIndex = sections.main.lastIndexOf(id);
+  const deckSlot: Slot | null =
+    from === "extra" && extraIndex >= 0
+      ? { section: "extra", index: extraIndex }
+      : mainIndex >= 0
+        ? { section: "main", index: mainIndex }
+        : extraIndex >= 0
+          ? { section: "extra", index: extraIndex }
+          : null;
+  if (sideIndex >= 0 && (from === "side" || !deckSlot))
+    return { kind: "toDeck", slot: { section: "side", index: sideIndex } };
+  if (deckSlot) return { kind: "toSide", slot: deckSlot };
+  return { kind: "addSide" };
+}
+
+/** The copy to remove: one in the section it was clicked in, otherwise the last one. */
+export function slotToRemove(sections: Sections, id: number, from: Section | null): Slot | null {
+  if (from) {
+    const index = sections[from].lastIndexOf(id);
+    if (index >= 0) return { section: from, index };
+  }
+  return lastSlotOf(sections, id);
+}
+
 /** Copies past the owned ones are missing; copies past the limit of their name are over. */
 export function slotProblems(sections: Sections, cards: Cards): Record<Section, SlotProblem[]> {
   const seen = new Map<number, number>();

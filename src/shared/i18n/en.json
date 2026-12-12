@@ -392,7 +392,6 @@
     "emptyTitle": "No deck in this profile",
     "emptyBody": "Create a new deck or load a .ydk file: cards you don't own stay highlighted.",
     "add": "Add",
-    "side": "Side",
     "remove": "Remove",
     "addHint": "Add to the deck (A, or double-click the card)",
     "sideHint": "Add to the Side Deck (S, or double right-click the card)",
@@ -443,6 +442,16 @@
       "wrongSection": "{{name}} cannot be in the {{section}}",
       "notExportable": "{{name}} does not exist in MDPro3: it will not load",
       "unknown": "Unknown card (code {{id}})"
+    },
+    "moveTo": {
+      "main": "Main",
+      "extra": "Extra",
+      "side": "Side"
+    },
+    "moveHint": {
+      "main": "Move to the Main Deck (S, or double right-click the card)",
+      "extra": "Move to the Extra Deck (S, or double right-click the card)",
+      "side": "Move to the Side Deck (S, or double right-click the card)"
     }
   },
   "settings": {

@@ -114,7 +114,7 @@ function Zone({
   const counts = main ? mainCounts(sections, cards) : null;
 
   const slotHandlers = (slot: Slot, id: number) => ({
-    onClick: () => select(id),
+    onClick: () => select(id, slot.section),
     onDoubleClick: (event: MouseEvent) => {
       event.preventDefault();
       removeSlot(slot);
@@ -180,7 +180,9 @@ function Zone({
               selected={id === selected}
               problem={problem}
               accessibleName={note ? `${name ?? `#${id}`} · ${note}` : name}
-              onPointerDown={(event) => startCardDrag(event, id, slot, () => select(id))}
+              onPointerDown={(event) =>
+                startCardDrag(event, id, slot, () => select(id, slot.section))
+              }
               {...slotHandlers(slot, id)}
             />
           );

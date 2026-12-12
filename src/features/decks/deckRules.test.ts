@@ -5,7 +5,9 @@ import {
   type Cards,
   lastSlotOf,
   mainCounts,
+  sideMove,
   slotProblems,
+  slotToRemove,
   sortIds,
   usage,
   whyNot,
@@ -103,4 +105,31 @@ it("marks copies that are not owned or over the limit of their name", () => {
   expect(problems.main).toEqual([null, "missing", null, null, "over"]);
   expect(problems.side).toEqual(["missing"]);
   expect(mainCounts(deck([1, 3]), cards)).toEqual({ monster: 2, spell: 0, trap: 0 });
+});
+
+it("moves a copy between Main/Extra and Side instead of adding one", () => {
+  const sections = deck([1, 1, 2], [3], [1, 4]);
+  expect(sideMove(sections, 1, "main")).toEqual({
+    kind: "toSide",
+    slot: { section: "main", index: 1 },
+  });
+  expect(sideMove(sections, 1, null)).toEqual({
+    kind: "toSide",
+    slot: { section: "main", index: 1 },
+  });
+  expect(sideMove(sections, 1, "side")).toEqual({
+    kind: "toDeck",
+    slot: { section: "side", index: 0 },
+  });
+  expect(sideMove(sections, 4, null)).toEqual({
+    kind: "toDeck",
+    slot: { section: "side", index: 1 },
+  });
+  expect(sideMove(sections, 3, "extra")).toEqual({
+    kind: "toSide",
+    slot: { section: "extra", index: 0 },
+  });
+  expect(sideMove(sections, 9, null)).toEqual({ kind: "addSide" });
+  expect(slotToRemove(sections, 1, "main")).toEqual({ section: "main", index: 1 });
+  expect(slotToRemove(sections, 1, null)).toEqual({ section: "side", index: 0 });
 });

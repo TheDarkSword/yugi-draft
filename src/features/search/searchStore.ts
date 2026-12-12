@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { commands } from "../../shared/api/commands";
 import type { Query } from "../../shared/bindings/Query";
 import type { SearchResult } from "../../shared/bindings/SearchResult";
+import type { Section } from "../../shared/bindings/Section";
 
 const RUN_DELAY_MS = 60;
 
@@ -50,10 +51,12 @@ type SearchState = {
   result: SearchResult | null;
   error: unknown;
   selected: number | null;
+  /** The deck section the selected card was clicked in; `null` for the results. */
+  selectedFrom: Section | null;
   update: (patch: Partial<Query>) => void;
   toggle: <K extends ListKey>(key: K, value: ListValue<K>) => void;
   clearFilters: () => void;
-  select: (id: number | null) => void;
+  select: (id: number | null, from?: Section | null) => void;
   refresh: () => void;
 };
 
@@ -81,6 +84,7 @@ export const useSearchStore = create<SearchState>((set, get) => {
     result: null,
     error: undefined,
     selected: null,
+    selectedFrom: null,
     update: (patch) => {
       set((state) => ({ query: { ...state.query, ...patch } }));
       schedule();
@@ -105,7 +109,7 @@ export const useSearchStore = create<SearchState>((set, get) => {
       }));
       schedule();
     },
-    select: (selected) => set({ selected }),
+    select: (selected, from = null) => set({ selected, selectedFrom: from }),
     refresh: schedule,
   };
 });

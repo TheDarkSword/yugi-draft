@@ -165,3 +165,18 @@ const sideZone = () => {
   if (!zone) throw new Error("missing side zone");
   return zone;
 };
+
+it("moves the clicked copy with the Side button, which then sends it back to Main", async () => {
+  render(<DeckBuilder />);
+  await screen.findByText("Main sotto le 40 carte");
+  act(() => useSearchStore.getState().select(2, "main"));
+  const side = await screen.findByRole("button", { name: "Side" });
+  await waitFor(() => expect(side).toHaveProperty("disabled", false));
+  fireEvent.click(side);
+  await waitFor(() => expect(saves()).toHaveLength(1));
+  expect(saves()[0]?.args.sections).toEqual({ main: [1, 1], extra: [], side: [2] });
+  const back = await screen.findByRole("button", { name: "Main" });
+  fireEvent.click(back);
+  await waitFor(() => expect(saves()).toHaveLength(2));
+  expect(saves()[1]?.args.sections).toEqual({ main: [1, 1, 2], extra: [], side: [] });
+});

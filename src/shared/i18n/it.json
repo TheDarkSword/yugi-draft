@@ -392,7 +392,6 @@
     "emptyTitle": "Nessun deck in questo profilo",
     "emptyBody": "Crea un deck nuovo oppure carica un file .ydk: le carte che non possiedi restano evidenziate.",
     "add": "Aggiungi",
-    "side": "Side",
     "remove": "Togli",
     "addHint": "Aggiungi al deck (A, oppure doppio clic sulla carta)",
     "sideHint": "Aggiungi al Side Deck (S, oppure doppio clic destro sulla carta)",
@@ -443,6 +442,16 @@
       "wrongSection": "{{name}} non può stare nel {{section}}",
       "notExportable": "{{name}} non esiste in MDPro3: non verrà caricata",
       "unknown": "Carta sconosciuta (codice {{id}})"
+    },
+    "moveTo": {
+      "main": "Main",
+      "extra": "Extra",
+      "side": "Side"
+    },
+    "moveHint": {
+      "main": "Sposta nel Main Deck (S, oppure doppio clic destro sulla carta)",
+      "extra": "Sposta nell'Extra Deck (S, oppure doppio clic destro sulla carta)",
+      "side": "Sposta nel Side Deck (S, oppure doppio clic destro sulla carta)"
     }
   },
   "settings": {
