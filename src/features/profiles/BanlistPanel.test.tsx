@@ -1,0 +1,93 @@
+import { clearMocks } from "@tauri-apps/api/mocks";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it } from "vitest";
+import type { BanlistRow } from "../../shared/bindings/BanlistRow";
+import { type Call, mockBackend } from "../../test/backend";
+import { BanlistPanel } from "./BanlistPanel";
+
+const row = (
+  cardId: number,
+  nameIt: string,
+  limit: number | null,
+  template: number | null,
+): BanlistRow => ({
+  cardId,
+  nameIt,
+  nameEn: nameIt,
+  rarity: "N",
+  limit,
+  template,
+});
+
+let calls: Call[];
+
+beforeEach(() => {
+  calls = mockBackend({
+    banlist_view: () => ({
+      profileName: "Progression Edison",
+      preset: "edison",
+      effective: "2010-03-01",
+      rows: [
+        row(1, "Sangan", 1, 1),
+        row(2, "Raigeki", 0, 0),
+        row(3, "Tifone Spaziale Mistico", 2, 1),
+        row(4, "Distruggi-Carte", null, 1),
+        row(5, "Scettro", 1, null),
+      ],
+    }),
+    banlist_candidates: () => [row(9, "Sanga del Tuono", null, null), row(1, "Sangan", 1, 1)],
+  });
+});
+
+afterEach(() => {
+  cleanup();
+  clearMocks();
+});
+
+const names = () => screen.getAllByRole("rowheader").map((cell) => cell.textContent);
+
+it("lists changes first with their origin, then the template by status", async () => {
+  render(<BanlistPanel />);
+  expect(await screen.findByText("BANLIST · PROGRESSION EDISON")).toBeDefined();
+  expect(screen.getByText("Copia del modello Edison (marzo 2010) · 3 modifiche")).toBeDefined();
+  expect(names()).toEqual([
+    "Scettro",
+    "Tifone Spaziale Mistico",
+    "Distruggi-Carte",
+    "Raigeki",
+    "Sangan",
+  ]);
+  expect(screen.getByText("Aggiunta")).toBeDefined();
+  expect(screen.getAllByText("Modificata · era Limitata")).toHaveLength(2);
+  expect(screen.getAllByText("Modello Edison")).toHaveLength(2);
+  expect(screen.getByText("Limitate 2")).toBeDefined();
+});
+
+it("changes a status, adds a card found by name and restores the template", async () => {
+  render(<BanlistPanel />);
+  await screen.findByText("BANLIST · PROGRESSION EDISON");
+  const raigeki = screen.getByRole("group", { name: "Stato in banlist di Raigeki" });
+  fireEvent.click(within(raigeki).getByRole("button", { name: "1" }));
+  await waitFor(() =>
+    expect(calls.find((c) => c.cmd === "banlist_set")?.args).toEqual({ cardId: 2, limit: 1 }),
+  );
+
+  fireEvent.change(screen.getByLabelText("Cerca una carta da aggiungere o modificare…"), {
+    target: { value: "sanga" },
+  });
+  const thunder = await screen.findByRole("group", { name: "Stato in banlist di Sanga del Tuono" });
+  expect(screen.getByText("Non in lista")).toBeDefined();
+  expect(names()).toEqual(["Sangan", "Sanga del Tuono"]);
+  fireEvent.click(within(thunder).getByRole("button", { name: "Proibita" }));
+  await waitFor(() =>
+    expect(calls.filter((c) => c.cmd === "banlist_set").at(-1)?.args).toEqual({
+      cardId: 9,
+      limit: 0,
+    }),
+  );
+
+  fireEvent.click(screen.getByRole("button", { name: "Ripristina il modello" }));
+  const dialog = screen.getByRole("dialog", { hidden: true });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Ripristina", hidden: true }));
+  await waitFor(() => expect(calls.some((c) => c.cmd === "banlist_reset")).toBe(true));
+});

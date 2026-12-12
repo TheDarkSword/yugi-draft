@@ -1,6 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { AppInfo } from "../bindings/AppInfo";
+import type { BanlistRow } from "../bindings/BanlistRow";
+import type { BanlistView } from "../bindings/BanlistView";
 import type { CardEntry } from "../bindings/CardEntry";
 import type { CollectionOverview } from "../bindings/CollectionOverview";
 import type { DeckCard } from "../bindings/DeckCard";
@@ -56,6 +58,12 @@ export const commands = {
   search: (query: Query) => invoke<SearchResult>("search", { query }),
   searchFacets: () => invoke<SearchFacets>("search_facets"),
   cardDetail: (id: number) => invoke<OwnedCard>("card_detail", { id }),
+
+  banlistView: () => invoke<BanlistView>("banlist_view"),
+  banlistCandidates: (query: string) => invoke<BanlistRow[]>("banlist_candidates", { query }),
+  banlistSet: (cardId: number, limit: number | null) =>
+    invoke<void>("banlist_set", { cardId, limit }),
+  banlistReset: () => invoke<void>("banlist_reset"),
 
   decksList: () => invoke<DeckListItem[]>("decks_list"),
   deckOpen: (deckId: number) => invoke<DeckView>("deck_open", { deckId }),

@@ -12,6 +12,7 @@ pub enum BackupReason {
     UndoImport,
     DeleteProfile,
     DeleteDeck,
+    ResetBanlist,
     Manual,
 }
 
@@ -22,6 +23,7 @@ impl BackupReason {
             Self::UndoImport => "undo-import",
             Self::DeleteProfile => "delete-profile",
             Self::DeleteDeck => "delete-deck",
+            Self::ResetBanlist => "reset-banlist",
             Self::Manual => "manual",
         }
     }

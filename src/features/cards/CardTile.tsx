@@ -5,6 +5,7 @@ import type { Rarity } from "../../shared/bindings/Rarity";
 import { cardImageUrl } from "../../shared/cardImage";
 import { cardName } from "./cardName";
 import styles from "./cards.module.css";
+import { LimitBadge } from "./LimitBadge";
 import { sortByRarityThenName } from "./sortCards";
 
 export type TileProps = {
@@ -39,7 +40,6 @@ export function CardTile({
   onClick,
   ...handlers
 }: TileProps) {
-  const { t } = useTranslation();
   const [missing, setMissing] = useState(false);
   const shownRarity = rarity ?? "N";
   const label = name ?? `#${id}`;
@@ -59,16 +59,7 @@ export function CardTile({
       <span className={styles.rarity} data-rarity={shownRarity}>
         {shownRarity}
       </span>
-      {limit !== null && (
-        <span
-          className={styles.limit}
-          data-limit={limit}
-          role="img"
-          aria-label={t(`search.limit.${limit}`)}
-        >
-          {limit === 0 ? "" : limit}
-        </span>
-      )}
+      {limit !== null && <LimitBadge limit={limit} />}
       {counter ? (
         <span className={styles.qty} data-muted={counter.muted}>
           {counter.text}

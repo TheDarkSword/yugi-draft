@@ -160,6 +160,11 @@ button.tile:focus-visible {
   box-shadow: 0 1px 2px rgb(0 0 0 / 50%);
 }
 
+.limit[data-inline="true"] {
+  position: static;
+  flex: none;
+}
+
 .limit[data-limit="0"] {
   background: linear-gradient(135deg, #d11f33 43%, #fff 43%, #fff 57%, #d11f33 57%);
 }

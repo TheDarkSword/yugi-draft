@@ -1,3 +1,4 @@
+pub mod banlist;
 pub mod collection;
 pub mod decks;
 pub mod profiles;

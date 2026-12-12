@@ -1,0 +1,127 @@
+.panel {
+  display: flex;
+  flex: 1 1 560px;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+}
+
+.head h2 {
+  margin: 0;
+  font: 700 18px / 1 var(--font-display);
+  letter-spacing: 0.1em;
+}
+
+.subtitle {
+  color: var(--text-muted);
+  font: 500 12px / 1 var(--font-body);
+}
+
+.reset {
+  margin-left: auto;
+  padding: 8px 12px;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.search {
+  flex: 1 1 260px;
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  font: 600 12.5px / 1 var(--font-body);
+}
+
+.scroller {
+  max-height: calc(100vh - 300px);
+  overflow: auto;
+  border: 1px solid var(--pill-border);
+  border-radius: 10px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font: 500 13px / 1.35 var(--font-body);
+}
+
+.table th,
+.table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.table tbody th {
+  font-weight: 600;
+}
+
+.table thead th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  background: var(--panel-raised);
+  color: var(--text-muted);
+}
+
+.table thead th:nth-child(1) {
+  width: 38%;
+}
+
+.table thead th:nth-child(2) {
+  width: 36%;
+}
+
+.table tbody tr:last-child th,
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table tbody tr[data-changed="true"] th,
+.table tbody tr[data-changed="true"] td {
+  background: #14213f;
+}
+
+.origin {
+  color: var(--text-muted);
+}
+
+.origin[data-changed="true"] {
+  color: #ffb27a;
+}
+
+.empty {
+  margin: 0;
+  padding: 18px;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.footer {
+  margin: 0;
+  color: var(--text-muted);
+  font: 500 12px / 1.4 var(--font-body);
+}

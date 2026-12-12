@@ -463,5 +463,45 @@
     "reset": "Restore default",
     "hint": "Then load the deck in MDPro3 with its .ydk import: Yugi-Draft never writes into MDPro3's folders.",
     "chooseFolder": "Choose the folder for decks"
+  },
+  "banlist": {
+    "title": "BANLIST · {{name}}",
+    "copyOf": "Copy of the {{preset}} template ({{date}})",
+    "changes_one": "{{count}} change",
+    "changes_other": "{{count}} changes",
+    "noTemplate": "No template: you choose the cards to limit",
+    "reset": "Restore the template",
+    "resetTitle": "Restore the template?",
+    "resetBody": "The changes to the banlist of “{{name}}” will be undone and the {{preset}} template comes back. A backup of the data is saved first, just in case.",
+    "resetConfirm": "Restore",
+    "search": "Search a card to add or change…",
+    "counts": {
+      "0": "Forbidden",
+      "1": "Limited",
+      "2": "Semi-limited"
+    },
+    "card": "Card",
+    "status": "Status",
+    "origin": "Origin",
+    "options": {
+      "0": "Forbidden",
+      "1": "1",
+      "2": "2",
+      "none": "Unlimited"
+    },
+    "names": {
+      "0": "Forbidden",
+      "1": "Limited",
+      "2": "Semi-limited",
+      "none": "Unlimited"
+    },
+    "statusOf": "Banlist status of {{name}}",
+    "fromTemplate": "{{preset}} template",
+    "changed": "Changed · was {{was}}",
+    "added": "Added",
+    "notListed": "Not on the list",
+    "footer": "Changes come first. {{count}} cards on the list.",
+    "noMatch": "No card with this name.",
+    "emptyUnlimited": "Search a card above to limit it."
   }
 }

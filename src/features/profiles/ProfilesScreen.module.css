@@ -1,9 +1,17 @@
 .page {
-  display: grid;
-  gap: 20px;
-  width: min(760px, 100%);
-  margin: 0 auto;
-  padding: 24px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px;
+}
+
+.side {
+  display: flex;
+  flex: 1 1 400px;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 460px;
 }
 
 .welcome {

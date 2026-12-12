@@ -463,5 +463,45 @@
     "reset": "Ripristina predefinita",
     "hint": "Poi carichi il deck in MDPro3 con la sua funzione di import .ydk: Yugi-Draft non scrive nelle cartelle di MDPro3.",
     "chooseFolder": "Scegli la cartella per i deck"
+  },
+  "banlist": {
+    "title": "BANLIST · {{name}}",
+    "copyOf": "Copia del modello {{preset}} ({{date}})",
+    "changes_one": "{{count}} modifica",
+    "changes_other": "{{count}} modifiche",
+    "noTemplate": "Nessun modello: le carte da limitare le scegli tu",
+    "reset": "Ripristina il modello",
+    "resetTitle": "Ripristinare il modello?",
+    "resetBody": "Le modifiche alla banlist di «{{name}}» verranno annullate e tornerà quella del modello {{preset}}. Prima salvo un backup dei dati, per sicurezza.",
+    "resetConfirm": "Ripristina",
+    "search": "Cerca una carta da aggiungere o modificare…",
+    "counts": {
+      "0": "Proibite",
+      "1": "Limitate",
+      "2": "Semi-limitate"
+    },
+    "card": "Carta",
+    "status": "Stato",
+    "origin": "Origine",
+    "options": {
+      "0": "Proibita",
+      "1": "1",
+      "2": "2",
+      "none": "Illimitata"
+    },
+    "names": {
+      "0": "Proibita",
+      "1": "Limitata",
+      "2": "Semi-limitata",
+      "none": "Illimitata"
+    },
+    "statusOf": "Stato in banlist di {{name}}",
+    "fromTemplate": "Modello {{preset}}",
+    "changed": "Modificata · era {{was}}",
+    "added": "Aggiunta",
+    "notListed": "Non in lista",
+    "footer": "Le modifiche sono in cima. {{count}} carte in lista.",
+    "noMatch": "Nessuna carta con questo nome.",
+    "emptyUnlimited": "Cerca una carta qui sopra per limitarla."
   }
 }
