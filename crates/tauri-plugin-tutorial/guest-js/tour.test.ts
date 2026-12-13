@@ -51,6 +51,7 @@ describe("Tour", () => {
       offer: "pending",
       completed: ["a", "b"],
       position: null,
+      seen: null,
     });
   });
 
@@ -224,7 +225,12 @@ describe("Tour", () => {
     await Promise.all([tour.load(), tour.load()]);
     expect(load).toHaveBeenCalledOnce();
     await tour.setOffer("declined");
-    expect(await storage.load()).toEqual({ offer: "declined", completed: ["a"], position: null });
+    expect(await storage.load()).toEqual({
+      offer: "declined",
+      completed: ["a"],
+      position: null,
+      seen: null,
+    });
   });
 
   it("runs bubble actions with the current step", async () => {

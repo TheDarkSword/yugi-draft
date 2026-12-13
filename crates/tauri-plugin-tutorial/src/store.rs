@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize, Serializer};
 
 const MAX_CHAPTERS: usize = 128;
 const MAX_ID: usize = 64;
+const MAX_VERSION: usize = 32;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -31,6 +32,8 @@ pub struct TutorialState {
     pub offer: Offer,
     pub completed: Vec<String>,
     pub position: Option<Position>,
+    /// The app version whose new steps were last offered; `None` until the first answer.
+    pub seen: Option<String>,
 }
 
 impl TutorialState {
@@ -44,6 +47,13 @@ impl TutorialState {
             .chain(self.position.as_ref().map(|p| &p.chapter));
         if ids.any(|id| id.is_empty() || id.len() > MAX_ID) {
             return Err(Error::Invalid("chapter id"));
+        }
+        if self
+            .seen
+            .as_ref()
+            .is_some_and(|version| version.is_empty() || version.len() > MAX_VERSION)
+        {
+            return Err(Error::Invalid("version"));
         }
         Ok(())
     }
@@ -152,6 +162,7 @@ mod tests {
                 chapter: "import".into(),
                 step: 3,
             }),
+            seen: Some("1.0.2".into()),
         }
     }
 
@@ -179,7 +190,8 @@ mod tests {
             serde_json::json!({
                 "offer": "accepted",
                 "completed": ["welcome", "profiles"],
-                "position": { "chapter": "import", "step": 3 }
+                "position": { "chapter": "import", "step": 3 },
+                "seen": "1.0.2"
             })
         );
     }
@@ -192,6 +204,7 @@ mod tests {
         let state = Store::open(path).get();
         assert_eq!(state.offer, Offer::Declined);
         assert_eq!(state.completed, Vec::<String>::new());
+        assert_eq!(state.seen, None);
     }
 
     #[test]
@@ -213,6 +226,9 @@ mod tests {
         assert!(matches!(store.set(state), Err(Error::Invalid(_))));
         state = progress();
         state.completed = vec!["x".into(); MAX_CHAPTERS + 1];
+        assert!(store.set(state).is_err());
+        state = progress();
+        state.seen = Some("1".repeat(MAX_VERSION + 1));
         assert!(store.set(state).is_err());
         assert!(!path.exists());
     }

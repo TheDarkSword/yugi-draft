@@ -30,6 +30,11 @@ export interface Step {
   side?: Side;
   /** Puts the guide in a top corner, for steps whose action happens at the bottom. */
   edge?: Edge;
+  /**
+   * The app version that brought this step, to show it among that version's news. It must stand
+   * on its own then: its chapter's and its own `enter` prepare whatever it needs.
+   */
+  since?: string;
 }
 
 export interface Chapter {
@@ -37,6 +42,8 @@ export interface Chapter {
   title: string;
   steps: readonly Step[];
   enter?: (context: StepContext) => void | Promise<void>;
+  /** The app version that brought the whole chapter. */
+  since?: string;
 }
 
 export interface StartOptions {
@@ -125,6 +132,11 @@ export class Tour {
 
   setOffer(offer: Offer): Promise<void> {
     return this.#save({ ...this.#state, offer });
+  }
+
+  /** Remembers that the news up to this app version were offered, whatever the answer. */
+  setSeen(version: string): Promise<void> {
+    return this.#save({ ...this.#state, seen: version });
   }
 
   async reset(): Promise<TutorialState> {

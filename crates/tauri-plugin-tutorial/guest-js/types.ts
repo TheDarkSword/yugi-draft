@@ -9,6 +9,8 @@ export interface TutorialState {
   offer: Offer;
   completed: string[];
   position: Position | null;
+  /** The app version whose new steps were last offered; null until the first answer. */
+  seen: string | null;
 }
 
 export interface TutorialStorage {

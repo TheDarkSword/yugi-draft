@@ -670,6 +670,11 @@
       "restart": "Start over",
       "skip": "Never mind"
     },
+    "news": {
+      "text": "Welcome back, duelist! Yugi-Draft {{version}} brings something new: shall I show you?",
+      "yes": "Yes, show me",
+      "no": "No, thanks"
+    },
     "chapters": {
       "welcome": "Welcome",
       "profiles": "Profiles and banlist",

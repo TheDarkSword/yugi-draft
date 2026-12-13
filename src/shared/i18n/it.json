@@ -670,6 +670,11 @@
       "restart": "Ricomincia",
       "skip": "Lascia perdere"
     },
+    "news": {
+      "text": "Eccoti di nuovo, duellante! Yugi-Draft {{version}} porta delle novità: vuoi che te le mostri?",
+      "yes": "Sì, mostramele",
+      "no": "No, grazie"
+    },
     "chapters": {
       "welcome": "Benvenuto",
       "profiles": "Profili e banlist",

@@ -5,6 +5,7 @@ export const emptyState = (): TutorialState => ({
   offer: "pending",
   completed: [],
   position: null,
+  seen: null,
 });
 
 export const tauriStorage: TutorialStorage = {
