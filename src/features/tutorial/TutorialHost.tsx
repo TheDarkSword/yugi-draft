@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { Preloaded, preloadable } from "../../shared/ui/preloadable";
 import { offerTutorial, useTourView } from "./tour";
 
-const TutorialView = lazy(() => import("./TutorialView"));
+export const TutorialScreen = preloadable(() => import("./TutorialView").then((m) => m.default));
 
-/** Always mounted and tiny: the guide and its overlay load only once a tutorial starts. */
+/** Always mounted and tiny: the guide and its overlay load apart from the program's start. */
 export function TutorialHost() {
   const running = useTourView().status === "running";
   const [used, setUsed] = useState(false);
@@ -15,7 +16,7 @@ export function TutorialHost() {
 
   return used ? (
     <Suspense fallback={null}>
-      <TutorialView />
+      <Preloaded screen={TutorialScreen} />
     </Suspense>
   ) : null;
 }

@@ -1,28 +1,32 @@
-import { lazy, Suspense, useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { AnalysisHeader } from "../features/analysis/AnalysisHeader";
 import { DeckBuilder } from "../features/decks/DeckBuilder";
 import { ProfilesScreen } from "../features/profiles/ProfilesScreen";
 import { SyncBadge } from "../features/sync/SyncBadge";
-import { TutorialHost } from "../features/tutorial/TutorialHost";
+import { TutorialHost, TutorialScreen } from "../features/tutorial/TutorialHost";
 import { useUpdateStore } from "../features/updates/updateStore";
 import type { SyncStatus } from "../shared/bindings/SyncStatus";
 import { usePreferences } from "../shared/preferences";
+import { Preloaded, preloadable } from "../shared/ui/preloadable";
 import { type Route, useAppStore } from "./appStore";
 import styles from "./Shell.module.css";
 
-const AnalysisScreen = lazy(() =>
-  import("../features/analysis/AnalysisScreen").then((m) => ({ default: m.AnalysisScreen })),
+const AnalysisScreen = preloadable(() =>
+  import("../features/analysis/AnalysisScreen").then((m) => m.AnalysisScreen),
 );
-const CollectionScreen = lazy(() =>
-  import("../features/collection/CollectionScreen").then((m) => ({ default: m.CollectionScreen })),
+const CollectionScreen = preloadable(() =>
+  import("../features/collection/CollectionScreen").then((m) => m.CollectionScreen),
 );
-const ImportScreen = lazy(() =>
-  import("../features/import/ImportScreen").then((m) => ({ default: m.ImportScreen })),
+const ImportScreen = preloadable(() =>
+  import("../features/import/ImportScreen").then((m) => m.ImportScreen),
 );
-const SettingsScreen = lazy(() =>
-  import("../features/settings/SettingsScreen").then((m) => ({ default: m.SettingsScreen })),
+const SettingsScreen = preloadable(() =>
+  import("../features/settings/SettingsScreen").then((m) => m.SettingsScreen),
 );
+
+/** The other screens load in the background once the first one is up, so each opens at once. */
+const PRELOAD_MS = 800;
 
 const tabs: Exclude<Route, "import" | "settings" | "analysis">[] = [
   "cards",
@@ -37,6 +41,20 @@ export function Shell({ status }: { status: SyncStatus }) {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      for (const screen of [
+        AnalysisScreen,
+        CollectionScreen,
+        ImportScreen,
+        SettingsScreen,
+        TutorialScreen,
+      ])
+        void screen.preload();
+    }, PRELOAD_MS);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     if (!usePreferences.getState().checkUpdates) return;
@@ -157,15 +175,15 @@ export function Shell({ status }: { status: SyncStatus }) {
       <main key={profile?.id ?? 0} className={styles.main}>
         <Suspense fallback={null}>
           {route === "settings" ? (
-            <SettingsScreen />
+            <Preloaded screen={SettingsScreen} />
           ) : route === "analysis" && hasProfile ? (
-            <AnalysisScreen />
+            <Preloaded screen={AnalysisScreen} />
           ) : route === "profiles" || hasProfile === false ? (
             <ProfilesScreen firstProfile={hasProfile === false} />
           ) : route === "import" ? (
-            <ImportScreen />
+            <Preloaded screen={ImportScreen} />
           ) : route === "collection" ? (
-            <CollectionScreen />
+            <Preloaded screen={CollectionScreen} />
           ) : (
             <DeckBuilder />
           )}
