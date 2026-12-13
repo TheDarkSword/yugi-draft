@@ -5490,7 +5490,7 @@ dependencies = [
 
 [[package]]
 name = "yugi-draft"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "axum",
  "futures-util",
