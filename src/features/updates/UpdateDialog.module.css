@@ -1,0 +1,16 @@
+.lead {
+  margin: 0;
+}
+
+.notes {
+  max-height: 220px;
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--input);
+  color: var(--text-secondary);
+  font-size: 13px;
+  white-space: pre-line;
+}

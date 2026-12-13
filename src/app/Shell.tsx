@@ -5,6 +5,7 @@ import { DeckBuilder } from "../features/decks/DeckBuilder";
 import { ProfilesScreen } from "../features/profiles/ProfilesScreen";
 import { SyncBadge } from "../features/sync/SyncBadge";
 import { TutorialHost, TutorialScreen } from "../features/tutorial/TutorialHost";
+import { UpdateDialog } from "../features/updates/UpdateDialog";
 import { useUpdateStore } from "../features/updates/updateStore";
 import type { SyncStatus } from "../shared/bindings/SyncStatus";
 import { usePreferences } from "../shared/preferences";
@@ -57,17 +58,8 @@ export function Shell({ status }: { status: SyncStatus }) {
   }, []);
 
   useEffect(() => {
-    if (!usePreferences.getState().checkUpdates) return;
-    const updates = useUpdateStore.getState();
-    void updates.check().then((available) => {
-      const { version, install } = useUpdateStore.getState();
-      if (available)
-        showNotice(t("updates.available", { version }), {
-          label: t("updates.install"),
-          run: () => void install(),
-        });
-    });
-  }, [showNotice, t]);
+    if (usePreferences.getState().checkUpdates) void useUpdateStore.getState().offer();
+  }, []);
 
   return (
     <div className={styles.shell}>
@@ -190,6 +182,7 @@ export function Shell({ status }: { status: SyncStatus }) {
         </Suspense>
       </main>
       <TutorialHost />
+      <UpdateDialog />
     </div>
   );
 }

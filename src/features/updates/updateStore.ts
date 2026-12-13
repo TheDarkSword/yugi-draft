@@ -8,9 +8,14 @@ export type UpdateStatus = "idle" | "checking" | "upToDate" | "available" | "ins
 type UpdateState = {
   status: UpdateStatus;
   version: string | null;
+  notes: string | null;
   checkedAt: number | null;
   progress: number | null;
+  /** The dialog that tells about a new version found at startup. */
+  offered: boolean;
   check: () => Promise<boolean>;
+  offer: () => Promise<void>;
+  dismiss: () => void;
   install: () => Promise<void>;
 };
 
@@ -20,8 +25,10 @@ let pending: Update | null = null;
 export const useUpdateStore = create<UpdateState>((set, get) => ({
   status: "idle",
   version: null,
+  notes: null,
   checkedAt: null,
   progress: null,
+  offered: false,
   check: async () => {
     if (get().status === "checking" || get().status === "installing") return false;
     set({ status: "checking" });
@@ -30,6 +37,7 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
       set({
         status: pending ? "available" : "upToDate",
         version: pending?.version ?? null,
+        notes: pending?.body?.trim() || null,
         checkedAt: Date.now(),
       });
       return pending !== null;
@@ -38,9 +46,13 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
       return false;
     }
   },
+  offer: async () => {
+    if (await get().check()) set({ offered: true });
+  },
+  dismiss: () => set({ offered: false }),
   install: async () => {
-    if (!pending) return;
-    set({ status: "installing", progress: 0 });
+    if (!pending || get().status === "installing") return;
+    set({ status: "installing", progress: 0, offered: false });
     await useDeckStore.getState().flush();
     let total = 0;
     let done = 0;
@@ -58,3 +70,10 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
     }
   },
 }));
+
+/** The release notes are written in Italian, then English after a `---` line. */
+export function notesFor(notes: string, language: string): string {
+  const [italian = "", english] = notes.split(/\n-{3,}\n/);
+  const text = (language === "en" && english ? english : italian).trim();
+  return text.replace(/^Yugi-Draft \S+\n+/, "");
+}
