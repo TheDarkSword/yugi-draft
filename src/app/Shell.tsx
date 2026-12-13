@@ -73,7 +73,7 @@ export function Shell({ status }: { status: SyncStatus }) {
             <span>YUGI-DRAFT</span>
           </div>
           {profile && (
-            <span className={styles.profile}>
+            <span className={styles.profile} data-tutorial="profile-current">
               <strong>{profile.name}</strong>
               <span>
                 {t("shell.profileLine", {

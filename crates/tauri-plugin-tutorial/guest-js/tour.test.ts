@@ -136,6 +136,32 @@ describe("Tour", () => {
     expect(running(tour.getView()).step.id).toBe("second");
   });
 
+  it("does a skipped practical step for the user, then moves on once", async () => {
+    let done: (() => void) | undefined;
+    const skip = vi.fn(async () => done?.());
+    const tour = new Tour({ storage: memoryStorage(), advanceDelay: 100 });
+    tour.start([
+      chapter("a", [
+        {
+          id: "create",
+          text: "create",
+          wait: (finish) => {
+            done = finish;
+            return undefined;
+          },
+          skip,
+        },
+        say("second"),
+        say("third"),
+      ]),
+    ]);
+    await settle();
+    await tour.skip();
+    await vi.advanceTimersByTimeAsync(200);
+    expect(skip).toHaveBeenCalledOnce();
+    expect(running(tour.getView()).step.id).toBe("second");
+  });
+
   it("prepares chapters and steps before showing them", async () => {
     const order: string[] = [];
     const tour = new Tour({ storage: memoryStorage() });

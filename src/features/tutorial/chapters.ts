@@ -6,7 +6,7 @@ import { useDeckStore } from "../decks/deckStore";
 import { useSearchStore } from "../search/searchStore";
 import type { ChapterId } from "./chapterIds";
 import { prepare, session } from "./session";
-import { elementReady, whenClick, whenElement, whenStore } from "./waits";
+import { elementReady, press, whenClick, whenElement, whenStore } from "./waits";
 
 const REBORN = 83764718;
 const CARD_NAMES = {
@@ -53,18 +53,22 @@ export function buildChapters({ greeted = false } = {}): Chapter[] {
       { id: "hello", say: greeted ? "ready" : "hello" },
       { id: "idea" },
       { id: "sections", target: at("header") },
-      { id: "sandbox" },
+      { id: "sandbox", enter: () => prepare("profile").then(() => undefined) },
     ]),
     chapter(
       "profiles",
       [
+        { id: "what" },
+        { id: "current", target: at("profile-current") },
         { id: "list", target: at("profiles") },
+        { id: "switch", target: at("profiles") },
         { id: "create", target: at("profile-new") },
         { id: "banlist", target: section("banlist-title") },
         {
           id: "change",
           target: `tr[data-card="${REBORN}"]`,
           wait: whenElement(`tr[data-card="${REBORN}"][data-changed="true"]`),
+          skip: () => press(`tr[data-card="${REBORN}"] button:nth-of-type(2)`),
         },
         { id: "counts", target: `${at("banlist-count")}, tr[data-card="${REBORN}"]` },
         { id: "reset", target: at("banlist-reset") },
@@ -137,6 +141,7 @@ export function buildChapters({ greeted = false } = {}): Chapter[] {
           id: "create",
           target: at("deck-new"),
           wait: whenStore(useDeckStore, (state) => state.deckId !== null),
+          skip: () => useDeckStore.getState().create(t("tutorial.sandbox.deck")),
         },
         { id: "search", target: at("search") },
         { id: "filters", target: at("search-tools") },
@@ -178,6 +183,7 @@ export function buildChapters({ greeted = false } = {}): Chapter[] {
           id: "open",
           target: at("deck-hand"),
           wait: whenStore(useAppStore, (state) => state.route === "analysis"),
+          skip: go("analysis"),
         },
         { id: "hand", target: section("hand-title") },
         { id: "shuffle", target: at("hand-shuffle"), wait: whenClick(at("hand-shuffle")) },
@@ -200,7 +206,10 @@ export function buildChapters({ greeted = false } = {}): Chapter[] {
         { id: "backups", target: section("settings-backups") },
         { id: "tutorial", target: section("settings-tutorial") },
       ],
-      go("settings"),
+      async () => {
+        await prepare("profile");
+        go("settings")();
+      },
     ),
   ];
 }

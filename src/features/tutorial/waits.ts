@@ -36,6 +36,9 @@ export const whenClick =
     return () => document.removeEventListener("click", listener, true);
   };
 
+/** Presses a control for the user, the way a click would. */
+export const press = (selector: string) => document.querySelector<HTMLElement>(selector)?.click();
+
 /** Resolves once the element is on screen, or after a while anyway so the tour never hangs. */
 export function elementReady(selector: string, timeout = 4000): Promise<void> {
   if (document.querySelector(selector)) return Promise.resolve();

@@ -128,6 +128,114 @@ describe("TutorialOverlay", () => {
     document.getElementById("zone")?.remove();
   });
 
+  it("travels to the other corner and starts speaking once there", async () => {
+    const animate = vi.fn(() => {
+      const finished = new Promise<void>((resolve) => setTimeout(resolve, 650));
+      return { finished, cancel: vi.fn() } as unknown as Animation;
+    });
+    Object.defineProperty(HTMLElement.prototype, "animate", { value: animate, configurable: true });
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      const left = this.closest("[data-side='end']") ? 800 : 20;
+      return { x: left, y: 400, left, top: 400, width: 100, height: 100 } as DOMRect;
+    });
+    const { tour } = setup();
+    act(() =>
+      tour.start([
+        {
+          id: "a",
+          title: "A",
+          steps: [
+            { id: "one", text: "Hi." },
+            { id: "two", text: "A long sentence that keeps the guide talking.", side: "end" },
+          ],
+        },
+      ]),
+    );
+    await act(() => vi.advanceTimersByTimeAsync(200));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    const stage = () => document.querySelector("[data-side]");
+    const typed = () => {
+      const all = screen.getByLabelText("Vael").querySelector("p > span[aria-hidden]");
+      const hidden = all?.querySelector("[class*='unshown']")?.textContent ?? "";
+      return (all?.textContent ?? "").slice(0, -hidden.length || undefined);
+    };
+
+    expect(stage()?.getAttribute("data-side")).toBe("end");
+    expect(stage()?.getAttribute("data-moving")).not.toBeNull();
+    expect(animate).toHaveBeenCalledTimes(2);
+    const [trip, fade] = animate.mock.calls.map((call) => (call as unknown[][])[0] ?? []);
+    expect(trip?.[0]).toEqual({ offset: 0, transform: "translate(-780px, 0px)" });
+    expect(trip?.at(-1)).toEqual({ offset: 1, transform: "translate(0px, 0px)" });
+    expect(fade).toEqual([
+      { transform: "translate(-780px, 0px)", opacity: 1 },
+      { transform: "translate(-780px, 0px)", opacity: 0 },
+    ]);
+    expect(stage()?.getAttribute("data-heading")).toBe("right");
+    await act(() => vi.advanceTimersByTimeAsync(600));
+    expect(typed()).toBe("");
+    await act(() => vi.advanceTimersByTimeAsync(60));
+    expect(stage()?.getAttribute("data-moving")).toBeNull();
+    expect(stage()?.getAttribute("data-heading")).toBeNull();
+    await act(() => vi.advanceTimersByTimeAsync(300));
+    expect(typed().length).toBeGreaterThan(0);
+    expect(typed().length).toBeLessThan(46);
+    Reflect.deleteProperty(HTMLElement.prototype, "animate");
+  });
+
+  it("waits for the new highlights and travels once, straight to the right corner", async () => {
+    const animate = vi.fn(
+      () =>
+        ({ finished: new Promise<void>(() => undefined), cancel: vi.fn() }) as unknown as Animation,
+    );
+    Object.defineProperty(HTMLElement.prototype, "animate", { value: animate, configurable: true });
+    document.body.insertAdjacentHTML("beforeend", '<div id="left"></div><div id="right"></div>');
+    const box = (x: number, y: number, width: number, height: number) =>
+      ({ x, y, left: x, top: y, width, height, right: x + width, bottom: y + height }) as DOMRect;
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      if (this.id === "left") return box(0, 0, 400, 300);
+      if (this.id === "right") return box(624, 0, 400, 300);
+      const end = this.closest("[data-side='end']") !== null;
+      const top = this.closest("[data-edge='top']") !== null;
+      return box(end ? 800 : 20, top ? 20 : 500, 100, 100);
+    });
+    const { tour } = setup();
+    act(() =>
+      tour.start([
+        {
+          id: "a",
+          title: "A",
+          steps: [
+            { id: "one", text: "Top left.", target: "#left" },
+            { id: "two", text: "Top right.", target: "#right", edge: "top" },
+          ],
+        },
+      ]),
+    );
+    await act(() => vi.advanceTimersByTimeAsync(400));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    await act(() => vi.advanceTimersByTimeAsync(100));
+
+    const trips = animate.mock.calls.filter((call) => ((call as unknown[][])[0]?.length ?? 0) > 2);
+    expect(trips).toHaveLength(1);
+    expect((trips[0] as unknown[][])[0]?.[0]).toEqual({
+      offset: 0,
+      transform: "translate(0px, 480px)",
+    });
+    const stage = document.querySelector("[data-side]");
+    expect([stage?.getAttribute("data-side"), stage?.getAttribute("data-edge")]).toEqual([
+      "start",
+      "top",
+    ]);
+    document.getElementById("left")?.remove();
+    document.getElementById("right")?.remove();
+    Reflect.deleteProperty(HTMLElement.prototype, "animate");
+  });
+
   it("leaves the screen when the tour ends", async () => {
     const { tour } = setup();
     act(() => tour.start([{ id: "a", title: "A", steps: [{ id: "one", text: "Bye" }] }]));

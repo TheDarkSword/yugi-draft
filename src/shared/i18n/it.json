@@ -682,12 +682,15 @@
         "hello": "Salve, duellante! Sono Vael, guardiano dei duelli. Ti guiderò in Yugi-Draft, una sezione alla volta.",
         "ready": "Perfetto, cominciamo! Ti guiderò in Yugi-Draft, una sezione alla volta.",
         "idea": "L'idea è semplice: apri i box sul simulatore di YGOPRODeck, li importi qui e costruisci i deck solo con le carte che hai trovato. Poi li esporti per MDPro3.",
-        "sections": "Lassù ci sono le sezioni: **Deck builder**, **Collezione e storico** e **Profili e banlist**. A destra trovi **Importa box** e le impostazioni.",
+        "sections": "Lassù ci sono le sezioni: **Deck builder**, **Collezione e storico** e **Profili e banlist**. A destra trovi **Importa box** e l'ingranaggio delle **Impostazioni**.",
         "sandbox": "Per non toccare i tuoi dati useremo un profilo di prova, con un box vetrina che ho portato io. Alla fine lo cancello e tutto torna com'era."
       },
       "profiles": {
-        "list": "Ogni Progression Series ha il suo profilo, con collezione, deck e banlist separati. Quello in uso è il profilo di prova che ho appena creato.",
-        "create": "Qui ne crei uno nuovo: gli dai un nome e scegli la banlist di partenza. Edison e Goat partono da quella ufficiale di quel periodo, Unlimited non ha limiti.",
+        "what": "Prima di tutto i profili. Un profilo è una Progression Series: collezione, storico degli import, deck e banlist tutti suoi. Ogni serie ha il suo e non si mescola con le altre.",
+        "current": "Il profilo in uso è sempre scritto qui in alto, con l'episodio a cui sei arrivato e le carte che hai. Ora è quello di prova.",
+        "list": "Qui ci sono tutti i tuoi profili, con banlist, episodio, carte e deck di ognuno. Quello attivo ha l'etichetta **In uso**.",
+        "switch": "Per passare a un'altra serie premi **Apri** sulla sua riga: collezione, deck e banlist diventano subito quelli di quel profilo. **Rinomina** e **Archivia** servono a tenerli in ordine.",
+        "create": "Qui ne crei uno nuovo: un nome, la banlist di partenza e **Crea profilo**. Edison e Goat partono da quella ufficiale del periodo, Unlimited non ha limiti. Il nuovo profilo diventa subito quello in uso.",
         "banlist": "Questa è la banlist del profilo, copiata dal modello scelto. Vale solo qui: puoi cambiarla senza toccare gli altri profili.",
         "change": "Proviamo! {{reborn}} è proibito: rendilo limitato scegliendo **1** nella sua riga.",
         "counts": "I contatori si aggiornano subito, e accanto a ogni carta modificata vedi com'era nel modello.",
@@ -711,7 +714,7 @@
       },
       "deck": {
         "create": "È il momento di costruire! Premi **Nuovo deck** e dagli un nome.",
-        "search": "A destra c'è la pool: le carte che possiedi in questo profilo. Cerca per nome, o anche nel testo attivandolo dai filtri; con **Mostra tutto il formato** vedi anche quelle che ti mancano.",
+        "search": "A destra c'è la pool: le carte che possiedi in questo profilo. Cerca per nome, o anche nel testo attivandolo dai **Filtri**; con **Mostra tutto il formato** vedi anche quelle che ti mancano.",
         "filters": "I **Filtri** restringono per tipo, attributo, livello, rarità e altro; l'ordinamento decide in che ordine vedi le carte.",
         "add": "Fai doppio clic su una carta nella pool, oppure trascinala nel deck: ci entra subito.",
         "fusion": "Le Fusion vanno da sole nell'Extra Deck. Ho cercato {{fusion}} per te: fai doppio clic sulla carta, o trascinala nel deck.",

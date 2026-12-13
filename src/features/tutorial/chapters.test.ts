@@ -1,6 +1,11 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { clearMocks } from "@tauri-apps/api/mocks";
+import type { StepContext } from "tauri-plugin-tutorial";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { useAppStore } from "../../app/appStore";
 import { i18n } from "../../shared/i18n";
 import { usePreferences } from "../../shared/preferences";
+import { mockBackend, overview, profile } from "../../test/backend";
+import { useDeckStore } from "../decks/deckStore";
 import { CHAPTERS } from "./chapterIds";
 import { buildChapters } from "./chapters";
 
@@ -56,6 +61,54 @@ describe("tutorial chapters", () => {
     const change = profiles?.steps.find((step) => step.id === "change");
     expect(change?.text).toContain("Monster Reborn");
     expect(change?.text).toContain("Proviamo!");
+  });
+
+  it("does the practical steps the next ones rely on when they are skipped", async () => {
+    const step = (chapter: string, id: string) =>
+      buildChapters()
+        .find((candidate) => candidate.id === chapter)
+        ?.steps.find((candidate) => candidate.id === id);
+    const context = {} as StepContext;
+
+    const create = vi.spyOn(useDeckStore.getState(), "create").mockResolvedValue();
+    await step("deck", "create")?.skip?.(context);
+    expect(create).toHaveBeenCalledWith("Deck di Vael");
+
+    await step("analysis", "open")?.skip?.(context);
+    expect(useAppStore.getState().route).toBe("analysis");
+
+    document.body.innerHTML =
+      '<table><tr data-card="83764718"><td><button>0</button><button>1</button></td></tr></table>';
+    const limited = vi.fn();
+    document.querySelectorAll("button")[1]?.addEventListener("click", limited);
+    await step("profiles", "change")?.skip?.(context);
+    expect(limited).toHaveBeenCalledOnce();
+    document.body.innerHTML = "";
+  });
+
+  it.each([
+    ["welcome", "profile"],
+    ["profiles", "profile"],
+    ["import", "profile"],
+    ["collection", "collection"],
+    ["deck", "collection"],
+    ["analysis", "deck"],
+    ["settings", "profile"],
+  ])("prepares on its own what %s needs in the practice profile", async (id, stage) => {
+    const calls = mockBackend({
+      tutorial_sandbox: () => ({ profileId: 2, deckId: null, showcase: "/tutorial/draft.ydk" }),
+      profiles_list: () => [profile],
+      collection_overview: () => overview,
+      decks_list: () => [],
+    });
+    const chapter = buildChapters().find((candidate) => candidate.id === id);
+    const context = {} as StepContext;
+    await chapter?.enter?.(context);
+    for (const step of chapter?.steps ?? []) if (step.id === "sandbox") await step.enter?.(context);
+    expect(
+      calls.filter((call) => call.cmd === "tutorial_sandbox").map((call) => call.args.until),
+    ).toEqual([stage]);
+    clearMocks();
   });
 
   it("points every highlight at an element the program renders", () => {

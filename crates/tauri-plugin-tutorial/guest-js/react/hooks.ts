@@ -82,22 +82,29 @@ const outsideOverlay = (record: MutationRecord) => {
   return !node?.closest("[data-tutorial-overlay]");
 };
 
+export interface Measured {
+  /** The target these boxes belong to: until it is the current one, they are not measured yet. */
+  target: Target | undefined;
+  rects: Rect[];
+}
+
 /**
- * The boxes of every element the target matches. They are measured again, frame by frame for a
- * moment, whenever the page changes, scrolls or resizes, and once a second anyway, so the
- * highlights follow the page without keeping the browser busy while nothing moves. An element
- * hidden off screen or in the bottom band where the guide stands is scrolled into view first.
+ * The boxes of every element the target matches, measured before the first frame that shows them.
+ * They are measured again, frame by frame for a moment, whenever the page changes, scrolls or
+ * resizes, and once a second anyway, so the highlights follow the page without keeping the browser
+ * busy while nothing moves. An element hidden off screen or in the bottom band where the guide
+ * stands is scrolled into view first.
  */
-export function useTargetRects(target: Target | undefined, bottomBand = 0): Rect[] {
-  const [found, setFound] = useState<Rect[]>(NONE);
-  useEffect(() => {
+export function useTargetRects(target: Target | undefined, bottomBand = 0): Measured {
+  const [found, setFound] = useState<Measured>({ target: undefined, rects: NONE });
+  useLayoutEffect(() => {
     if (!target) {
-      setFound(NONE);
+      setFound({ target: undefined, rects: NONE });
       return;
     }
     let frame = 0;
     let until = 0;
-    let last: Rect[] = NONE;
+    let last: Rect[] | null = null;
     let scrolled = false;
     const measure = () => {
       const elements = resolve(target);
@@ -115,9 +122,9 @@ export function useTargetRects(target: Target | undefined, bottomBand = 0): Rect
         scrolled = true;
       }
       const next = rects(elements);
-      if (!sameRects(next, last)) {
+      if (last === null ? next.length > 0 : !sameRects(next, last)) {
         last = next;
-        setFound(next);
+        setFound({ target, rects: next });
       }
     };
     const follow = () => {
@@ -155,8 +162,16 @@ export interface Typewriter {
   complete: () => void;
 }
 
-/** Reveals `text` letter by letter, briefly holding after punctuation that ends a phrase. */
-export function useTypewriter(text: string, enabled: boolean, options: TypingOptions): Typewriter {
+/**
+ * Reveals `text` letter by letter, briefly holding after punctuation that ends a phrase. While
+ * `hold` is set it waits at the first letter, already laid out, for the guide to be in place.
+ */
+export function useTypewriter(
+  text: string,
+  enabled: boolean,
+  options: TypingOptions,
+  hold = false,
+): Typewriter {
   const [shown, setShown] = useState(enabled ? 0 : text.length);
   const [paused, setPaused] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -171,6 +186,7 @@ export function useTypewriter(text: string, enabled: boolean, options: TypingOpt
       return;
     }
     setShown(0);
+    if (hold) return;
     let count = 0;
     const tick = () => {
       count += 1;
@@ -185,7 +201,7 @@ export function useTypewriter(text: string, enabled: boolean, options: TypingOpt
     };
     timer.current = setTimeout(tick, settings.current.step);
     return () => clearTimeout(timer.current);
-  }, [text, enabled]);
+  }, [text, enabled, hold]);
 
   const complete = useCallback(() => {
     clearTimeout(timer.current);

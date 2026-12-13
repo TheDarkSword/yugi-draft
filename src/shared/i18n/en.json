@@ -682,12 +682,15 @@
         "hello": "Greetings, duelist! I'm Vael, guardian of duels. I'll guide you through Yugi-Draft, one section at a time.",
         "ready": "Great, let's begin! I'll guide you through Yugi-Draft, one section at a time.",
         "idea": "The idea is simple: you open boxes on the YGOPRODeck pack simulator, import them here and build decks only from the cards you found. Then you export them for MDPro3.",
-        "sections": "Up there are the sections: **Deck builder**, **Collection and history** and **Profiles and banlist**. On the right you'll find **Import box** and the settings.",
+        "sections": "Up there are the sections: **Deck builder**, **Collection and history** and **Profiles and banlist**. On the right you'll find **Import box** and the **Settings** gear.",
         "sandbox": "To keep your data untouched we'll use a practice profile, with a showcase box I brought along. At the end I delete it and everything is as before."
       },
       "profiles": {
-        "list": "Each Progression Series has its own profile, with its own collection, decks and banlist. The one in use is the practice profile I just created.",
-        "create": "Here you create a new one: give it a name and pick the starting banlist. Edison and Goat start from the official one of that time, Unlimited has no limits.",
+        "what": "First of all, profiles. A profile is a Progression Series: its own collection, import history, decks and banlist. Each series has its own and never mixes with the others.",
+        "current": "The profile in use is always shown up here, with the episode you've reached and the cards you own. Right now it's the practice one.",
+        "list": "Here are all your profiles, each with its banlist, episode, cards and decks. The active one is marked **In use**.",
+        "switch": "To switch to another series press **Open** on its row: collection, decks and banlist instantly become that profile's. **Rename** and **Archive** keep them tidy.",
+        "create": "Here you create a new one: a name, the starting banlist and **Create profile**. Edison and Goat start from the official one of that time, Unlimited has no limits. The new profile becomes the one in use.",
         "banlist": "This is the profile's banlist, copied from the chosen template. It only applies here: you can change it without touching other profiles.",
         "change": "Let's try! {{reborn}} is forbidden: make it limited by choosing **1** in its row.",
         "counts": "The counters update right away, and next to each changed card you see how it was in the template.",
@@ -711,7 +714,7 @@
       },
       "deck": {
         "create": "Time to build! Press **New deck** and give it a name.",
-        "search": "On the right is the pool: the cards you own in this profile. Search by name, or in the card text too by turning it on in the filters; with **Show the whole format** you also see the ones you're missing.",
+        "search": "On the right is the pool: the cards you own in this profile. Search by name, or in the card text too by turning it on in the **Filters**; with **Show the whole format** you also see the ones you're missing.",
         "filters": "**Filters** narrow by type, attribute, level, rarity and more; the sort decides the order of the cards.",
         "add": "Double-click a card in the pool, or drag it into the deck: it goes straight in.",
         "fusion": "Fusions go to the Extra Deck by themselves. I searched {{fusion}} for you: double-click the card, or drag it into the deck.",

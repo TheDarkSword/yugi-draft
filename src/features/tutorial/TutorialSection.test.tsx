@@ -21,6 +21,8 @@ it("lists the chapters, marks the finished ones and starts one on its own", asyn
     }),
     profiles_list: () => [profile],
     collection_overview: () => overview,
+    tutorial_sandbox: () => ({ profileId: 2, deckId: null, showcase: "/data/tutorial/draft.ydk" }),
+    decks_list: () => [],
   });
   render(<TutorialSection />);
 

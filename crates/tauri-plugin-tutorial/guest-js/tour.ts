@@ -21,6 +21,8 @@ export interface Step {
   enter?: (context: StepContext) => void | Promise<void>;
   /** A practical step: call `done` once the user did what was asked. May return a cleanup. */
   wait?: (done: () => void, context: StepContext) => undefined | (() => void);
+  /** When a practical step is skipped, does for the user what the next steps rely on. */
+  skip?: (context: StepContext) => void | Promise<void>;
   /** Replaces the forward button, for questions and for steps the guide carries out itself. */
   actions?: readonly StepAction[];
   /** Off for questions whose answers already include leaving. */
@@ -143,6 +145,22 @@ export class Tour {
 
   exit(): void {
     this.#end(false);
+  }
+
+  /** Leaves a practical step without doing it: its `skip` runs first, then the tour moves on. */
+  async skip(): Promise<void> {
+    const view = this.#view;
+    const controller = this.#controller;
+    if (view.status !== "running" || !view.ready || !controller) return;
+    const token = ++this.#token;
+    this.#dispose?.();
+    this.#dispose = undefined;
+    try {
+      await view.step.skip?.({ signal: controller.signal, tour: this });
+    } catch (error) {
+      this.#options.onError?.(error);
+    }
+    if (token === this.#token) this.#advance();
   }
 
   async act(action: StepAction): Promise<void> {
