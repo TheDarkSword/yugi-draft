@@ -19,6 +19,10 @@ pub fn open(path: &Path) -> rusqlite::Result<Connection> {
     Ok(conn)
 }
 
+/// Brings the file up to date whatever version it was left at: `user_version` counts the
+/// migrations already applied, and every missing one runs in order, each on top of the previous
+/// one, in a single transaction. A file from a version that skipped releases catches up on all of
+/// them; a failure leaves it untouched. Released migrations are never edited, only appended.
 pub fn migrate(conn: &mut Connection, migrations: &[&str]) -> Result<(), MigrationError> {
     let supported = i64::try_from(migrations.len()).expect("migration count fits in i64");
     let found: i64 = conn.pragma_query_value(None, "user_version", |row| row.get(0))?;
@@ -55,6 +59,46 @@ mod tests {
             .pragma_query_value(None, "user_version", |r| r.get(0))
             .unwrap();
         assert_eq!(version, 2);
+    }
+
+    #[test]
+    fn catches_up_on_every_skipped_version_in_order() {
+        const RELEASES: &[&str] = &[
+            "CREATE TABLE a(id INTEGER PRIMARY KEY);",
+            "ALTER TABLE a ADD COLUMN name TEXT;",
+            "UPDATE a SET name = 'kept'; ALTER TABLE a ADD COLUMN size INTEGER NOT NULL DEFAULT 0;",
+        ];
+        let mut conn = Connection::open_in_memory().unwrap();
+        migrate(&mut conn, &RELEASES[..1]).unwrap();
+        conn.execute("INSERT INTO a(id) VALUES (1)", []).unwrap();
+        migrate(&mut conn, RELEASES).unwrap();
+        let row: (String, i64) = conn
+            .query_row("SELECT name, size FROM a", [], |r| {
+                Ok((r.get(0)?, r.get(1)?))
+            })
+            .unwrap();
+        assert_eq!(row, ("kept".to_owned(), 0));
+        let version: i64 = conn
+            .pragma_query_value(None, "user_version", |r| r.get(0))
+            .unwrap();
+        assert_eq!(version, 3);
+    }
+
+    #[test]
+    fn leaves_the_file_untouched_when_a_migration_fails() {
+        const RELEASES: &[&str] = &[
+            "CREATE TABLE a(id INTEGER PRIMARY KEY);",
+            "ALTER TABLE a ADD COLUMN name TEXT;",
+            "ALTER TABLE missing ADD COLUMN size INTEGER;",
+        ];
+        let mut conn = Connection::open_in_memory().unwrap();
+        migrate(&mut conn, &RELEASES[..1]).unwrap();
+        assert!(migrate(&mut conn, RELEASES).is_err());
+        let version: i64 = conn
+            .pragma_query_value(None, "user_version", |r| r.get(0))
+            .unwrap();
+        assert_eq!(version, 1);
+        assert!(conn.prepare("SELECT name FROM a").is_err());
     }
 
     #[test]
