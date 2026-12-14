@@ -31,6 +31,7 @@ struct Entry {
     id: u32,
     duel_code: u32,
     category: Category,
+    kind: u8,
     flags: u16,
     attribute: Option<String>,
     race: Option<String>,
@@ -73,6 +74,7 @@ impl Index {
                     id: card.id,
                     duel_code: catalog.duel_code(card.id),
                     category,
+                    kind: card.kind_order(),
                     flags: flags(card, category),
                     attribute: card.attribute.clone(),
                     race: card.race.clone(),
@@ -270,9 +272,10 @@ fn compare(
     };
     let primary = match query.sort {
         SortKey::Default => direct(
-            category_rank(a.category)
-                .cmp(&category_rank(b.category))
-                .then(b.level.cmp(&a.level)),
+            a.kind
+                .cmp(&b.kind)
+                .then(b.level.cmp(&a.level))
+                .then(b.atk.cmp(&a.atk)),
         ),
         SortKey::Name => direct(by_name),
         SortKey::Atk => optional(a.atk.map(i64::from), b.atk.map(i64::from)),
@@ -292,14 +295,6 @@ fn sort_name(entry: &Entry, language: Language) -> &str {
     match language {
         Language::It => &entry.name_it,
         Language::En => &entry.name_en,
-    }
-}
-
-fn category_rank(category: Category) -> u8 {
-    match category {
-        Category::Monster => 0,
-        Category::Spell => 1,
-        Category::Trap => 2,
     }
 }
 
@@ -457,10 +452,10 @@ mod tests {
     }
 
     #[test]
-    fn default_order_is_monsters_by_level_then_spells_and_skips_tokens() {
+    fn default_order_groups_by_kind_then_level_and_skips_tokens() {
         let result = index().run(&Query::default(), &owned_all());
         let order: Vec<u32> = result.hits.iter().map(|h| h.id).collect();
-        assert_eq!(order, [3, 1, 5, 4, 2, 9, 6, 7]);
+        assert_eq!(order, [1, 5, 9, 4, 2, 3, 6, 7]);
     }
 
     #[test]
@@ -495,7 +490,7 @@ mod tests {
             },
             ..Query::default()
         };
-        assert_eq!(ids(&index, &normal_or_synchro, &ctx), [3, 1]);
+        assert_eq!(ids(&index, &normal_or_synchro, &ctx), [1, 3]);
         let quick = Query {
             spell_trap_types: vec!["Quick-Play".into()],
             ..Query::default()

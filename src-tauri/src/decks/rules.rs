@@ -28,7 +28,10 @@ pub struct DeckCard {
     pub frame_type: String,
     pub rarity: Option<Rarity>,
     pub category: Category,
+    /// Where the card's kind falls in the deck order; lower comes first.
+    pub kind_order: u8,
     pub level: Option<u8>,
+    pub atk: Option<i32>,
     pub attribute: Option<String>,
     /// Monster type, or Spell/Trap kind (`Quick-Play`, `Counter`, …).
     pub race: Option<String>,
@@ -118,7 +121,9 @@ impl<'a> Rules<'a> {
             frame_type: card.frame_type.clone(),
             rarity: card.md_rarity,
             category: category(card)?,
+            kind_order: card.kind_order(),
             level: card.level.or(card.link_val),
+            atk: card.atk,
             attribute: card.attribute.clone(),
             race: card.race.clone(),
             duel_code: rule.duel_code,

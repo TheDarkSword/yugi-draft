@@ -22,7 +22,9 @@ const deckCard = (id: number, extra: Partial<DeckCard> = {}): DeckCard => ({
   frameType: "normal",
   rarity: "N",
   category: "monster",
+  kindOrder: 0,
   level: 4,
+  atk: 1000,
   attribute: "LIGHT",
   race: "Dragon",
   duelCode: id,
@@ -73,18 +75,22 @@ describe("whyNot", () => {
   });
 });
 
-it("sorts monsters by level, then spells and traps, then by name", () => {
+it("sorts by kind, then by level and ATK from the highest, then by name", () => {
   const cards = index(
-    deckCard(1, { level: 4, nameIt: "Zeta" }),
-    deckCard(2, { level: 8 }),
-    deckCard(3, { category: "trap", level: null }),
-    deckCard(4, { category: "spell", level: null }),
-    deckCard(5, { level: 4, nameIt: "Àlfa" }),
-    deckCard(6, { extraDeck: true, frameType: "xyz", level: 4 }),
-    deckCard(7, { extraDeck: true, frameType: "fusion", level: 6 }),
+    deckCard(1, { kindOrder: 1, level: 4, atk: 1800, nameIt: "Zeta" }),
+    deckCard(2, { kindOrder: 1, level: 8 }),
+    deckCard(3, { category: "trap", kindOrder: 40, level: null, atk: null }),
+    deckCard(4, { category: "spell", kindOrder: 31, level: null, atk: null }),
+    deckCard(5, { kindOrder: 1, level: 4, atk: 1800, nameIt: "Àlfa" }),
+    deckCard(6, { kindOrder: 0, level: 3 }),
+    deckCard(7, { kindOrder: 1, level: 4, atk: 1900 }),
+    deckCard(8, { category: "spell", kindOrder: 30, level: null, atk: null }),
+    deckCard(9, { extraDeck: true, kindOrder: 5, level: 4 }),
+    deckCard(10, { extraDeck: true, kindOrder: 2, level: 6 }),
+    deckCard(11, { extraDeck: true, kindOrder: 20, level: 2 }),
   );
-  expect(sortIds([1, 3, 4, 2, 5], cards, "it")).toEqual([2, 5, 1, 4, 3]);
-  expect(sortIds([6, 7], cards, "it")).toEqual([7, 6]);
+  expect(sortIds([1, 3, 4, 2, 5, 6, 7, 8], cards, "it")).toEqual([6, 2, 7, 5, 1, 8, 4, 3]);
+  expect(sortIds([11, 9, 10], cards, "it")).toEqual([10, 9, 11]);
 });
 
 it("adds sorted, removes one slot and finds the last copy", () => {

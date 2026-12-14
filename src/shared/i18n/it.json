@@ -318,7 +318,8 @@
     "treatedAs": "Il nome di questa carta è sempre considerato «{{name}}»: conta insieme a quella per le copie e la banlist.",
     "notExportable": "Questa carta non esiste in MDPro3: non potrà essere esportata in un deck.",
     "label": "Dettaglio della carta",
-    "empty": "Seleziona una carta per vederne i dettagli."
+    "empty": "Seleziona una carta per vederne i dettagli.",
+    "enlarge": "Mostra «{{name}}» in grande"
   },
   "viewer": {
     "label": "Carta in grande",
@@ -743,7 +744,9 @@
         "create": "È il momento di costruire! Premi **Nuovo deck** e dagli un nome.",
         "search": "A destra c'è la pool: le carte che possiedi in questo profilo. Cerca per nome, o anche nel testo attivandolo dai **Filtri**; con **Mostra tutto il formato** vedi anche quelle che ti mancano.",
         "filters": "I **Filtri** restringono per tipo, attributo, livello, rarità e altro; l'ordinamento decide in che ordine vedi le carte.",
+        "order": "L'ordinamento **Predefinito** è come in MDPro3: prima i mostri divisi per tipo (Normali, Effetto, Fusione, Rituali, Synchro, Xyz, Pendulum, Link), poi magie e trappole per icona. Il deck si ordina allo stesso modo.",
         "add": "Fai clic destro su una carta della pool per aggiungerla al deck, una copia per clic, oppure trascinala. Il clic sinistro invece la mostra qui a sinistra.",
+        "zoom": "Qui a sinistra c'è la carta selezionata: clicca la sua immagine per vederla in grande, come nella collezione. Con le frecce passi alle altre carte della pool, o della parte del deck da cui l'hai presa.",
         "fusion": "Le Fusion vanno da sole nell'Extra Deck. Ho cercato {{fusion}} per te: fai clic destro sulla carta, o trascinala nel deck.",
         "side": "Per mandare una carta nel Side Deck trascinala lì, oppure selezionala e premi S: dal Main o dall'Extra va nel Side, dal Side torna indietro. Provalo!",
         "drag": "Sulle carte del deck il clic destro toglie una copia. Puoi anche trascinarle tra Main, Extra e Side, o fuori dal deck per toglierle.",

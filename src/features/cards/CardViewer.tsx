@@ -62,6 +62,7 @@ export function CardViewer() {
         event.preventDefault();
         close();
       }}
+      onClose={close}
       onKeyDown={onKeyDown}
       onClick={onClick}
     >

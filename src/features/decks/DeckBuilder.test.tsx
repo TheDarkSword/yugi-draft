@@ -5,6 +5,7 @@ import type { DeckCard } from "../../shared/bindings/DeckCard";
 import type { DeckView } from "../../shared/bindings/DeckView";
 import type { OwnedCard } from "../../shared/bindings/OwnedCard";
 import { type Call, mockBackend } from "../../test/backend";
+import { useCardViewer } from "../cards/viewerStore";
 import { useSearchStore } from "../search/searchStore";
 import { DeckBuilder } from "./DeckBuilder";
 import { emptySections } from "./deckRules";
@@ -17,7 +18,9 @@ const deckCard = (id: number, extra: Partial<DeckCard> = {}): DeckCard => ({
   frameType: "normal",
   rarity: "N",
   category: "monster",
+  kindOrder: 0,
   level: 4,
+  atk: 1000,
   attribute: "LIGHT",
   race: "Dragon",
   duelCode: id,
@@ -99,6 +102,7 @@ afterEach(() => {
   cleanup();
   clearMocks();
   useSearchStore.setState({ selected: null });
+  useCardViewer.getState().close();
   useDeckStore.setState({
     deckId: null,
     list: null,
@@ -129,6 +133,14 @@ it("adds the selected card from the detail panel and saves the deck", async () =
   fireEvent.click(add);
   await waitFor(() => expect(saves()).toHaveLength(1));
   expect(saves()[0]?.args.sections).toEqual({ main: [1, 1, 2, 3], extra: [], side: [] });
+});
+
+it("shows the picked card large among the cards of its deck section", async () => {
+  render(<DeckBuilder />);
+  await screen.findByText("Main sotto le 40 carte");
+  act(() => useSearchStore.getState().select(2, "main"));
+  fireEvent.click(await screen.findByRole("button", { name: "Mostra «Carta 2» in grande" }));
+  expect(useCardViewer.getState().viewing).toEqual({ ids: [1, 2], index: 1 });
 });
 
 it("removes a copy with a right click, as in MDPro3, and brings it back with Ctrl+Z", async () => {

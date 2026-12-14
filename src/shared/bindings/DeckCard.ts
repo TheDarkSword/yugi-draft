@@ -5,7 +5,11 @@ import type { Rarity } from "./Rarity";
 /**
  * A card as the deck builder sees it for the active profile.
  */
-export type DeckCard = { id: number, nameIt: string | null, nameEn: string, frameType: string, rarity: Rarity | null, category: Category, level: number | null, attribute: string | null, 
+export type DeckCard = { id: number, nameIt: string | null, nameEn: string, frameType: string, rarity: Rarity | null, category: Category, 
+/**
+ * Where the card's kind falls in the deck order; lower comes first.
+ */
+kindOrder: number, level: number | null, atk: number | null, attribute: string | null, 
 /**
  * Monster type, or Spell/Trap kind (`Quick-Play`, `Counter`, …).
  */

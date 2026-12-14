@@ -68,19 +68,7 @@ export function whyNot(
   return null;
 }
 
-const extraFrames = ["fusion", "synchro", "xyz", "link"];
-
-function kindRank(card: DeckCard): number {
-  if (card.category === "spell") return 2;
-  if (card.category === "trap") return 3;
-  return card.extraDeck ? 1 : 0;
-}
-
-function frameRank(card: DeckCard): number {
-  return extraFrames.indexOf(card.frameType.replace("_pendulum", ""));
-}
-
-/** Monsters by level, then Spells, then Traps; Extra Deck monsters by summoning type first. */
+/** The pool's default order: by kind, then highest Level and ATK first, then by name. */
 export function sortIds(ids: number[], cards: Cards, language: string): number[] {
   const collator = new Intl.Collator(language === "en" ? "en" : "it", { sensitivity: "base" });
   return [...ids].sort((a, b) => {
@@ -88,9 +76,9 @@ export function sortIds(ids: number[], cards: Cards, language: string): number[]
     const y = cards[b];
     if (!x || !y) return (x ? -1 : 0) + (y ? 1 : 0) || a - b;
     return (
-      kindRank(x) - kindRank(y) ||
-      frameRank(x) - frameRank(y) ||
-      (y.level ?? 0) - (x.level ?? 0) ||
+      x.kindOrder - y.kindOrder ||
+      (y.level ?? -1) - (x.level ?? -1) ||
+      (y.atk ?? -1) - (x.atk ?? -1) ||
       collator.compare(cardName(x, language), cardName(y, language)) ||
       a - b
     );

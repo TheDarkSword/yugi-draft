@@ -2,17 +2,29 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { commands } from "../../shared/api/commands";
 import type { OwnedCard } from "../../shared/bindings/OwnedCard";
+import type { Section } from "../../shared/bindings/Section";
 import { cardImageUrl } from "../../shared/cardImage";
 import { useAsync } from "../../shared/hooks/useAsync";
 import { useCardLanguage } from "../../shared/preferences";
 import { Button } from "../../shared/ui/Button";
 import { ErrorMessage } from "../../shared/ui/ErrorMessage";
 import { levelText, statsText, typeText } from "../cards/cardText";
+import { useCardViewer } from "../cards/viewerStore";
 import { useSearchStore } from "../search/searchStore";
 import styles from "./CardDetail.module.css";
 import { copiesOf, SECTION_MAX, sideMove, targetSection, whyNot } from "./deckRules";
 import { useDeckStore } from "./deckStore";
 import { blockedText } from "./deckText";
+
+/** Shows the card large among the cards of the list it was picked from. */
+function showLarge(id: number, from: Section | null) {
+  const list =
+    from === null
+      ? (useSearchStore.getState().result?.hits.map((hit) => hit.id) ?? [])
+      : [...new Set(useDeckStore.getState().sections[from])];
+  const index = list.indexOf(id);
+  useCardViewer.getState().show(index < 0 ? [id] : list, Math.max(index, 0));
+}
 
 export function CardDetail({ id }: { id: number | null }) {
   const { t } = useTranslation();
@@ -28,12 +40,17 @@ export function CardDetail({ id }: { id: number | null }) {
 
   if (id === null)
     return (
-      <aside className={styles.panel} aria-label={t("detail.label")}>
+      <aside className={styles.panel} aria-label={t("detail.label")} data-tutorial="card-detail">
         <p className={styles.empty}>{t("detail.empty")}</p>
       </aside>
     );
   return (
-    <aside className={styles.panel} aria-label={t("detail.label")} aria-live="polite">
+    <aside
+      className={styles.panel}
+      aria-label={t("detail.label")}
+      aria-live="polite"
+      data-tutorial="card-detail"
+    >
       <ErrorMessage error={card.error} />
       {card.data && <Content card={card.data} />}
     </aside>
@@ -76,16 +93,20 @@ function Content({ card }: { card: OwnedCard }) {
 
   return (
     <>
-      <div
+      <button
         key={detail.id}
+        type="button"
         className={styles.art}
         data-shine={rarity === "SR" || rarity === "UR" ? rarity : undefined}
+        aria-label={t("detail.enlarge", { name })}
+        title={t("detail.enlarge", { name })}
+        onClick={() => showLarge(detail.id, from)}
       >
-        <img src={cardImageUrl(detail.id, "full")} alt={name} />
+        <img src={cardImageUrl(detail.id, "full")} alt="" />
         <span className={styles.badge} data-rarity={rarity}>
           {rarity}
         </span>
-      </div>
+      </button>
       <h2 className={styles.name}>{name}</h2>
       <div className={styles.tags}>
         <span className={styles.rarity} data-rarity={rarity}>

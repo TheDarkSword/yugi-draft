@@ -122,6 +122,13 @@ describe("tutorial chapters", () => {
     expect(newsSince(buildChapters(), "1.1.0", "1.1.0")).toEqual([]);
   });
 
+  it("shows as news of 1.2.0 the MDPro3 order and the large card from the deck builder", () => {
+    const news = newsSince(buildChapters(), "1.1.0", "1.2.0");
+    expect(news.map((chapter) => [chapter.id, chapter.steps.map((step) => step.id)])).toEqual([
+      ["deck", ["order", "zoom"]],
+    ]);
+  });
+
   it("points every highlight at an element the program renders", () => {
     for (const selector of targets()) {
       for (const [, name] of selector.matchAll(/data-tutorial="([^"]+)"/g)) {

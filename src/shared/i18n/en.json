@@ -318,7 +318,8 @@
     "treatedAs": "This card's name is always treated as “{{name}}”: they count together for copies and banlist.",
     "notExportable": "This card does not exist in MDPro3: it cannot be exported in a deck.",
     "label": "Card details",
-    "empty": "Select a card to see its details."
+    "empty": "Select a card to see its details.",
+    "enlarge": "Show “{{name}}” large"
   },
   "viewer": {
     "label": "Card in full view",
@@ -743,7 +744,9 @@
         "create": "Time to build! Press **New deck** and give it a name.",
         "search": "On the right is the pool: the cards you own in this profile. Search by name, or in the card text too by turning it on in the **Filters**; with **Show the whole format** you also see the ones you're missing.",
         "filters": "**Filters** narrow by type, attribute, level, rarity and more; the sort decides the order of the cards.",
+        "order": "The **Default** sort is MDPro3's: Monsters first, split by type (Normal, Effect, Fusion, Ritual, Synchro, Xyz, Pendulum, Link), then Spells and Traps split by icon. The deck is sorted the same way.",
         "add": "Right-click a card in the pool to add it to the deck, one copy per click, or drag it in. A left click shows it here on the left instead.",
+        "zoom": "Here on the left is the selected card: click its picture to see it large, as in the collection. The arrows move to the other cards of the pool, or of the part of the deck you took it from.",
         "fusion": "Fusions go to the Extra Deck by themselves. I searched {{fusion}} for you: right-click the card, or drag it into the deck.",
         "side": "To send a card to the Side Deck drag it there, or select it and press S: from the Main or Extra it goes to the Side, from the Side it comes back. Try it!",
         "drag": "On deck cards a right click removes one copy. You can also drag them between Main, Extra and Side, or out of the deck to remove them.",

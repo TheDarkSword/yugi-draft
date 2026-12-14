@@ -80,6 +80,40 @@ pub struct Card {
     pub in_cdb: bool,
 }
 
+const MONSTER_FRAMES: [&str; 6] = ["normal", "effect", "fusion", "ritual", "synchro", "xyz"];
+const SPELL_KINDS: [&str; 6] = [
+    "Normal",
+    "Quick-Play",
+    "Continuous",
+    "Equip",
+    "Field",
+    "Ritual",
+];
+const TRAP_KINDS: [&str; 3] = ["Normal", "Continuous", "Counter"];
+
+impl Card {
+    /// Rank of the card's kind in the order of `MDPro3`: Normal, Effect, Fusion, Ritual,
+    /// Synchro and Xyz Monsters, then Pendulum and Link Monsters, then Spells and Traps split
+    /// by icon.
+    #[must_use]
+    pub fn kind_order(&self) -> u8 {
+        let rank = |kinds: &[&str], kind: &str| {
+            let found = kinds.iter().position(|&k| k == kind).unwrap_or(kinds.len());
+            u8::try_from(found).unwrap_or(u8::MAX)
+        };
+        let race = self.race.as_deref().unwrap_or_default();
+        match self.frame_type.as_str() {
+            "spell" => 30 + rank(&SPELL_KINDS, race),
+            "trap" => 40 + rank(&TRAP_KINDS, race),
+            "link" => 20,
+            frame => match frame.strip_suffix("_pendulum") {
+                Some(base) => 10 + rank(&MONSTER_FRAMES, base),
+                None => rank(&MONSTER_FRAMES, frame),
+            },
+        }
+    }
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct Catalog {
     db_version: String,
@@ -315,5 +349,40 @@ mod tests {
         assert_eq!(catalog.base(83_764_719), Some(83_764_718));
         assert_eq!(catalog.duel_code(80_316_585), 76_812_113);
         assert_eq!(catalog.base(5_405_695), None);
+    }
+
+    #[test]
+    fn kinds_follow_the_mdpro3_order() {
+        let kinds = [
+            ("normal", None),
+            ("effect", None),
+            ("fusion", None),
+            ("ritual", None),
+            ("synchro", None),
+            ("xyz", None),
+            ("normal_pendulum", None),
+            ("effect_pendulum", None),
+            ("xyz_pendulum", None),
+            ("link", None),
+            ("spell", Some("Normal")),
+            ("spell", Some("Quick-Play")),
+            ("spell", Some("Continuous")),
+            ("spell", Some("Equip")),
+            ("spell", Some("Field")),
+            ("spell", Some("Ritual")),
+            ("trap", Some("Normal")),
+            ("trap", Some("Continuous")),
+            ("trap", Some("Counter")),
+        ];
+        let order: Vec<u8> = kinds
+            .iter()
+            .map(|&(frame, race)| {
+                let mut card = Card::sample(1, None);
+                card.frame_type = frame.into();
+                card.race = race.map(str::to_owned);
+                card.kind_order()
+            })
+            .collect();
+        assert!(order.is_sorted_by(|a, b| a < b), "{order:?}");
     }
 }

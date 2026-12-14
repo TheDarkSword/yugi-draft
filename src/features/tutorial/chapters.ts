@@ -32,6 +32,15 @@ const grows = (pick: (size: ReturnType<typeof deckSize>) => number) => (done: ()
 
 type Draft = Omit<Step, "text"> & { say?: string };
 
+/** Picks a card of the pool unless one of it is selected, so the detail panel has one to show. */
+const selectCard = async () => {
+  await elementReady(`${pool} button`);
+  const { result, selected, select } = useSearchStore.getState();
+  const hits = result?.hits ?? [];
+  const first = hits[0];
+  if (first && !hits.some((hit) => hit.id === selected)) select(first.id);
+};
+
 /** The deck the chapter works on; a step shown on its own, among the news, opens one first. */
 const ensureDeck = async () => {
   const decks = useDeckStore.getState();
@@ -153,12 +162,20 @@ export function buildChapters({ greeted = false } = {}): Chapter[] {
         },
         { id: "search", target: at("search") },
         { id: "filters", target: at("search-tools") },
+        { id: "order", target: at("search-tools"), since: "1.2.0" },
         {
           id: "add",
           target: `${pool}, ${zone("main")}`,
           enter: ensureDeck,
           wait: grows((s) => s.main + s.extra),
           since: "1.1.0",
+        },
+        {
+          id: "zoom",
+          target: at("card-detail"),
+          enter: selectCard,
+          interactive: true,
+          since: "1.2.0",
         },
         {
           id: "fusion",
