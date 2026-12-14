@@ -5,9 +5,9 @@ import { cardImageUrl } from "../../shared/cardImage";
 import { useCardLanguage } from "../../shared/preferences";
 import { cardName } from "./cardName";
 import styles from "./cards.module.css";
-import { useCardViewer } from "./cardViewer";
 import { LimitBadge } from "./LimitBadge";
 import { sortByRarityThenName } from "./sortCards";
+import { useCardViewer } from "./viewerStore";
 
 export type TileProps = {
   id: number;

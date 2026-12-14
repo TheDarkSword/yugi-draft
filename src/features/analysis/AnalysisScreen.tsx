@@ -7,7 +7,7 @@ import { NumberField } from "../../shared/ui/NumberField";
 import { Segmented } from "../../shared/ui/Segmented";
 import { CardTile } from "../cards/CardTile";
 import { cardName } from "../cards/cardName";
-import { useCardViewer } from "../cards/cardViewer";
+import { useCardViewer } from "../cards/viewerStore";
 import type { Cards } from "../decks/deckRules";
 import { useDeckStore } from "../decks/deckStore";
 import styles from "./Analysis.module.css";

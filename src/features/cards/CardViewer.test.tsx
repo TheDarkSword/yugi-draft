@@ -4,7 +4,7 @@ import { afterEach, expect, it } from "vitest";
 import type { OwnedCard } from "../../shared/bindings/OwnedCard";
 import { mockBackend } from "../../test/backend";
 import { CardViewer } from "./CardViewer";
-import { useCardViewer } from "./cardViewer";
+import { useCardViewer } from "./viewerStore";
 
 const owned = (id: number): OwnedCard => ({
   detail: {

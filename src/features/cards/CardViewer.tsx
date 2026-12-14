@@ -7,7 +7,7 @@ import { useAsync } from "../../shared/hooks/useAsync";
 import { useCardLanguage } from "../../shared/preferences";
 import styles from "./CardViewer.module.css";
 import { levelText, statsText, typeText } from "./cardText";
-import { useCardViewer } from "./cardViewer";
+import { useCardViewer } from "./viewerStore";
 
 const chevron = (d: string) => (
   <svg
