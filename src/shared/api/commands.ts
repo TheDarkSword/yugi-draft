@@ -76,6 +76,7 @@ export const commands = {
   banlistSet: (cardId: number, limit: number | null) =>
     invoke<void>("banlist_set", { cardId, limit }),
   banlistReset: () => invoke<void>("banlist_reset"),
+  banlistChangePreset: (preset: FormatPreset) => invoke<void>("banlist_change_preset", { preset }),
 
   decksList: () => invoke<DeckListItem[]>("decks_list"),
   deckOpen: (deckId: number) => invoke<DeckView>("deck_open", { deckId }),

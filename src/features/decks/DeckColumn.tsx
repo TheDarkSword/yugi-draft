@@ -17,7 +17,6 @@ import { useSearchStore } from "../search/searchStore";
 import styles from "./DeckColumn.module.css";
 import { MAIN_MIN, mainCounts, SECTION_MAX, type Slot, slotProblems } from "./deckRules";
 import { useDeckStore } from "./deckStore";
-import { onRightClick } from "./doubleRightClick";
 import { startCardDrag, useDragStore } from "./drag";
 import { useDeckActions } from "./useDeckActions";
 
@@ -102,8 +101,10 @@ function Zone({
   const sections = useDeckStore((state) => state.sections);
   const cards = useDeckStore((state) => state.cards);
   const removeSlot = useDeckStore((state) => state.removeSlot);
-  const drop = useDeckStore((state) => state.drop);
   const over = useDragStore((state) => state.over === section);
+  const lifted = useDragStore((state) =>
+    state.drag?.from?.section === section ? state.drag.from.index : -1,
+  );
   const selected = useSearchStore((state) => state.selected);
   const select = useSearchStore((state) => state.select);
   const problems = useMemo(() => slotProblems(sections, cards), [sections, cards]);
@@ -121,14 +122,16 @@ function Zone({
 
   const slotHandlers = (slot: Slot, id: number) => ({
     onClick: () => select(id, slot.section),
-    onDoubleClick: (event: MouseEvent) => {
+    onContextMenu: (event: MouseEvent) => {
       event.preventDefault();
+      select(id, slot.section);
       removeSlot(slot);
     },
-    onContextMenu: (event: MouseEvent) =>
-      onRightClick(event, `${slot.section}:${slot.index}:${id}`, () => {
-        void drop(id, slot, slot.section === "side" ? "deck" : "side");
-      }),
+    onMouseDown: (event: MouseEvent) => {
+      if (event.button !== 1) return;
+      event.preventDefault();
+      select(id, slot.section);
+    },
     onKeyDown: (event: KeyboardEvent) => {
       if (event.key === "Delete" || event.key === "Backspace") {
         event.preventDefault();
@@ -195,6 +198,7 @@ function Zone({
               index={index}
               tabIndex={index === tabbable ? 0 : -1}
               problem={problem}
+              lifted={index === lifted}
               accessibleName={note ? `${name ?? `#${id}`} · ${note}` : name}
               onPointerDown={(event) =>
                 startCardDrag(event, id, slot, () => select(id, slot.section))

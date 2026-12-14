@@ -1,21 +1,18 @@
-import type { TFunction } from "i18next";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { commands } from "../../shared/api/commands";
-import type { CardDetail as Detail } from "../../shared/bindings/CardDetail";
 import type { OwnedCard } from "../../shared/bindings/OwnedCard";
 import { cardImageUrl } from "../../shared/cardImage";
 import { useAsync } from "../../shared/hooks/useAsync";
 import { useCardLanguage } from "../../shared/preferences";
 import { Button } from "../../shared/ui/Button";
 import { ErrorMessage } from "../../shared/ui/ErrorMessage";
+import { levelText, statsText, typeText } from "../cards/cardText";
 import { useSearchStore } from "../search/searchStore";
 import styles from "./CardDetail.module.css";
 import { copiesOf, SECTION_MAX, sideMove, targetSection, whyNot } from "./deckRules";
 import { useDeckStore } from "./deckStore";
 import { blockedText } from "./deckText";
-
-const abilities = ["Tuner", "Flip", "Gemini", "Spirit", "Toon", "Union"];
 
 export function CardDetail({ id }: { id: number | null }) {
   const { t } = useTranslation();
@@ -195,34 +192,4 @@ function Content({ card }: { card: OwnedCard }) {
       <p className={styles.reason}>{blocked ? blockedText(blocked, t) : ""}</p>
     </>
   );
-}
-
-function typeText(card: Detail, t: TFunction): string {
-  if (card.frameType === "spell" || card.frameType === "trap") {
-    const kind = t(`search.categories.${card.frameType}`);
-    return card.race
-      ? `${kind} / ${t(`values.spellTrap.${card.race}`, { defaultValue: card.race })}`
-      : kind;
-  }
-  const parts: string[] = [];
-  if (card.race) parts.push(t(`values.race.${card.race}`, { defaultValue: card.race }));
-  const frame = card.frameType.replace("_pendulum", "");
-  parts.push(t(`search.monsterTypes.${frame}`, { defaultValue: frame }));
-  if (card.frameType.endsWith("_pendulum")) parts.push(t("search.monsterTypes.pendulum"));
-  for (const ability of abilities)
-    if (card.typeLine.includes(ability)) parts.push(t(`search.abilities.${ability.toLowerCase()}`));
-  return parts.join(" / ");
-}
-
-function levelText(card: Detail): string | null {
-  if (card.linkVal !== null) return `LINK-${card.linkVal}`;
-  if (card.level === null) return null;
-  return `${card.frameType.startsWith("xyz") ? "☆" : "★"} ${card.level}`;
-}
-
-function statsText(card: Detail): string {
-  const atk = card.atk === -1 ? "?" : card.atk;
-  if (card.linkVal !== null) return `ATK ${atk}`;
-  const def = card.def === -1 ? "?" : card.def;
-  return `ATK ${atk} · DEF ${def}`;
 }

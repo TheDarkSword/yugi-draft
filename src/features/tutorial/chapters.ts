@@ -32,6 +32,12 @@ const grows = (pick: (size: ReturnType<typeof deckSize>) => number) => (done: ()
 
 type Draft = Omit<Step, "text"> & { say?: string };
 
+/** The deck the chapter works on; a step shown on its own, among the news, opens one first. */
+const ensureDeck = async () => {
+  const decks = useDeckStore.getState();
+  if (decks.deckId === null) await decks.create(i18n.t("tutorial.sandbox.deck"));
+};
+
 function chapter(id: ChapterId, steps: Draft[], enter?: Chapter["enter"]): Chapter {
   const t = i18n.t.bind(i18n);
   return {
@@ -72,6 +78,7 @@ export function buildChapters({ greeted = false } = {}): Chapter[] {
         },
         { id: "counts", target: `${at("banlist-count")}, tr[data-card="${REBORN}"]` },
         { id: "reset", target: at("banlist-reset") },
+        { id: "preset", target: at("banlist-preset"), since: "1.1.0" },
       ],
       async () => {
         await prepare("profile");
@@ -120,6 +127,7 @@ export function buildChapters({ greeted = false } = {}): Chapter[] {
       [
         { id: "stats", target: at("collection-stats") },
         { id: "latest", target: at("collection-cards") },
+        { id: "zoom", target: at("collection-cards"), since: "1.1.0" },
         { id: "history", target: at("history") },
         {
           id: "show",
@@ -141,14 +149,16 @@ export function buildChapters({ greeted = false } = {}): Chapter[] {
           id: "create",
           target: at("deck-new"),
           wait: whenStore(useDeckStore, (state) => state.deckId !== null),
-          skip: () => useDeckStore.getState().create(t("tutorial.sandbox.deck")),
+          skip: ensureDeck,
         },
         { id: "search", target: at("search") },
         { id: "filters", target: at("search-tools") },
         {
           id: "add",
           target: `${pool}, ${zone("main")}`,
+          enter: ensureDeck,
           wait: grows((s) => s.main + s.extra),
+          since: "1.1.0",
         },
         {
           id: "fusion",
@@ -164,8 +174,9 @@ export function buildChapters({ greeted = false } = {}): Chapter[] {
           edge: "top",
           enter: () => useSearchStore.getState().update({ text: "" }),
           wait: grows((s) => s.side),
+          since: "1.1.0",
         },
-        { id: "drag", target: `${pool}, [data-deck-area]` },
+        { id: "drag", target: `${pool}, [data-deck-area]`, since: "1.1.0" },
         { id: "check", target: at("deck-check") },
         { id: "treated" },
         { id: "shortcuts", target: at("deck-history") },

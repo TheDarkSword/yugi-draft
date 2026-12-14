@@ -1,6 +1,7 @@
 import { Suspense, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { AnalysisHeader } from "../features/analysis/AnalysisHeader";
+import { CardViewer } from "../features/cards/CardViewer";
 import { DeckBuilder } from "../features/decks/DeckBuilder";
 import { ProfilesScreen } from "../features/profiles/ProfilesScreen";
 import { SyncBadge } from "../features/sync/SyncBadge";
@@ -183,6 +184,7 @@ export function Shell({ status }: { status: SyncStatus }) {
       </main>
       <TutorialHost />
       <UpdateDialog />
+      <CardViewer />
     </div>
   );
 }

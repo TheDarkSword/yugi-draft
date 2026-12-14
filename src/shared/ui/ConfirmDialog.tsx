@@ -10,6 +10,7 @@ type Props = {
   cancelLabel: string;
   danger?: boolean;
   busy?: boolean;
+  canConfirm?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 };
@@ -22,6 +23,7 @@ export function ConfirmDialog({
   cancelLabel,
   danger = false,
   busy = false,
+  canConfirm = true,
   onConfirm,
   onCancel,
 }: Props) {
@@ -44,7 +46,11 @@ export function ConfirmDialog({
             <Button onClick={onCancel} disabled={busy}>
               {cancelLabel}
             </Button>
-            <Button variant={danger ? "danger" : "primary"} onClick={onConfirm} disabled={busy}>
+            <Button
+              variant={danger ? "danger" : "primary"}
+              onClick={onConfirm}
+              disabled={busy || !canConfirm}
+            >
               {confirmLabel}
             </Button>
           </div>

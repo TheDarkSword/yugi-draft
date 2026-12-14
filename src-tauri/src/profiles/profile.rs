@@ -133,6 +133,13 @@ pub fn create(tx: &Transaction, name: &str, preset: FormatPreset) -> UserResult<
     Ok(id)
 }
 
+pub fn set_preset(tx: &Transaction, id: u32, preset: FormatPreset) -> UserResult<()> {
+    expect_one(tx.execute(
+        "UPDATE profiles SET format_preset = ?2 WHERE id = ?1",
+        params![id, preset.tag()],
+    )?)
+}
+
 pub fn rename(tx: &Transaction, id: u32, name: &str) -> UserResult<()> {
     let name = valid_name(name)?;
     expect_one(tx.execute(

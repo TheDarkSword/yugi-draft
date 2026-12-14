@@ -131,11 +131,15 @@ it("adds the selected card from the detail panel and saves the deck", async () =
   expect(saves()[0]?.args.sections).toEqual({ main: [1, 1, 2, 3], extra: [], side: [] });
 });
 
-it("removes a copy with a double click and brings it back with Ctrl+Z", async () => {
+it("removes a copy with a right click, as in MDPro3, and brings it back with Ctrl+Z", async () => {
   render(<DeckBuilder />);
   const [first] = await screen.findAllByRole("button", { name: "Drago Bianco Occhi Blu" });
   if (!first) throw new Error("missing card");
+  fireEvent.click(first);
   fireEvent.doubleClick(first);
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(saves()).toHaveLength(0);
+  fireEvent.contextMenu(first);
   await waitFor(() => expect(saves()).toHaveLength(1));
   expect(saves()[0]?.args.sections).toEqual({ main: [1, 2], extra: [], side: [] });
   fireEvent.keyDown(window, { key: "z", ctrlKey: true });
@@ -143,21 +147,23 @@ it("removes a copy with a double click and brings it back with Ctrl+Z", async ()
   expect(saves()[1]?.args.sections).toEqual({ main: [1, 1, 2], extra: [], side: [] });
 });
 
-it("moves a card to the Side Deck and back with a double right click, never with a single one", async () => {
+it("shows a card with the middle click, like the left one, and moves it to the Side and back with S", async () => {
   render(<DeckBuilder />);
-  const [first] = await screen.findAllByRole("button", { name: "Carta 2" });
-  if (!first) throw new Error("missing card");
-  fireEvent.contextMenu(first);
+  const [card] = await screen.findAllByRole("button", { name: "Carta 2" });
+  if (!card) throw new Error("missing card");
+  fireEvent.mouseDown(card, { button: 1 });
+  expect(useSearchStore.getState().selected).toBe(2);
   await new Promise((resolve) => setTimeout(resolve, 50));
   expect(saves()).toHaveLength(0);
-  fireEvent.contextMenu(first);
+
+  fireEvent.keyDown(window, { key: "s" });
   await waitFor(() => expect(saves()).toHaveLength(1));
   expect(saves()[0]?.args.sections).toEqual({ main: [1, 1], extra: [], side: [2] });
 
   const [inSide] = within(sideZone()).getAllByRole("button", { name: "Carta 2" });
   if (!inSide) throw new Error("missing side card");
-  fireEvent.contextMenu(inSide);
-  fireEvent.contextMenu(inSide);
+  fireEvent.click(inSide);
+  fireEvent.keyDown(window, { key: "s" });
   await waitFor(() => expect(saves()).toHaveLength(2));
   expect(saves()[1]?.args.sections).toEqual({ main: [1, 1, 2], extra: [], side: [] });
 });

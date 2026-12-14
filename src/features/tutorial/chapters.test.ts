@@ -1,5 +1,5 @@
 import { clearMocks } from "@tauri-apps/api/mocks";
-import type { StepContext } from "tauri-plugin-tutorial";
+import { newsSince, type StepContext } from "tauri-plugin-tutorial";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAppStore } from "../../app/appStore";
 import { i18n } from "../../shared/i18n";
@@ -109,6 +109,17 @@ describe("tutorial chapters", () => {
       calls.filter((call) => call.cmd === "tutorial_sandbox").map((call) => call.args.until),
     ).toEqual([stage]);
     clearMocks();
+  });
+
+  it("shows as news of 1.1.0 the new template switch, the large card view and the MDPro3 controls", () => {
+    const news = newsSince(buildChapters(), "1.0.2", "1.1.0");
+    expect(news.map((chapter) => [chapter.id, chapter.steps.map((step) => step.id)])).toEqual([
+      ["profiles", ["preset"]],
+      ["collection", ["zoom"]],
+      ["deck", ["add", "side", "drag"]],
+    ]);
+    expect(news.every((chapter) => chapter.enter !== undefined)).toBe(true);
+    expect(newsSince(buildChapters(), "1.1.0", "1.1.0")).toEqual([]);
   });
 
   it("points every highlight at an element the program renders", () => {

@@ -21,6 +21,12 @@ const row = (
 
 let calls: Call[];
 
+const dialogNamed = (label: string) => {
+  const dialog = document.querySelector<HTMLElement>(`dialog[aria-label="${label}"]`);
+  if (!dialog) throw new Error(`missing dialog ${label}`);
+  return dialog;
+};
+
 beforeEach(() => {
   calls = mockBackend({
     banlist_view: () => ({
@@ -87,7 +93,25 @@ it("changes a status, adds a card found by name and restores the template", asyn
   );
 
   fireEvent.click(screen.getByRole("button", { name: "Ripristina il modello" }));
-  const dialog = screen.getByRole("dialog", { hidden: true });
+  const dialog = dialogNamed("Ripristinare il modello?");
   fireEvent.click(within(dialog).getByRole("button", { name: "Ripristina", hidden: true }));
   await waitFor(() => expect(calls.some((c) => c.cmd === "banlist_reset")).toBe(true));
+});
+
+it("switches the profile to another template, telling how many edits are lost", async () => {
+  render(<BanlistPanel />);
+  fireEvent.click(await screen.findByRole("button", { name: "Cambia modello" }));
+  const dialog = dialogNamed("Cambiare il modello della banlist?");
+  expect(dialog.textContent).toContain("Le 3 modifiche fatte a mano si perdono.");
+  const confirm = within(dialog).getByRole("button", { name: "Cambia modello", hidden: true });
+  expect(confirm).toHaveProperty("disabled", true);
+
+  fireEvent.click(within(dialog).getByRole("radio", { name: /Unlimited/, hidden: true }));
+  expect(confirm).toHaveProperty("disabled", false);
+  fireEvent.click(confirm);
+  await waitFor(() =>
+    expect(calls.find((c) => c.cmd === "banlist_change_preset")?.args).toEqual({
+      preset: "unlimited",
+    }),
+  );
 });

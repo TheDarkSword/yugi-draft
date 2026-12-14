@@ -11,9 +11,8 @@ import { ConfirmDialog } from "../../shared/ui/ConfirmDialog";
 import { ErrorMessage } from "../../shared/ui/ErrorMessage";
 import { Panel } from "../../shared/ui/Panel";
 import { BanlistPanel } from "./BanlistPanel";
+import { PresetPicker } from "./PresetPicker";
 import styles from "./ProfilesScreen.module.css";
-
-const presets: FormatPreset[] = ["edison", "goat", "unlimited"];
 
 export function ProfilesScreen({ firstProfile }: { firstProfile: boolean }) {
   const { t } = useTranslation();
@@ -102,7 +101,9 @@ export function ProfilesScreen({ firstProfile }: { firstProfile: boolean }) {
           }
         />
       </div>
-      {current.some((profile) => profile.active) && <BanlistPanel key={activeId} />}
+      {current.some((profile) => profile.active) && (
+        <BanlistPanel key={activeId} onTemplateChanged={profiles.reload} />
+      )}
     </div>
   );
 }
@@ -248,22 +249,12 @@ function CreateProfile({
             onChange={(event) => setName(event.target.value)}
           />
         </label>
-        <fieldset className={styles.presets}>
-          <legend>{t("profiles.banlist")}</legend>
-          {presets.map((option) => (
-            <label key={option} className={styles.preset} data-checked={preset === option}>
-              <input
-                type="radio"
-                name="preset"
-                value={option}
-                checked={preset === option}
-                onChange={() => setPreset(option)}
-              />
-              <span className={styles.presetName}>{t(`presets.${option}.name`)}</span>
-              <span className={styles.meta}>{t(`presets.${option}.description`)}</span>
-            </label>
-          ))}
-        </fieldset>
+        <PresetPicker
+          name="preset"
+          legend={t("profiles.banlist")}
+          value={preset}
+          onChange={setPreset}
+        />
         <p className={styles.meta}>{t("profiles.banlistCopy")}</p>
         <Button type="submit" variant="primary" disabled={!name.trim()}>
           {t("profiles.create")}

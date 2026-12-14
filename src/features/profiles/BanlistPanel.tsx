@@ -1,9 +1,11 @@
 import type { TFunction } from "i18next";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useAppStore } from "../../app/appStore";
 import { commands } from "../../shared/api/commands";
 import type { BanlistRow } from "../../shared/bindings/BanlistRow";
 import type { BanlistView } from "../../shared/bindings/BanlistView";
+import type { FormatPreset } from "../../shared/bindings/FormatPreset";
 import { normalizeText } from "../../shared/format";
 import { useAsync } from "../../shared/hooks/useAsync";
 import { useCardLanguage } from "../../shared/preferences";
@@ -13,8 +15,11 @@ import { ErrorMessage } from "../../shared/ui/ErrorMessage";
 import { Segmented } from "../../shared/ui/Segmented";
 import { TextField } from "../../shared/ui/TextField";
 import { cardName } from "../cards/cardName";
+import { useCardViewer } from "../cards/cardViewer";
 import { LimitBadge } from "../cards/LimitBadge";
+import { useDeckStore } from "../decks/deckStore";
 import styles from "./Banlist.module.css";
+import { PresetPicker } from "./PresetPicker";
 
 const SEARCH_DELAY_MS = 150;
 type Limit = number | null;
@@ -35,13 +40,14 @@ export function sortRows(rows: BanlistRow[], language: string): BanlistRow[] {
   );
 }
 
-export function BanlistPanel() {
+export function BanlistPanel({ onTemplateChanged }: { onTemplateChanged?: () => void }) {
   const { t, i18n } = useTranslation();
   const cardsLanguage = useCardLanguage();
   const view = useAsync(() => commands.banlistView(), []);
   const [query, setQuery] = useState("");
   const [candidates, setCandidates] = useState<BanlistRow[]>([]);
   const [resetting, setResetting] = useState(false);
+  const [template, setTemplate] = useState<FormatPreset | null>(null);
   const [error, setError] = useState<unknown>();
   const data = view.data;
 
@@ -105,9 +111,16 @@ export function BanlistPanel() {
       <div className={styles.head}>
         <h2 id="banlist-title">{t("banlist.title", { name: data.profileName.toUpperCase() })}</h2>
         <span className={styles.subtitle}>{subtitle(data, changes, preset, t, i18n.language)}</span>
+        <Button
+          className={styles.reset}
+          data-tutorial="banlist-preset"
+          onClick={() => setTemplate(data.preset)}
+        >
+          {t("banlist.change")}
+        </Button>
         {data.effective && (
           <Button
-            className={styles.reset}
+            className={styles.action}
             data-tutorial="banlist-reset"
             disabled={changes === 0}
             onClick={() => setResetting(true)}
@@ -159,7 +172,20 @@ export function BanlistPanel() {
           <tbody>
             {shown.map((row) => (
               <tr key={row.cardId} data-changed={changed(row)} data-card={row.cardId}>
-                <th scope="row">{cardName(row, cardsLanguage)}</th>
+                <th scope="row">
+                  <button
+                    type="button"
+                    className={styles.cardName}
+                    onClick={() =>
+                      useCardViewer.getState().show(
+                        shown.map((item) => item.cardId),
+                        shown.indexOf(row),
+                      )
+                    }
+                  >
+                    {cardName(row, cardsLanguage)}
+                  </button>
+                </th>
                 <td>
                   <Segmented<Limit>
                     label={t("banlist.statusOf", { name: cardName(row, cardsLanguage) })}
@@ -201,8 +227,42 @@ export function BanlistPanel() {
       >
         {t("banlist.resetBody", { name: data.profileName, preset })}
       </ConfirmDialog>
+      <ConfirmDialog
+        open={template !== null}
+        danger={changes > 0}
+        title={t("banlist.changeTitle")}
+        confirmLabel={t("banlist.change")}
+        cancelLabel={t("common.cancel")}
+        canConfirm={template !== data.preset}
+        onCancel={() => setTemplate(null)}
+        onConfirm={() => {
+          const chosen = template;
+          setTemplate(null);
+          if (chosen) void run(() => changeTemplate(chosen).then(onTemplateChanged));
+        }}
+      >
+        <p className={styles.dialogText}>
+          {t("banlist.changeBody", { name: data.profileName })}{" "}
+          {changes > 0 && t("banlist.changeLoses", { count: changes })} {t("banlist.changeBackup")}
+        </p>
+        {template && (
+          <PresetPicker
+            name="banlist-template"
+            legend={t("banlist.changeLegend")}
+            value={template}
+            onChange={setTemplate}
+          />
+        )}
+      </ConfirmDialog>
     </section>
   );
+}
+
+/** The profile takes another template; what depends on the banlist is read again. */
+async function changeTemplate(preset: FormatPreset) {
+  await commands.banlistChangePreset(preset);
+  await useAppStore.getState().refresh();
+  await useDeckStore.getState().load();
 }
 
 function subtitle(

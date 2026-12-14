@@ -5,6 +5,7 @@ import { cardImageUrl } from "../../shared/cardImage";
 import { useCardLanguage } from "../../shared/preferences";
 import { cardName } from "./cardName";
 import styles from "./cards.module.css";
+import { useCardViewer } from "./cardViewer";
 import { LimitBadge } from "./LimitBadge";
 import { sortByRarityThenName } from "./sortCards";
 
@@ -18,12 +19,14 @@ export type TileProps = {
   selected?: boolean;
   counter?: { text: string; muted: boolean };
   problem?: "missing" | "over" | null;
+  /** Picked up and being dragged: the slot stays, empty, until the card lands. */
+  lifted?: boolean;
   accessibleName?: string | undefined;
   index?: number;
   tabIndex?: number;
   onClick?: () => void;
-  onDoubleClick?: (event: MouseEvent) => void;
   onContextMenu?: (event: MouseEvent) => void;
+  onMouseDown?: (event: MouseEvent) => void;
   onPointerDown?: (event: PointerEvent) => void;
   onKeyDown?: (event: KeyboardEvent) => void;
 };
@@ -35,9 +38,10 @@ export function CardTile({
   qty = 0,
   limit = null,
   dimmed = false,
-  selected = false,
+  selected,
   counter,
   problem = null,
+  lifted = false,
   accessibleName,
   index,
   tabIndex,
@@ -82,8 +86,9 @@ export function CardTile({
   const common = {
     className: styles.tile,
     "data-dimmed": dimmed,
-    "data-selected": selected,
+    "data-selected": selected ?? false,
     "data-problem": problem ?? undefined,
+    "data-lifted": lifted || undefined,
     "data-shine": shownRarity === "SR" || shownRarity === "UR" ? shownRarity : undefined,
     "data-index": index,
   };
@@ -113,13 +118,19 @@ export function entryTile(card: CardEntry, language: string, showQty = true): Ti
   };
 }
 
+/** The cards of a box or of the collection; a click shows one large, among the others. */
 export function CardGrid({ cards, showQty = true }: { cards: CardEntry[]; showQty?: boolean }) {
   const cardsLanguage = useCardLanguage();
+  const sorted = sortByRarityThenName(cards, cardsLanguage);
+  const ids = sorted.map((card) => card.id);
   return (
     <ul className={styles.grid}>
-      {sortByRarityThenName(cards, cardsLanguage).map((card) => (
+      {sorted.map((card, index) => (
         <li key={card.id}>
-          <CardTile {...entryTile(card, cardsLanguage, showQty)} />
+          <CardTile
+            {...entryTile(card, cardsLanguage, showQty)}
+            onClick={() => useCardViewer.getState().show(ids, index)}
+          />
         </li>
       ))}
     </ul>

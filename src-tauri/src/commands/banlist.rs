@@ -131,6 +131,22 @@ pub async fn banlist_set(
     Ok(user.write(|tx| banlist::set_limit(tx, profile_id, code, limit))?)
 }
 
+/// The profile takes another template: its banlist becomes that one, after a backup.
+#[tauri::command]
+pub async fn banlist_change_preset(
+    state: State<'_, AppState>,
+    preset: FormatPreset,
+) -> AppResult<()> {
+    let Active {
+        user, profile_id, ..
+    } = active(&state).await?;
+    user.backup(BackupReason::ChangeBanlist)?;
+    Ok(user.write(|tx| {
+        profile::set_preset(tx, profile_id, preset)?;
+        banlist::reset(tx, profile_id, preset)
+    })?)
+}
+
 #[tauri::command]
 pub async fn banlist_reset(state: State<'_, AppState>) -> AppResult<()> {
     let Active {

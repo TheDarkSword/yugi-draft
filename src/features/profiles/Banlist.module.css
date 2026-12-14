@@ -33,6 +33,14 @@
   padding: 8px 12px;
 }
 
+.action {
+  padding: 8px 12px;
+}
+
+.dialogText {
+  margin: 0 0 14px;
+}
+
 .tools {
   display: flex;
   flex-wrap: wrap;
@@ -124,4 +132,18 @@
   margin: 0;
   color: var(--text-muted);
   font: 500 12px / 1.4 var(--font-body);
+}
+
+.cardName {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cardName:hover {
+  color: var(--accent);
 }

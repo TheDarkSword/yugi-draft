@@ -7,6 +7,7 @@ import { NumberField } from "../../shared/ui/NumberField";
 import { Segmented } from "../../shared/ui/Segmented";
 import { CardTile } from "../cards/CardTile";
 import { cardName } from "../cards/cardName";
+import { useCardViewer } from "../cards/cardViewer";
 import type { Cards } from "../decks/deckRules";
 import { useDeckStore } from "../decks/deckStore";
 import styles from "./Analysis.module.css";
@@ -82,7 +83,12 @@ function TestHand() {
           return (
             // biome-ignore lint/suspicious/noArrayIndexKey: a hand can hold copies of the same card
             <li key={`${index}-${id}`} style={{ animationDelay: `${Math.min(index, 6) * 60}ms` }}>
-              <CardTile id={id} name={name} rarity={card?.rarity ?? null} />
+              <CardTile
+                id={id}
+                name={name}
+                rarity={card?.rarity ?? null}
+                onClick={() => useCardViewer.getState().show(shown, index)}
+              />
               <span className={styles.caption}>{name}</span>
             </li>
           );

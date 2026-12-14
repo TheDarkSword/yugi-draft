@@ -6,7 +6,6 @@ import { CardTile } from "../cards/CardTile";
 import { useCardName } from "../cards/cardNames";
 import { arrowTarget, focusCard } from "../cards/gridKeys";
 import { useDeckStore, useDeckUsage } from "../decks/deckStore";
-import { onRightClick } from "../decks/doubleRightClick";
 import { startCardDrag } from "../decks/drag";
 import styles from "./search.module.css";
 
@@ -113,9 +112,9 @@ const HitTile = memo(function HitTile({
 }) {
   const { t } = useTranslation();
   const name = useCardName(hit.id);
-  const add = (side: boolean) => {
+  const add = () => {
     onSelect(hit.id);
-    void useDeckStore.getState().add(hit.id, side);
+    void useDeckStore.getState().add(hit.id);
   };
   return (
     <CardTile
@@ -134,11 +133,10 @@ const HitTile = memo(function HitTile({
           : { text: `${used}/${hit.qty}`, muted: used >= hit.qty }
       }
       onClick={() => onSelect(hit.id)}
-      onDoubleClick={(event) => {
+      onContextMenu={(event) => {
         event.preventDefault();
-        add(false);
+        add();
       }}
-      onContextMenu={(event) => onRightClick(event, `result:${hit.id}`, () => add(true))}
       onPointerDown={(event) => startCardDrag(event, hit.id, null, () => onSelect(hit.id))}
     />
   );

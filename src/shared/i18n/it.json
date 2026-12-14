@@ -320,6 +320,16 @@
     "label": "Dettaglio della carta",
     "empty": "Seleziona una carta per vederne i dettagli."
   },
+  "viewer": {
+    "label": "Carta in grande",
+    "close": "Chiudi",
+    "previous": "Carta precedente",
+    "next": "Carta successiva",
+    "position": "{{index}} / {{count}}",
+    "owned_one": "1 copia posseduta",
+    "owned_other": "{{count}} copie possedute",
+    "notOwned": "Non posseduta"
+  },
   "crash": {
     "title": "Qualcosa è andato storto",
     "body": "Questa schermata ha avuto un errore. I dati sono al sicuro: ricarica per continuare.",
@@ -372,7 +382,7 @@
       "spell": "Magie",
       "trap": "Trappole"
     },
-    "emptyMain": "Trascina qui le carte dai risultati, oppure fai doppio clic su una carta.",
+    "emptyMain": "Trascina qui le carte della pool, oppure fai clic destro su una carta.",
     "slotMissing": "copia non posseduta",
     "slotOver": "oltre il limite per questo nome",
     "menu": "Scegli il deck",
@@ -398,9 +408,9 @@
     "emptyBody": "Crea un deck nuovo oppure carica un file .ydk: le carte che non possiedi restano evidenziate.",
     "add": "Aggiungi",
     "remove": "Togli",
-    "addHint": "Aggiungi al deck (A, oppure doppio clic sulla carta)",
-    "sideHint": "Aggiungi al Side Deck (S, oppure doppio clic destro sulla carta)",
-    "removeHint": "Togli una copia (Canc, oppure doppio clic sulla carta nel deck)",
+    "addHint": "Aggiungi al deck (A, oppure clic destro sulla carta nella pool)",
+    "sideHint": "Aggiungi al Side Deck (S, oppure trascina la carta nel Side)",
+    "removeHint": "Togli una copia (Canc, oppure clic destro sulla carta nel deck)",
     "cover": "Usa come copertina del deck",
     "isCover": "Copertina del deck",
     "owned": "possedute",
@@ -454,9 +464,9 @@
       "side": "Side"
     },
     "moveHint": {
-      "main": "Sposta nel Main Deck (S, oppure doppio clic destro sulla carta)",
-      "extra": "Sposta nell'Extra Deck (S, oppure doppio clic destro sulla carta)",
-      "side": "Sposta nel Side Deck (S, oppure doppio clic destro sulla carta)"
+      "main": "Sposta nel Main Deck (S, oppure trascina la carta)",
+      "extra": "Sposta nell'Extra Deck (S, oppure trascina la carta)",
+      "side": "Sposta nel Side Deck (S, oppure trascina la carta)"
     }
   },
   "settings": {
@@ -482,6 +492,13 @@
     "reset": "Ripristina il modello",
     "resetTitle": "Ripristinare il modello?",
     "resetBody": "Le modifiche alla banlist di «{{name}}» verranno annullate e tornerà quella del modello {{preset}}. Prima salvo un backup dei dati, per sicurezza.",
+    "change": "Cambia modello",
+    "changeTitle": "Cambiare il modello della banlist?",
+    "changeBody": "La banlist di «{{name}}» diventerà una copia del modello scelto.",
+    "changeLoses_one": "La modifica fatta a mano si perde.",
+    "changeLoses_other": "Le {{count}} modifiche fatte a mano si perdono.",
+    "changeBackup": "Prima salvo un backup dei dati, per sicurezza.",
+    "changeLegend": "Nuovo modello",
     "resetConfirm": "Ripristina",
     "search": "Cerca una carta da aggiungere o modificare…",
     "counts": {
@@ -614,7 +631,7 @@
   },
   "backups": {
     "title": "PROTEZIONE DEI DATI",
-    "intro": "Faccio un backup di profili, collezioni e deck a ogni avvio e ne tengo gli ultimi 10. Ne faccio uno anche prima di annullare un import, di eliminare un profilo o un deck, di ripristinare la banlist e di ripristinare un backup.",
+    "intro": "Faccio un backup di profili, collezioni e deck a ogni avvio e ne tengo gli ultimi 10. Ne faccio uno anche prima di annullare un import, di eliminare un profilo o un deck, di ripristinare o cambiare il modello della banlist e di ripristinare un backup.",
     "backup": "Backup",
     "size": "Dim.",
     "action": "Azione",
@@ -632,6 +649,7 @@
       "delete-profile": "Prima di eliminare un profilo",
       "delete-deck": "Prima di eliminare un deck",
       "reset-banlist": "Prima di ripristinare la banlist",
+      "change-banlist": "Prima di cambiare il modello della banlist",
       "manual": "Creato a mano",
       "before-restore": "Prima di un ripristino"
     }
@@ -701,7 +719,8 @@
         "banlist": "Questa è la banlist del profilo, copiata dal modello scelto. Vale solo qui: puoi cambiarla senza toccare gli altri profili.",
         "change": "Proviamo! {{reborn}} è proibito: rendilo limitato scegliendo **1** nella sua riga.",
         "counts": "I contatori si aggiornano subito, e accanto a ogni carta modificata vedi com'era nel modello.",
-        "reset": "Se cambi idea, **Ripristina il modello** riporta la banlist a quella ufficiale. Prima il programma salva sempre un backup."
+        "reset": "Se cambi idea, **Ripristina il modello** riporta la banlist a quella ufficiale. Prima il programma salva sempre un backup.",
+        "preset": "E se vuoi cambiare formato, **Cambia modello** dà al profilo la banlist di un altro modello. Le modifiche fatte a mano si perdono, ma prima salvo un backup."
       },
       "import": {
         "simulator": "Ogni box si apre sul simulatore di pacchetti di YGOPRODeck. Finita l'apertura premi **Download as .YDK** e ottieni un file draft.ydk.",
@@ -714,6 +733,7 @@
       "collection": {
         "stats": "Questa è la collezione del profilo: carte in totale, carte diverse, box importati e deck salvati, con le rarità di tutta la collezione.",
         "latest": "Qui ci sono le carte nuove dell'ultimo box, ordinate per rarità e poi per nome.",
+        "zoom": "Clicca una carta per vederla in grande, con tutte le informazioni; con le frecce passi alle altre. Funziona anche nell'import, nella pescata di prova e nella banlist.",
         "history": "Lo storico tiene ogni box importato, episodio per episodio, e ogni modifica fatta a mano.",
         "show": "Premi **Vedi carte** sull'import: le sue carte compaiono nel pannello a destra, al posto delle nuove.",
         "undo": "Hai importato il box sbagliato? **Annulla import** lo toglie, dopo averti mostrato quali deck ne risentono. Prima viene salvato un backup.",
@@ -723,13 +743,13 @@
         "create": "È il momento di costruire! Premi **Nuovo deck** e dagli un nome.",
         "search": "A destra c'è la pool: le carte che possiedi in questo profilo. Cerca per nome, o anche nel testo attivandolo dai **Filtri**; con **Mostra tutto il formato** vedi anche quelle che ti mancano.",
         "filters": "I **Filtri** restringono per tipo, attributo, livello, rarità e altro; l'ordinamento decide in che ordine vedi le carte.",
-        "add": "Fai doppio clic su una carta nella pool, oppure trascinala nel deck: ci entra subito.",
-        "fusion": "Le Fusion vanno da sole nell'Extra Deck. Ho cercato {{fusion}} per te: fai doppio clic sulla carta, o trascinala nel deck.",
-        "side": "Doppio clic con il tasto destro manda una carta nel Side Deck, oppure trascinala lì; dal Side, lo stesso gesto la riporta nel Main o nell'Extra. Provalo!",
-        "drag": "Puoi anche trascinare le carte: dalla pool al deck, tra Main, Extra e Side, o fuori dal deck per toglierle. Doppio clic su una carta del deck la toglie.",
+        "add": "Fai clic destro su una carta della pool per aggiungerla al deck, una copia per clic, oppure trascinala. Il clic sinistro invece la mostra qui a sinistra.",
+        "fusion": "Le Fusion vanno da sole nell'Extra Deck. Ho cercato {{fusion}} per te: fai clic destro sulla carta, o trascinala nel deck.",
+        "side": "Per mandare una carta nel Side Deck trascinala lì, oppure selezionala e premi S: dal Main o dall'Extra va nel Side, dal Side torna indietro. Provalo!",
+        "drag": "Sulle carte del deck il clic destro toglie una copia. Puoi anche trascinarle tra Main, Extra e Side, o fuori dal deck per toglierle.",
         "check": "Qui vedi se il deck è valido: da 40 a 60 carte nel Main, fino a 15 nell'Extra e nel Side, le copie che possiedi e i limiti della banlist. Cliccalo per l'elenco dei problemi.",
         "treated": "Attento ai nomi: {{harpie}} 1, 2 e 3 valgono come {{harpie}}, quindi contano insieme per il limite di copie. Il programma lo sa già.",
-        "shortcuts": "Hai sbagliato? Ctrl+Z annulla e Ctrl+Y ripete. Con / o Ctrl+F vai alla ricerca; sulla carta selezionata, A la aggiunge, S la manda nel Side e Canc la toglie.",
+        "shortcuts": "Hai sbagliato? Ctrl+Z annulla e Ctrl+Y ripete. Con / o Ctrl+F vai alla ricerca; sulla carta selezionata, A la aggiunge, S la sposta tra deck e Side e Canc la toglie.",
         "export": "Quando il deck è pronto, **Esporta .ydk** lo salva nella cartella delle impostazioni, pronto per MDPro3. Con **Salva come…**, dalla freccia accanto, scegli un'altra cartella."
       },
       "analysis": {

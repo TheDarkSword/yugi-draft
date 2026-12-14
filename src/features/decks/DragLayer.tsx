@@ -1,21 +1,17 @@
 import { cardImageUrl } from "../../shared/cardImage";
 import styles from "./DeckBuilder.module.css";
-import { useDragStore } from "./drag";
-
-const WIDTH = 92;
+import { attachGhost, GHOST_WIDTH, useDragStore } from "./drag";
 
 export function DragLayer() {
-  const drag = useDragStore((state) => state.drag);
-  if (!drag) return null;
+  const cardId = useDragStore((state) => state.drag?.cardId ?? null);
+  if (cardId === null) return null;
   return (
     <img
+      ref={attachGhost}
       className={styles.ghost}
-      src={cardImageUrl(drag.cardId)}
+      src={cardImageUrl(cardId)}
       alt=""
-      width={WIDTH}
-      style={{
-        transform: `translate(${drag.x - WIDTH / 2}px, ${drag.y - WIDTH * 0.7}px) rotate(-4deg)`,
-      }}
+      width={GHOST_WIDTH}
     />
   );
 }

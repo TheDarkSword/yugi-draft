@@ -110,6 +110,7 @@ pub fn run() {
             commands::banlist::banlist_candidates,
             commands::banlist::banlist_set,
             commands::banlist::banlist_reset,
+            commands::banlist::banlist_change_preset,
             commands::decks::decks_list,
             commands::decks::deck_open,
             commands::decks::deck_cards,

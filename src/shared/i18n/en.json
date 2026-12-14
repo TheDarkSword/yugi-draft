@@ -320,6 +320,16 @@
     "label": "Card details",
     "empty": "Select a card to see its details."
   },
+  "viewer": {
+    "label": "Card in full view",
+    "close": "Close",
+    "previous": "Previous card",
+    "next": "Next card",
+    "position": "{{index}} / {{count}}",
+    "owned_one": "1 copy owned",
+    "owned_other": "{{count}} copies owned",
+    "notOwned": "Not owned"
+  },
   "crash": {
     "title": "Something went wrong",
     "body": "This screen hit an error. Your data is safe: reload to continue.",
@@ -372,7 +382,7 @@
       "spell": "Spells",
       "trap": "Traps"
     },
-    "emptyMain": "Drag cards here from the results, or double-click a card.",
+    "emptyMain": "Drag cards here from the pool, or right-click a card.",
     "slotMissing": "copy not owned",
     "slotOver": "over the limit for this name",
     "menu": "Choose the deck",
@@ -398,9 +408,9 @@
     "emptyBody": "Create a new deck or load a .ydk file: cards you don't own stay highlighted.",
     "add": "Add",
     "remove": "Remove",
-    "addHint": "Add to the deck (A, or double-click the card)",
-    "sideHint": "Add to the Side Deck (S, or double right-click the card)",
-    "removeHint": "Remove one copy (Delete, or double-click the card in the deck)",
+    "addHint": "Add to the deck (A, or right-click the card in the pool)",
+    "sideHint": "Add to the Side Deck (S, or drag the card into the Side)",
+    "removeHint": "Remove one copy (Delete, or right-click the card in the deck)",
     "cover": "Use as deck cover",
     "isCover": "Deck cover",
     "owned": "owned",
@@ -454,9 +464,9 @@
       "side": "Side"
     },
     "moveHint": {
-      "main": "Move to the Main Deck (S, or double right-click the card)",
-      "extra": "Move to the Extra Deck (S, or double right-click the card)",
-      "side": "Move to the Side Deck (S, or double right-click the card)"
+      "main": "Move to the Main Deck (S, or drag the card)",
+      "extra": "Move to the Extra Deck (S, or drag the card)",
+      "side": "Move to the Side Deck (S, or drag the card)"
     }
   },
   "settings": {
@@ -482,6 +492,13 @@
     "reset": "Restore the template",
     "resetTitle": "Restore the template?",
     "resetBody": "The changes to the banlist of “{{name}}” will be undone and the {{preset}} template comes back. A backup of the data is saved first, just in case.",
+    "change": "Change template",
+    "changeTitle": "Change the banlist template?",
+    "changeBody": "The banlist of “{{name}}” will become a copy of the chosen template.",
+    "changeLoses_one": "The change made by hand is lost.",
+    "changeLoses_other": "The {{count}} changes made by hand are lost.",
+    "changeBackup": "I save a backup of your data first, to be safe.",
+    "changeLegend": "New template",
     "resetConfirm": "Restore",
     "search": "Search a card to add or change…",
     "counts": {
@@ -614,7 +631,7 @@
   },
   "backups": {
     "title": "DATA PROTECTION",
-    "intro": "Profiles, collections and decks are backed up at every start and the last 10 are kept. A backup is also made before undoing an import, deleting a profile or a deck, restoring the banlist and restoring a backup.",
+    "intro": "Profiles, collections and decks are backed up at every start and the last 10 are kept. A backup is also made before undoing an import, deleting a profile or a deck, restoring or changing the banlist template and restoring a backup.",
     "backup": "Backup",
     "size": "Size",
     "action": "Action",
@@ -632,6 +649,7 @@
       "delete-profile": "Before deleting a profile",
       "delete-deck": "Before deleting a deck",
       "reset-banlist": "Before restoring the banlist",
+      "change-banlist": "Before changing the banlist template",
       "manual": "Made by hand",
       "before-restore": "Before a restore"
     }
@@ -701,7 +719,8 @@
         "banlist": "This is the profile's banlist, copied from the chosen template. It only applies here: you can change it without touching other profiles.",
         "change": "Let's try! {{reborn}} is forbidden: make it limited by choosing **1** in its row.",
         "counts": "The counters update right away, and next to each changed card you see how it was in the template.",
-        "reset": "If you change your mind, **Restore the template** brings back the official banlist. The program always saves a backup first."
+        "reset": "If you change your mind, **Restore the template** brings back the official banlist. The program always saves a backup first.",
+        "preset": "And if you want to change format, **Change template** gives the profile the banlist of another template. Changes made by hand are lost, but I save a backup first."
       },
       "import": {
         "simulator": "Each box is opened on the YGOPRODeck pack simulator. When you're done, press **Download as .YDK** and you get a draft.ydk file.",
@@ -714,6 +733,7 @@
       "collection": {
         "stats": "This is the profile's collection: cards in total, different cards, imported boxes and saved decks, with the rarities of the whole collection.",
         "latest": "Here are the new cards from the latest box, sorted by rarity and then by name.",
+        "zoom": "Click a card to see it large, with all its details; the arrows take you to the others. It works in the import, the test hand and the banlist too.",
         "history": "The history keeps every imported box, episode by episode, and every change made by hand.",
         "show": "Press **Show cards** on the import: its cards appear in the panel on the right, in place of the new ones.",
         "undo": "Imported the wrong box? **Undo import** removes it, after showing you which decks are affected. A backup is saved first.",
@@ -723,13 +743,13 @@
         "create": "Time to build! Press **New deck** and give it a name.",
         "search": "On the right is the pool: the cards you own in this profile. Search by name, or in the card text too by turning it on in the **Filters**; with **Show the whole format** you also see the ones you're missing.",
         "filters": "**Filters** narrow by type, attribute, level, rarity and more; the sort decides the order of the cards.",
-        "add": "Double-click a card in the pool, or drag it into the deck: it goes straight in.",
-        "fusion": "Fusions go to the Extra Deck by themselves. I searched {{fusion}} for you: double-click the card, or drag it into the deck.",
-        "side": "A right double-click sends a card to the Side Deck, or you can drag it there; from the Side, the same move brings it back to the Main or Extra. Try it!",
-        "drag": "You can also drag cards: from the pool to the deck, between Main, Extra and Side, or out of the deck to remove them. Double-clicking a deck card removes it.",
+        "add": "Right-click a card in the pool to add it to the deck, one copy per click, or drag it in. A left click shows it here on the left instead.",
+        "fusion": "Fusions go to the Extra Deck by themselves. I searched {{fusion}} for you: right-click the card, or drag it into the deck.",
+        "side": "To send a card to the Side Deck drag it there, or select it and press S: from the Main or Extra it goes to the Side, from the Side it comes back. Try it!",
+        "drag": "On deck cards a right click removes one copy. You can also drag them between Main, Extra and Side, or out of the deck to remove them.",
         "check": "Here you see if the deck is legal: 40 to 60 cards in the Main, up to 15 in the Extra and Side, the copies you own and the banlist limits. Click it for the list of problems.",
         "treated": "Mind the names: {{harpie}} 1, 2 and 3 count as {{harpie}}, so they share the copy limit. The program already knows.",
-        "shortcuts": "Made a mistake? Ctrl+Z undoes and Ctrl+Y redoes. Press / or Ctrl+F to jump to the search; on the selected card, A adds it, S sends it to the Side and Delete removes it.",
+        "shortcuts": "Made a mistake? Ctrl+Z undoes and Ctrl+Y redoes. Press / or Ctrl+F to jump to the search; on the selected card, A adds it, S moves it between deck and Side and Delete removes it.",
         "export": "When the deck is ready, **Export .ydk** saves it in the folder from the settings, ready for MDPro3. With **Save as…**, from the arrow next to it, you pick another folder."
       },
       "analysis": {

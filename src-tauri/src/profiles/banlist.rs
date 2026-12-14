@@ -205,4 +205,30 @@ mod tests {
         let rows = store.read(|c| compare(c, p, FormatPreset::Edison)).unwrap();
         assert!(rows.iter().all(|r| r.now == r.template));
     }
+
+    #[test]
+    fn a_new_template_replaces_the_banlist_and_its_edits() {
+        let (_dir, store) = test_store();
+        let p = store
+            .write(|tx| profile::create(tx, "P", FormatPreset::Edison))
+            .unwrap();
+        store.write(|tx| set_limit(tx, p, 42, Some(1))).unwrap();
+
+        for preset in [
+            FormatPreset::Unlimited,
+            FormatPreset::Goat,
+            FormatPreset::Edison,
+        ] {
+            store
+                .write(|tx| {
+                    profile::set_preset(tx, p, preset)?;
+                    reset(tx, p, preset)
+                })
+                .unwrap();
+            assert_eq!(store.read(|c| profile::get(c, p)).unwrap().preset, preset);
+            let rows = store.read(|c| compare(c, p, preset)).unwrap();
+            assert_eq!(rows.len(), preset_entries(preset).len());
+            assert!(rows.iter().all(|r| r.now == r.template && r.card != 42));
+        }
+    }
 }
