@@ -8,6 +8,7 @@ const rules: DraftRules = {
   mainPicks: 40,
   extraPicks: 15,
   highlander: false,
+  offerSize: 3,
 };
 
 it("averages each rarity over the picks, moving the URs past the limit to the others", () => {

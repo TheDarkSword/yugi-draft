@@ -11,7 +11,7 @@ import { CardTile } from "../cards/CardTile";
 import { useCardName } from "../cards/cardNames";
 import { useCardViewer } from "../cards/viewerStore";
 import styles from "./Draft.module.css";
-import { usePickStats } from "./pickStats";
+import { usePickCards } from "./pickCards";
 
 const NO_PICKS: never[] = [];
 
@@ -39,7 +39,7 @@ export function ReviewDialog({
 
   const data = review.data;
   const [view, setView] = useState<"picks" | "stats">("picks");
-  const stats = usePickStats(data?.picks ?? NO_PICKS);
+  const { stats } = usePickCards(data?.picks ?? NO_PICKS);
   useEffect(() => {
     if (draftId !== null) setView("picks");
   }, [draftId]);

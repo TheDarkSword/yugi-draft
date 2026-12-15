@@ -2,6 +2,6 @@
 import type { Rarity } from "./Rarity";
 
 /**
- * The cards offered for one pick: up to 3 different ones, all of one rarity.
+ * The cards offered for one pick: different ones, all of one rarity.
  */
 export type Offer = { extra: boolean, rarity: Rarity, cards: Array<number>, };

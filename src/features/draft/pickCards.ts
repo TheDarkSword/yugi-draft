@@ -5,8 +5,8 @@ import type { Cards } from "../decks/deckRules";
 
 type Taken = { cardId: number; extra: boolean };
 
-/** The statistics of the cards taken so far, fetching only the cards it has not seen yet. */
-export function usePickStats(picks: readonly Taken[]): DeckStats {
+/** The cards taken so far and their statistics, fetching only the cards it has not seen yet. */
+export function usePickCards(picks: readonly Taken[]): { cards: Cards; stats: DeckStats } {
   const [cards, setCards] = useState<Cards>({});
   const asked = useRef(new Set<number>());
 
@@ -30,7 +30,7 @@ export function usePickStats(picks: readonly Taken[]): DeckStats {
       });
   }, [picks]);
 
-  return useMemo(
+  const stats = useMemo(
     () =>
       deckStats(
         {
@@ -42,4 +42,5 @@ export function usePickStats(picks: readonly Taken[]): DeckStats {
       ),
     [picks, cards],
   );
+  return { cards, stats };
 }

@@ -11,6 +11,7 @@ const rules: DraftRules = {
   mainPicks: 40,
   extraPicks: 15,
   highlander: false,
+  offerSize: 3,
 };
 
 afterEach(() => {
@@ -45,10 +46,20 @@ it("says how far the weights are from 100 and saves only valid rules", async () 
   fireEvent.click(screen.getByRole("button", { name: "Peso di R −" }));
   await waitFor(() => expect(save).toHaveProperty("disabled", false));
   fireEvent.click(screen.getByRole("switch", { name: "Highlander" }));
+  const more = screen.getByRole("button", { name: "Carte offerte a ogni scelta +" });
+  fireEvent.click(more);
+  fireEvent.click(more);
+  expect(more).toHaveProperty("disabled", true);
+  expect(screen.getByText(/A ogni scelta escono fino a 5 carte della stessa rarità/)).toBeDefined();
   fireEvent.click(save);
   await waitFor(() =>
     expect(calls.find((c) => c.cmd === "draft_rules_save")?.args).toEqual({
-      rules: { ...rules, weights: { n: 36, r: 44, sr: 15, ur: 5 }, highlander: true },
+      rules: {
+        ...rules,
+        weights: { n: 36, r: 44, sr: 15, ur: 5 },
+        highlander: true,
+        offerSize: 5,
+      },
     }),
   );
   expect(screen.getByText("Nessuna rarità modificata: cerca una carta qui sopra.")).toBeDefined();

@@ -12,4 +12,8 @@ urLimit: number | null, mainPicks: number, extraPicks: number,
 /**
  * Each card can be drafted once instead of up to 3 times.
  */
-highlander: boolean, };
+highlander: boolean, 
+/**
+ * Cards offered for each pick; rules saved before it existed get the Arena's 3.
+ */
+offerSize: number, };

@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { commands } from "../../shared/api/commands";
+import type { CardDetail } from "../../shared/bindings/CardDetail";
 import type { Rarity } from "../../shared/bindings/Rarity";
 import { cardImageUrl } from "../../shared/cardImage";
 import { useAsync } from "../../shared/hooks/useAsync";
@@ -11,12 +12,12 @@ import styles from "../decks/CardDetail.module.css";
 /** The card under the mouse during a Draft, as the Deck Builder's panel shows it. */
 export function DraftCardPanel({ id, rarity }: { id: number | null; rarity: Rarity | null }) {
   const { t } = useTranslation();
-  const en = useCardLanguage() === "en";
   const card = useAsync(
     () => (id === null ? Promise.resolve(null) : commands.cardDetail(id)),
     [id],
   );
   const detail = card.data?.detail;
+  const name = useCardText(detail).name;
 
   if (id === null || !detail)
     return (
@@ -26,8 +27,6 @@ export function DraftCardPanel({ id, rarity }: { id: number | null; rarity: Rari
       </aside>
     );
   const shown = rarity ?? detail.rarity ?? "N";
-  const name = en ? detail.nameEn : (detail.nameIt ?? detail.nameEn);
-  const description = en ? detail.descEn : (detail.descIt ?? detail.descEn);
   return (
     <aside className={styles.panel} aria-label={t("detail.label")} aria-live="polite">
       <div
@@ -40,10 +39,31 @@ export function DraftCardPanel({ id, rarity }: { id: number | null; rarity: Rari
           {shown}
         </span>
       </div>
+      <CardFacts detail={detail} rarity={shown} />
+    </aside>
+  );
+}
+
+/** The name and effect in the language chosen for cards. */
+export function useCardText(detail: CardDetail | undefined) {
+  const en = useCardLanguage() === "en";
+  if (!detail) return { name: "", description: "" };
+  return {
+    name: en ? detail.nameEn : (detail.nameIt ?? detail.nameEn),
+    description: en ? detail.descEn : (detail.descIt ?? detail.descEn),
+  };
+}
+
+/** Name, rarity, type, stats and effect of a card, below its picture. */
+export function CardFacts({ detail, rarity }: { detail: CardDetail; rarity: Rarity }) {
+  const { t } = useTranslation();
+  const { name, description } = useCardText(detail);
+  return (
+    <>
       <h2 className={styles.name}>{name}</h2>
       <div className={styles.tags}>
-        <span className={styles.rarity} data-rarity={shown}>
-          {t(`deck.rarity.${shown}`)}
+        <span className={styles.rarity} data-rarity={rarity}>
+          {t(`deck.rarity.${rarity}`)}
         </span>
         <span className={styles.type}>[{typeText(detail, t)}]</span>
       </div>
@@ -66,6 +86,6 @@ export function DraftCardPanel({ id, rarity }: { id: number | null; rarity: Rari
         </div>
       )}
       <p className={styles.description}>{description}</p>
-    </aside>
+    </>
   );
 }

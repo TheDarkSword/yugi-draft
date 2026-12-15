@@ -279,3 +279,67 @@ button.tile[data-shine="UR"]:hover::before,
 .rarityTab[data-rarity="UR"] {
   background: linear-gradient(var(--rarity-ur-from), var(--rarity-ur-to));
 }
+
+.kindTag {
+  --tag-from: #4a5878;
+  --tag-to: #2f3a55;
+
+  display: block;
+  width: 22px;
+  height: 15px;
+  border-radius: 3px;
+  background: linear-gradient(var(--tag-from), var(--tag-to));
+  outline: 1px solid rgb(255 255 255 / 22%);
+  outline-offset: -1px;
+}
+
+.kindTag[data-kind="normal"] {
+  --tag-from: #ecd08f;
+  --tag-to: #c8a464;
+}
+
+.kindTag[data-kind="effect"] {
+  --tag-from: #dc9467;
+  --tag-to: #be754b;
+}
+
+.kindTag[data-kind="ritual"] {
+  --tag-from: #8aa6db;
+  --tag-to: #6584be;
+}
+
+.kindTag[data-kind="fusion"] {
+  --tag-from: #b77fc3;
+  --tag-to: #9455a0;
+}
+
+.kindTag[data-kind="synchro"] {
+  --tag-from: #f6f5f3;
+  --tag-to: #d6d4d1;
+}
+
+.kindTag[data-kind="xyz"] {
+  --tag-from: #3a424b;
+  --tag-to: #1e2329;
+
+  outline-color: #9aa8c2;
+}
+
+.kindTag[data-kind="link"] {
+  --tag-from: #5b93dc;
+  --tag-to: #3a6fb8;
+}
+
+.kindTag[data-kind="spell"] {
+  --tag-from: #3dbcab;
+  --tag-to: #229584;
+}
+
+.kindTag[data-kind="trap"] {
+  --tag-from: #d066a4;
+  --tag-to: #b23c80;
+}
+
+.kindTag[data-pendulum] {
+  background: linear-gradient(var(--tag-from) 0 50%, #229584 50% 100%);
+}

@@ -5,6 +5,7 @@ import type { CubeSummary } from "../../shared/bindings/CubeSummary";
 import type { DeckCard } from "../../shared/bindings/DeckCard";
 import type { DraftRules } from "../../shared/bindings/DraftRules";
 import type { DraftState } from "../../shared/bindings/DraftState";
+import type { OwnedCard } from "../../shared/bindings/OwnedCard";
 import { type Call, card, mockBackend } from "../../test/backend";
 import { DraftScreen } from "./DraftScreen";
 
@@ -14,6 +15,7 @@ const rules: DraftRules = {
   mainPicks: 40,
   extraPicks: 15,
   highlander: false,
+  offerSize: 3,
 };
 
 const goat: CubeSummary = {
@@ -81,6 +83,7 @@ it("starts a Draft on the chosen cube, takes a card with a click and names the d
   render(<DraftScreen />);
   expect(await screen.findByText("Goat Cube")).toBeDefined();
   expect(screen.getByText("40 Main + 15 Extra")).toBeDefined();
+  expect(screen.getByText("3 carte per scelta")).toBeDefined();
   fireEvent.click(screen.getByRole("button", { name: "Inizia la Draft" }));
   await waitFor(() =>
     expect(calls.find((c) => c.cmd === "draft_start")?.args).toEqual({ key: "fixed-goat" }),
@@ -193,4 +196,99 @@ it("cancels the Draft in progress only after the confirmation", async () => {
   fireEvent.click(within(dialog).getByRole("button", { name: "Annulla la Draft", hidden: true }));
   await waitFor(() => expect(calls.some((c) => c.cmd === "draft_abandon")).toBe(true));
   expect(await screen.findByRole("button", { name: "Inizia la Draft" })).toBeDefined();
+});
+
+const owned = (id: number): OwnedCard => ({
+  detail: {
+    id,
+    nameIt: `Carta ${id}`,
+    nameEn: `Card ${id}`,
+    descIt: `Effetto ${id}.`,
+    descEn: `Effect ${id}.`,
+    typeLine: "Effect Monster",
+    frameType: "effect",
+    race: "Warrior",
+    attribute: "EARTH",
+    archetype: null,
+    level: 4,
+    atk: 1000,
+    def: 1000,
+    scale: null,
+    linkVal: null,
+    linkMarkers: [],
+    rarity: "N",
+    treatedAsIt: null,
+    treatedAsEn: null,
+    exportable: true,
+  },
+  owned: 0,
+  limit: null,
+  obtained: null,
+  byHand: false,
+});
+
+it("lists the cards taken in the pool order with their kind and previews them on hover", async () => {
+  const noStats = { level: null, atk: null, attribute: null };
+  mockBackend({
+    draft_current: () => ({
+      ...started,
+      picks: [
+        { cardId: 10, rarity: "N", extra: false },
+        { cardId: 11, rarity: "R", extra: false },
+        { cardId: 12, rarity: "N", extra: false },
+        { cardId: 13, rarity: "SR", extra: false },
+        { cardId: 14, rarity: "N", extra: true },
+      ],
+    }),
+    deck_cards: () => [
+      deckCard(10, {
+        ...noStats,
+        category: "trap",
+        frameType: "trap",
+        race: "Counter",
+        kindOrder: 42,
+      }),
+      deckCard(11, { kindOrder: 1 }),
+      deckCard(12, {
+        ...noStats,
+        category: "spell",
+        frameType: "spell",
+        race: "Quick-Play",
+        kindOrder: 31,
+      }),
+      deckCard(13, { frameType: "normal", level: 3, kindOrder: 0 }),
+      deckCard(14, { frameType: "xyz_pendulum", extraDeck: true, kindOrder: 15 }),
+    ],
+    cards_lookup: ({ ids }) => (ids as number[]).map((id) => card(id)),
+    card_detail: ({ id }) => owned(id as number),
+  });
+  render(<DraftScreen />);
+  const list = async (title: string) =>
+    (await screen.findByText(title)).closest("section") as HTMLElement;
+  const main = await list("Main · 4");
+  const names = () =>
+    within(main)
+      .getAllByRole("listitem")
+      .map((row) => row.textContent);
+  await waitFor(() => expect(names()).toEqual(["Carta 13", "Carta 11", "Carta 12", "Carta 10"]));
+  const kinds = (section: HTMLElement) =>
+    within(section)
+      .getAllByRole("img")
+      .map((tag) => tag.getAttribute("aria-label"));
+  expect(kinds(main)).toEqual([
+    "Mostro · Normale",
+    "Mostro · Effetto",
+    "Magia · Rapida",
+    "Trappola · Counter",
+  ]);
+  expect(kinds(await list("Extra · 1"))).toEqual(["Mostro · Xyz · Pendulum"]);
+
+  expect(await screen.findByRole("heading", { name: "Carta 1" })).toBeDefined();
+  const row = within(main).getByRole("button", { name: "Carta 11" }).closest("li") as HTMLElement;
+  fireEvent.mouseEnter(row);
+  expect(await screen.findByText("Effetto 11.")).toBeDefined();
+  expect(screen.getByRole("heading", { name: "Carta 1" })).toBeDefined();
+  expect(screen.queryByRole("heading", { name: "Carta 11" })).toBeNull();
+  fireEvent.mouseLeave(row);
+  await waitFor(() => expect(screen.queryByText("Effetto 11.")).toBeNull());
 });

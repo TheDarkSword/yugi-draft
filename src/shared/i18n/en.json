@@ -821,11 +821,11 @@
         "clone": "**Clone** starts from a cube you have; **Import CSV** loads a cube exported from YGOProDeck. Cubes are the same in every Draft profile.",
         "rarity": "Click a card of the cube to look at it or give it another rarity. The new rarity applies to this profile only, in all of its cubes.",
         "rules": "In **Rules** you find the cards whose rarity you changed. **Copy from a profile** takes those of another Draft profile.",
-        "config": "Here you decide how the Draft goes: the chance of each rarity, the UR limit, how many Main and Extra picks, and whether each card comes once only (Highlander).",
+        "config": "Here you decide how the Draft goes: the odds of each rarity, the UR limit, how many Main and Extra picks, how many cards per pick and whether each comes once only (Highlander).",
         "share": "**Export package** puts cubes, rarities and rules in a file for your opponent: they open it with **Import package** and you both Draft on the same terms.",
         "start": "Let's try! Pick a cube and press **Start the Draft**.",
-        "pick": "For each pick I offer up to 3 cards of the same rarity. Move the mouse over a card to read it on the left, then click the one you want.",
-        "picks": "On the right you see the Main Deck balance of Monsters, Spells and Traps and the cards you took; **Statistics** shows types, levels and attributes. At the top, your URs against the limit.",
+        "pick": "For each pick I offer cards of the same rarity (3, unless you change the Rules). Move the mouse over a card to read it on the left, then click the one you want.",
+        "picks": "On the right you see the Main Deck balance and the cards you took: hover them to read them again. **Statistics** shows types, levels and attributes; at the top, your URs against the limit.",
         "finish": "It goes on like this until the last pick: then you name the deck and it opens in the Deck Builder. If you close halfway you resume where you were. I'll leave this one here.",
         "history": "Every finished Draft stays in the **History**: **Review** shows pick by pick what I had offered you. I did this one on Goat Cube.",
         "deck": "Here is the deck of that Draft. The cards it can use are only the drafted ones: move them between Main, Extra and Side as you like, but you cannot add others."
@@ -923,7 +923,8 @@
       "weightsHigh": "The weights add up to {{total}}: {{extra}} over 100.",
       "onlyUltraRare": "With the UR limit on, N, R and SR cannot all be 0: nothing could come after the last UR.",
       "mainTooFew": "With {{picks}} Main picks the deck would be under {{min}} cards: at least {{min}} are needed.",
-      "sideFull": "Cards past 60 Main and 15 Extra go to the Side, which holds {{room}}: here {{total}} would go there ({{main}} Main and {{extra}} Extra)."
+      "sideFull": "Cards past 60 Main and 15 Extra go to the Side, which holds {{room}}: here {{total}} would go there ({{main}} Main and {{extra}} Extra).",
+      "offerSize": "Cards per pick go from {{min}} to {{max}}."
     },
     "draftTitle": "Draft rules",
     "weights": "Chance of each rarity",
@@ -952,7 +953,11 @@
     "changedFrom": "Changed · {{rarity}} in Master Duel",
     "fromMasterDuel": "Master Duel's",
     "average": "On average per Draft, with these rules:",
-    "averageHint": "The UR limit counts too. If a cube runs out of cards of a rarity, those picks move to another one."
+    "averageHint": "The UR limit counts too. If a cube runs out of cards of a rarity, those picks move to another one.",
+    "offerSize": "Cards per pick",
+    "offerSizeValue": "Cards offered for each pick",
+    "offerSizeHint_one": "Each pick shows a single card, which you have to take.",
+    "offerSizeHint_other": "Each pick shows up to {{count}} cards of the same rarity, fewer when the cube runs short. YGOProDeck's Arena uses 3."
   },
   "cubes": {
     "title": "Cubes",
@@ -1027,7 +1032,7 @@
       "ultraRare": "With the UR limit the cube is not enough for {{needed}} picks: it gives at most {{available}}."
     },
     "newTitle": "New Draft",
-    "chooseCube": "Choose the cube: for each pick I offer up to 3 cards of the same rarity, and a click takes the one you want.",
+    "chooseCube": "Choose the cube: for each pick I offer cards of the same rarity, and a click takes the one you want.",
     "changeRules": "Change the rules",
     "start": "Start the Draft",
     "historyTitle": "History",
@@ -1074,6 +1079,8 @@
     "sideTabs": "Cards taken or statistics",
     "reviewPicksTab": "Picks",
     "reviewTabs": "Picks or statistics",
-    "keepGoing": "Keep drafting"
+    "keepGoing": "Keep drafting",
+    "rulesOffer_one": "{{count}} card per pick",
+    "rulesOffer_other": "{{count}} cards per pick"
   }
 }

@@ -1,6 +1,6 @@
 [package]
 name = "yugi-draft"
-version = "1.2.0"
+version = "1.2.1"
 description = "Yu-Gi-Oh! deck builder for Progression Series"
 authors.workspace = true
 edition.workspace = true

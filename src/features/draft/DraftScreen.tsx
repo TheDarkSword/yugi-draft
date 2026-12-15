@@ -1,14 +1,16 @@
 import type { TFunction } from "i18next";
-import { useEffect, useRef, useState } from "react";
+import { type FocusEvent, type MouseEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAppStore } from "../../app/appStore";
 import { commands, errorPayload } from "../../shared/api/commands";
 import type { DraftRules } from "../../shared/bindings/DraftRules";
 import type { DraftState } from "../../shared/bindings/DraftState";
 import type { PoolProblem } from "../../shared/bindings/PoolProblem";
+import type { Rarity } from "../../shared/bindings/Rarity";
 import { cardImageUrl } from "../../shared/cardImage";
 import { formatDate } from "../../shared/format";
 import { useAsync } from "../../shared/hooks/useAsync";
+import { useCardLanguage } from "../../shared/preferences";
 import { Button } from "../../shared/ui/Button";
 import { Choices } from "../../shared/ui/Choices";
 import { ConfirmDialog } from "../../shared/ui/ConfirmDialog";
@@ -19,13 +21,16 @@ import { Tabs } from "../../shared/ui/Tabs";
 import { Composition, StatsDetails } from "../analysis/StatsView";
 import { CardTile } from "../cards/CardTile";
 import { useCardName } from "../cards/cardNames";
+import { KindTag } from "../cards/KindTag";
 import { RarityTab } from "../cards/Rarities";
 import { useCardViewer } from "../cards/viewerStore";
+import { type Cards, sortIds } from "../decks/deckRules";
 import { useDeckStore } from "../decks/deckStore";
 import styles from "./Draft.module.css";
 import { DraftCardPanel } from "./DraftCardPanel";
 import { useDraftView } from "./draftView";
-import { usePickStats } from "./pickStats";
+import { type Peek, PickPreview } from "./PickPreview";
+import { usePickCards } from "./pickCards";
 import { ReviewDialog } from "./ReviewDialog";
 
 /** A click on the next offer this soon after a pick is a double click, not a choice. */
@@ -67,6 +72,7 @@ function RulesSummary({ rules, onChange }: { rules: DraftRules; onChange: () => 
       <span className={styles.chip}>
         {t("draft.rulesPicks", { main: rules.mainPicks, extra: rules.extraPicks })}
       </span>
+      <span className={styles.chip}>{t("draft.rulesOffer", { count: rules.offerSize })}</span>
       <span className={styles.chip}>
         {weights.map(([rarity, weight]) => (
           <span key={rarity} className={styles.weight}>
@@ -296,7 +302,9 @@ function DraftRun({
   const [naming, setNaming] = useState(state.offer === null);
   const [error, setError] = useState<unknown>();
   const [side, setSide] = useState<"picks" | "stats">("picks");
+  const [peek, setPeek] = useState<Peek | null>(null);
   const offeredAt = useRef(0);
+  const picksAside = useRef<HTMLElement>(null);
   const offer = state.offer;
   const done = state.picks.length;
 
@@ -336,8 +344,18 @@ function DraftRun({
 
   const main = state.picks.filter((p) => !p.extra);
   const extra = state.picks.filter((p) => p.extra);
-  const stats = usePickStats(state.picks);
+  const { cards, stats } = usePickCards(state.picks);
   const focus = hovered ?? offer?.cards[0] ?? null;
+  const peekAt = (id: number, rarity: Rarity, row: HTMLElement) => {
+    const holder = picksAside.current;
+    if (holder)
+      setPeek({
+        id,
+        rarity,
+        row: row.getBoundingClientRect(),
+        holder: holder.getBoundingClientRect(),
+      });
+  };
 
   return (
     <div className={styles.run}>
@@ -390,7 +408,12 @@ function DraftRun({
           <span style={{ width: `${(done / state.total) * 100}%` }} />
         </div>
         {offer ? (
-          <ul className={styles.offer} data-tutorial="draft-offer" data-busy={busy}>
+          <ul
+            className={styles.offer}
+            data-tutorial="draft-offer"
+            data-busy={busy}
+            data-many={state.rules.offerSize > 3}
+          >
             {offer.cards.map((id) => (
               <OfferCard
                 key={`${done}-${id}`}
@@ -414,6 +437,7 @@ function DraftRun({
         <ErrorMessage error={error} />
       </section>
       <aside
+        ref={picksAside}
         className={styles.picks}
         aria-label={t("draft.picksLabel")}
         data-tutorial="draft-picks"
@@ -426,18 +450,34 @@ function DraftRun({
             { value: "picks", label: t("draft.picksTab"), count: done },
             { value: "stats", label: t("draft.statsTab") },
           ]}
-          onChange={setSide}
+          onChange={(next) => {
+            setPeek(null);
+            setSide(next);
+          }}
         />
         {side === "picks" ? (
           <div className={styles.pickLists}>
-            <PickList title={t("draft.mainList", { count: main.length })} picks={main} />
-            <PickList title={t("draft.extraList", { count: extra.length })} picks={extra} />
+            <PickList
+              title={t("draft.mainList", { count: main.length })}
+              picks={main}
+              cards={cards}
+              onPeek={peekAt}
+              onLeave={() => setPeek(null)}
+            />
+            <PickList
+              title={t("draft.extraList", { count: extra.length })}
+              picks={extra}
+              cards={cards}
+              onPeek={peekAt}
+              onLeave={() => setPeek(null)}
+            />
           </div>
         ) : (
           <div className={styles.sideStats}>
             <StatsDetails stats={stats} />
           </div>
         )}
+        <PickPreview peek={peek} />
       </aside>
       <PromptDialog
         open={naming && offer === null}
@@ -502,20 +542,48 @@ function OfferCard({
   );
 }
 
-function PickList({ title, picks }: { title: string; picks: DraftState["picks"] }) {
-  const grouped: { id: number; rarity: DraftState["picks"][number]["rarity"]; copies: number }[] =
-    [];
-  for (const pick of picks) {
-    const known = grouped.find((entry) => entry.id === pick.cardId);
-    if (known) known.copies += 1;
-    else grouped.push({ id: pick.cardId, rarity: pick.rarity, copies: 1 });
-  }
+type Taken = DraftState["picks"][number];
+type PeekHandler = (id: number, rarity: Rarity, row: HTMLElement) => void;
+
+/** The cards taken for one deck, once each with their copies, in the order of the Deck Builder. */
+function PickList({
+  title,
+  picks,
+  cards,
+  onPeek,
+  onLeave,
+}: {
+  title: string;
+  picks: Taken[];
+  cards: Cards;
+  onPeek: PeekHandler;
+  onLeave: () => void;
+}) {
+  const language = useCardLanguage();
+  const entries = useMemo(() => {
+    const grouped = new Map<number, { rarity: Rarity; copies: number }>();
+    for (const pick of picks) {
+      const known = grouped.get(pick.cardId);
+      if (known) known.copies += 1;
+      else grouped.set(pick.cardId, { rarity: pick.rarity, copies: 1 });
+    }
+    return sortIds([...grouped.keys()], cards, language).flatMap((id) => {
+      const entry = grouped.get(id);
+      return entry ? [{ id, ...entry }] : [];
+    });
+  }, [picks, cards, language]);
   return (
     <section className={styles.pickList}>
       <h3>{title}</h3>
       <ul>
-        {grouped.map((entry) => (
-          <PickRow key={entry.id} {...entry} />
+        {entries.map((entry) => (
+          <PickRow
+            key={entry.id}
+            {...entry}
+            card={cards[entry.id]}
+            onPeek={onPeek}
+            onLeave={onLeave}
+          />
         ))}
       </ul>
     </section>
@@ -526,15 +594,23 @@ function PickRow({
   id,
   rarity,
   copies,
+  card,
+  onPeek,
+  onLeave,
 }: {
   id: number;
-  rarity: DraftState["picks"][number]["rarity"];
+  rarity: Rarity;
   copies: number;
+  card: Cards[number] | undefined;
+  onPeek: PeekHandler;
+  onLeave: () => void;
 }) {
   const name = useCardName(id);
+  const peek = (event: MouseEvent<HTMLElement> | FocusEvent<HTMLElement>) =>
+    onPeek(id, rarity, event.currentTarget);
   return (
-    <li>
-      <RarityTab rarity={rarity} />
+    <li onMouseEnter={peek} onMouseLeave={onLeave} onFocus={peek} onBlur={onLeave}>
+      {card ? <KindTag card={card} /> : <span />}
       <button
         type="button"
         className={styles.pickName}

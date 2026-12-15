@@ -238,7 +238,7 @@
       "Field": "Terreno",
       "Equip": "Equipaggiamento",
       "Ritual": "Rituale",
-      "Counter": "Contro"
+      "Counter": "Counter"
     }
   },
   "search": {
@@ -821,11 +821,11 @@
         "clone": "Con **Clona** parti da un cubo che hai già; con **Importa CSV** carichi un cubo esportato da YGOProDeck. I cubi sono gli stessi in tutti i profili Draft.",
         "rarity": "Clicca una carta del cubo per vederla o darle un'altra rarità. La nuova rarità vale solo in questo profilo, ma in tutti i suoi cubi.",
         "rules": "In **Regole** ritrovi le carte a cui hai cambiato rarità. **Copia da un profilo** prende quelle di un altro profilo Draft.",
-        "config": "Qui decidi come si drafta: la probabilità di ogni rarità, il limite di UR, quante scelte di Main e di Extra, e se ogni carta esce una volta sola (Highlander).",
+        "config": "Qui decidi come si drafta: la probabilità di ogni rarità, il limite di UR, quante scelte di Main e di Extra, quante carte per scelta e se ognuna esce una volta sola (Highlander).",
         "share": "**Esporta pacchetto** mette cubi, rarità e regole in un file da passare allo sfidante: lui lo apre con **Importa pacchetto** e draftate alle stesse condizioni.",
         "start": "Proviamo! Scegli un cubo e premi **Inizia la Draft**.",
-        "pick": "A ogni scelta ti propongo fino a 3 carte della stessa rarità. Passa il mouse su una carta per leggerla a sinistra, poi clicca quella che vuoi.",
-        "picks": "A destra vedi l'equilibrio del Main tra Mostri, Magie e Trappole e le carte prese; in **Statistiche** trovi tipi, livelli e attributi. In alto, quante UR hai preso rispetto al limite.",
+        "pick": "A ogni scelta ti propongo carte della stessa rarità (3, se non cambi le Regole). Passa il mouse su una carta per leggerla a sinistra, poi clicca quella che vuoi.",
+        "picks": "A destra vedi l'equilibrio del Main e le carte prese: passaci sopra per rileggerle. In **Statistiche** trovi tipi, livelli e attributi; in alto, le UR prese rispetto al limite.",
         "finish": "Si va avanti così fino all'ultima scelta: poi dai un nome al deck e si apre nel Deck Builder. Se chiudi a metà riprendi da dove eri. Questa prova la lascio qui.",
         "history": "Ogni Draft finita resta nello **Storico**: **Rivedi** mostra scelta per scelta cosa ti avevo proposto. Questa l'ho fatta io su Goat Cube.",
         "deck": "Ecco il deck di quella Draft. Le carte da usare sono solo quelle draftate: le sposti tra Main, Extra e Side come vuoi, ma non ne aggiungi altre."
@@ -923,7 +923,8 @@
       "weightsHigh": "I pesi fanno {{total}}: ce ne sono {{extra}} di troppo per stare a 100.",
       "onlyUltraRare": "Con il limite di UR attivo, N, R e SR non possono essere tutte a 0: dopo l'ultima UR non uscirebbe più niente.",
       "mainTooFew": "Con {{picks}} scelte di Main il deck sarebbe sotto le {{min}} carte: ne servono almeno {{min}}.",
-      "sideFull": "Le carte oltre le 60 di Main e le 15 di Extra vanno nel Side, che ne tiene {{room}}: qui ne andrebbero {{total}} ({{main}} di Main e {{extra}} di Extra)."
+      "sideFull": "Le carte oltre le 60 di Main e le 15 di Extra vanno nel Side, che ne tiene {{room}}: qui ne andrebbero {{total}} ({{main}} di Main e {{extra}} di Extra).",
+      "offerSize": "Le carte per scelta vanno da {{min}} a {{max}}."
     },
     "draftTitle": "Regole della Draft",
     "weights": "Probabilità di ogni rarità",
@@ -952,7 +953,11 @@
     "changedFrom": "Cambiata · in Master Duel è {{rarity}}",
     "fromMasterDuel": "Quella di Master Duel",
     "average": "In media per Draft, con queste regole:",
-    "averageHint": "Conta anche il limite di UR. Se in un cubo finiscono le carte di una rarità, quelle scelte passano a un'altra."
+    "averageHint": "Conta anche il limite di UR. Se in un cubo finiscono le carte di una rarità, quelle scelte passano a un'altra.",
+    "offerSize": "Carte per scelta",
+    "offerSizeValue": "Carte offerte a ogni scelta",
+    "offerSizeHint_one": "A ogni scelta esce {{count}} carta sola, che prendi per forza.",
+    "offerSizeHint_other": "A ogni scelta escono fino a {{count}} carte della stessa rarità, meno se nel cubo non ne restano abbastanza. La Arena di YGOProDeck ne usa 3."
   },
   "cubes": {
     "title": "Cubi",
@@ -1027,7 +1032,7 @@
       "ultraRare": "Con il limite di UR il cubo non basta per {{needed}} scelte: ne dà al massimo {{available}}."
     },
     "newTitle": "Nuova Draft",
-    "chooseCube": "Scegli il cubo: a ogni scelta ti propongo fino a 3 carte della stessa rarità, e un clic prende quella che vuoi.",
+    "chooseCube": "Scegli il cubo: a ogni scelta ti propongo carte della stessa rarità, e un clic prende quella che vuoi.",
     "changeRules": "Cambia le regole",
     "start": "Inizia la Draft",
     "historyTitle": "Storico",
@@ -1074,6 +1079,8 @@
     "sideTabs": "Carte prese o statistiche",
     "reviewPicksTab": "Scelte",
     "reviewTabs": "Scelte o statistiche",
-    "keepGoing": "Continua la Draft"
+    "keepGoing": "Continua la Draft",
+    "rulesOffer_one": "{{count}} carta per scelta",
+    "rulesOffer_other": "{{count}} carte per scelta"
   }
 }

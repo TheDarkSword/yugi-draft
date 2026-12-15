@@ -3,4 +3,4 @@
 /**
  * Why rules cannot be saved, with what the interface needs to explain it.
  */
-export type RulesProblem = { "kind": "weightsTotal", total: number, } | { "kind": "onlyUltraRare" } | { "kind": "mainTooFew", picks: number, min: number, } | { "kind": "sideFull", mainOver: number, extraOver: number, room: number, };
+export type RulesProblem = { "kind": "weightsTotal", total: number, } | { "kind": "onlyUltraRare" } | { "kind": "mainTooFew", picks: number, min: number, } | { "kind": "offerSize", size: number, min: number, max: number, } | { "kind": "sideFull", mainOver: number, extraOver: number, room: number, };

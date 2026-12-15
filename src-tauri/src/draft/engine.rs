@@ -7,7 +7,6 @@ use ts_rs::TS;
 use super::rules::DraftRules;
 use crate::catalog::Rarity;
 
-const OFFERED: usize = 3;
 const ROUNDS: u32 = 5;
 const RARITIES: [Rarity; 4] = [Rarity::N, Rarity::R, Rarity::SR, Rarity::UR];
 
@@ -19,7 +18,7 @@ pub struct PoolCard {
     pub extra: bool,
 }
 
-/// The cards offered for one pick: up to 3 different ones, all of one rarity.
+/// The cards offered for one pick: different ones, all of one rarity.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
@@ -83,8 +82,8 @@ fn fallbacks(rolled: Rarity) -> impl Iterator<Item = Rarity> {
         .chain(RARITIES[at + 1..].iter().copied())
 }
 
-/// The next pick: a rarity drawn with the weights and up to 3 different cards of it, fewer when
-/// fewer are left. With none left of that rarity it falls back to the ones below, then above
+/// The next pick: a rarity drawn with the weights and as many different cards of it as the rules
+/// offer, fewer when fewer are left. With none left of that rarity it falls back to the ones below, then above
 /// (Ultra Rare only under the limit). A card stays available until 3 copies are taken (1 in
 /// Highlander); cards offered and not taken stay in. `None` when nothing at all is left.
 pub fn offer<S: BuildHasher>(
@@ -98,6 +97,7 @@ pub fn offer<S: BuildHasher>(
     let capped = capped(rules, urs);
     let rolled = roll(rules, capped, rng)?;
     let copies = rules.copies();
+    let wanted = size(rules.offer_size);
     fallbacks(rolled)
         .filter(|&rarity| !(capped && rarity == Rarity::UR))
         .find_map(|rarity| {
@@ -110,7 +110,7 @@ pub fn offer<S: BuildHasher>(
             if available.is_empty() {
                 return None;
             }
-            let cards = index::sample(rng, available.len(), OFFERED.min(available.len()))
+            let cards = index::sample(rng, available.len(), wanted.min(available.len()))
                 .into_iter()
                 .map(|i| available[i])
                 .collect();
@@ -256,6 +256,23 @@ mod tests {
         }
         let extra = offer(&cards, &only(Rarity::R), &HashMap::new(), 0, true, &mut rng).unwrap();
         assert_eq!(extra.cards, [10]);
+    }
+
+    #[test]
+    fn offers_as_many_cards_as_the_rules_say() {
+        let cards = pool(&(1..=8).map(|id| (id, Rarity::N)).collect::<Vec<_>>(), &[]);
+        let mut rng = StdRng::seed_from_u64(3);
+        for (offer_size, expected) in [(1, 1), (5, 5)] {
+            let rules = DraftRules {
+                offer_size,
+                ..only(Rarity::N)
+            };
+            let offer = offer(&cards, &rules, &HashMap::new(), 0, false, &mut rng).unwrap();
+            let mut unique = offer.cards.clone();
+            unique.sort_unstable();
+            unique.dedup();
+            assert_eq!(unique.len(), expected);
+        }
     }
 
     #[test]

@@ -12,6 +12,13 @@ use crate::{
 };
 
 const WEIGHT_TOTAL: u32 = 100;
+pub const OFFER_MIN: u32 = 1;
+pub const OFFER_MAX: u32 = 5;
+const OFFER_DEFAULT: u32 = 3;
+
+fn default_offer_size() -> u32 {
+    OFFER_DEFAULT
+}
 
 /// How likely each rarity is when a pick is drawn; they add up to 100.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -52,10 +59,13 @@ pub struct DraftRules {
     pub extra_picks: u32,
     /// Each card can be drafted once instead of up to 3 times.
     pub highlander: bool,
+    /// Cards offered for each pick; rules saved before it existed get the Arena's 3.
+    #[serde(default = "default_offer_size")]
+    pub offer_size: u32,
 }
 
 impl Default for DraftRules {
-    /// The weights the Arena really uses, its 5 UR limit and its 40 + 15 picks.
+    /// The weights the Arena really uses, its 5 UR limit, its 40 + 15 picks of 3 cards each.
     fn default() -> Self {
         Self {
             weights: RarityWeights {
@@ -68,6 +78,7 @@ impl Default for DraftRules {
             main_picks: 40,
             extra_picks: 15,
             highlander: false,
+            offer_size: OFFER_DEFAULT,
         }
     }
 }
@@ -89,6 +100,11 @@ pub enum RulesProblem {
     MainTooFew {
         picks: u32,
         min: u32,
+    },
+    OfferSize {
+        size: u32,
+        min: u32,
+        max: u32,
     },
     /// The picks past 60 Main and 15 Extra go to the Side, which holds 15.
     SideFull {
@@ -115,6 +131,13 @@ impl DraftRules {
             problems.push(RulesProblem::MainTooFew {
                 picks: self.main_picks,
                 min,
+            });
+        }
+        if !(OFFER_MIN..=OFFER_MAX).contains(&self.offer_size) {
+            problems.push(RulesProblem::OfferSize {
+                size: self.offer_size,
+                min: OFFER_MIN,
+                max: OFFER_MAX,
             });
         }
         let main_over = self.main_picks.saturating_sub(count(MAIN_MAX));
@@ -193,6 +216,7 @@ mod tests {
                 ur: 90,
             },
             main_picks: 30,
+            offer_size: 6,
             ..DraftRules::default()
         };
         assert_eq!(
@@ -201,8 +225,18 @@ mod tests {
                 RulesProblem::WeightsTotal { total: 90 },
                 RulesProblem::OnlyUltraRare,
                 RulesProblem::MainTooFew { picks: 30, min: 40 },
+                RulesProblem::OfferSize {
+                    size: 6,
+                    min: 1,
+                    max: 5
+                },
             ]
         );
+        let none = DraftRules {
+            offer_size: 0,
+            ..DraftRules::default()
+        };
+        assert_eq!(none.problems().len(), 1);
         let side = DraftRules {
             main_picks: 72,
             extra_picks: 20,
@@ -222,6 +256,14 @@ mod tests {
             ..DraftRules::default()
         };
         assert_eq!(fits.problems(), []);
+    }
+
+    #[test]
+    fn rules_saved_before_the_offer_size_offer_three_cards() {
+        let old = r#"{"weights":{"n":35,"r":45,"sr":15,"ur":5},"urLimit":5,"mainPicks":40,"extraPicks":15,"highlander":true}"#;
+        let rules: DraftRules = serde_json::from_str(old).unwrap();
+        assert_eq!(rules.offer_size, 3);
+        assert!(rules.highlander);
     }
 
     #[test]

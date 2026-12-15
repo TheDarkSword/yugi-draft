@@ -27,12 +27,15 @@ import styles from "./Rules.module.css";
 
 const SEARCH_DELAY_MS = 150;
 const RARITIES: Rarity[] = ["N", "R", "SR", "UR"];
+const OFFER_MIN = 1;
+const OFFER_MAX = 5;
 const DEFAULT_RULES: DraftRules = {
   weights: { n: 35, r: 45, sr: 15, ur: 5 },
   urLimit: 5,
   mainPicks: 40,
   extraPicks: 15,
   highlander: false,
+  offerSize: 3,
 };
 
 export function RulesScreen() {
@@ -297,6 +300,8 @@ function problemText(problem: RulesProblem, t: TFunction): string {
       return t("rules.problems.onlyUltraRare");
     case "mainTooFew":
       return t("rules.problems.mainTooFew", { picks: problem.picks, min: problem.min });
+    case "offerSize":
+      return t("rules.problems.offerSize", { min: problem.min, max: problem.max });
     case "sideFull":
       return t("rules.problems.sideFull", {
         main: problem.mainOver,
@@ -411,6 +416,19 @@ function RulesPanel() {
           />
         </div>
         <p className={styles.hint}>{rounds}</p>
+      </fieldset>
+      <fieldset className={styles.group}>
+        <legend>{t("rules.offerSize")}</legend>
+        <div className={styles.row}>
+          <NumberField
+            label={t("rules.offerSizeValue")}
+            value={current.offerSize}
+            min={OFFER_MIN}
+            max={OFFER_MAX}
+            onChange={(offerSize) => set({ offerSize })}
+          />
+        </div>
+        <p className={styles.hint}>{t("rules.offerSizeHint", { count: current.offerSize })}</p>
       </fieldset>
       <fieldset className={styles.group}>
         <legend>{t("rules.copies")}</legend>

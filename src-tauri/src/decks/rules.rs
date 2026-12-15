@@ -346,6 +346,26 @@ mod tests {
     }
 
     #[test]
+    fn rituals_and_main_deck_pendulums_stay_out_of_the_extra_deck() {
+        for frame in [
+            "normal_pendulum",
+            "effect_pendulum",
+            "ritual",
+            "ritual_pendulum",
+        ] {
+            assert!(!is_extra_deck(&card(1, frame)), "{frame}");
+        }
+        for frame in [
+            "fusion_pendulum",
+            "synchro_pendulum",
+            "xyz_pendulum",
+            "link",
+        ] {
+            assert!(is_extra_deck(&card(1, frame)), "{frame}");
+        }
+    }
+
+    #[test]
     fn a_legal_forty_card_deck_is_valid() {
         let catalog = catalog();
         let rules = owning_everything(&catalog, HashMap::new());
