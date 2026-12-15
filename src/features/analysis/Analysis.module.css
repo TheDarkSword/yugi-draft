@@ -316,6 +316,24 @@
   background: #338ced;
 }
 
+.counts[data-kind="extra"] .countTrack i[data-frame="fusion"] {
+  background: #9455a0;
+}
+
+.counts[data-kind="extra"] .countTrack i[data-frame="synchro"] {
+  background: #d6d4d1;
+}
+
+.counts[data-kind="extra"] .countTrack i[data-frame="xyz"] {
+  background: #262d34;
+  outline: 1px solid #9aa8c2;
+  outline-offset: -1px;
+}
+
+.counts[data-kind="extra"] .countTrack i[data-frame="link"] {
+  background: #3a6fb8;
+}
+
 .countValue {
   color: var(--text);
   font-weight: 700;
@@ -371,7 +389,7 @@
   padding: 0;
   border: 0;
   border-radius: 4px 4px 0 0;
-  background: #338ced;
+  background: var(--monster);
   cursor: default;
 }
 

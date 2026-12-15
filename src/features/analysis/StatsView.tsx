@@ -174,7 +174,10 @@ function CountBars({
               {label(value)}
             </span>
             <span className={styles.countTrack} aria-hidden="true">
-              <i style={{ width: `${(count / highest) * 100}%` }} />
+              <i
+                data-frame={kind === "extra" ? value : undefined}
+                style={{ width: `${(count / highest) * 100}%` }}
+              />
             </span>
             <span className={styles.countValue}>{count}</span>
           </li>
