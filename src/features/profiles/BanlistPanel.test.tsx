@@ -2,7 +2,7 @@ import { clearMocks } from "@tauri-apps/api/mocks";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import type { BanlistRow } from "../../shared/bindings/BanlistRow";
-import { type Call, mockBackend } from "../../test/backend";
+import { banlists, type Call, edison, mockBackend } from "../../test/backend";
 import { BanlistPanel } from "./BanlistPanel";
 
 const row = (
@@ -31,8 +31,9 @@ beforeEach(() => {
   calls = mockBackend({
     banlist_view: () => ({
       profileName: "Progression Edison",
-      preset: "edison",
-      effective: "2010-03-01",
+      banlist: edison,
+      mode: "forced",
+      traditional: false,
       rows: [
         row(1, "Sangan", 1, 1),
         row(2, "Raigeki", 0, 0),
@@ -42,6 +43,7 @@ beforeEach(() => {
       ],
     }),
     banlist_candidates: () => [row(9, "Sanga del Tuono", null, null), row(1, "Sangan", 1, 1)],
+    banlist_lists: () => banlists,
   });
 });
 
@@ -52,10 +54,10 @@ afterEach(() => {
 
 const names = () => screen.getAllByRole("rowheader").map((cell) => cell.textContent);
 
-it("lists changes first with their origin, then the template by status", async () => {
+it("lists changes first with their origin, then the official list by status", async () => {
   render(<BanlistPanel />);
   expect(await screen.findByText("BANLIST · PROGRESSION EDISON")).toBeDefined();
-  expect(screen.getByText("Copia del modello Edison (marzo 2010) · 3 modifiche")).toBeDefined();
+  expect(screen.getByText("Marzo 2010 · Edison · Dal 1 marzo 2010 · 3 modifiche")).toBeDefined();
   expect(names()).toEqual([
     "Scettro",
     "Tifone Spaziale Mistico",
@@ -65,11 +67,11 @@ it("lists changes first with their origin, then the template by status", async (
   ]);
   expect(screen.getByText("Aggiunta")).toBeDefined();
   expect(screen.getAllByText("Modificata · era Limitata")).toHaveLength(2);
-  expect(screen.getAllByText("Modello Edison")).toHaveLength(2);
+  expect(screen.getAllByText("Banlist ufficiale")).toHaveLength(2);
   expect(screen.getByText("Limitate 2")).toBeDefined();
 });
 
-it("changes a status, adds a card found by name and restores the template", async () => {
+it("changes a status, adds a card found by name and restores the official list", async () => {
   render(<BanlistPanel />);
   await screen.findByText("BANLIST · PROGRESSION EDISON");
   const raigeki = screen.getByRole("group", { name: "Stato in banlist di Raigeki" });
@@ -92,26 +94,51 @@ it("changes a status, adds a card found by name and restores the template", asyn
     }),
   );
 
-  fireEvent.click(screen.getByRole("button", { name: "Ripristina il modello" }));
-  const dialog = dialogNamed("Ripristinare il modello?");
+  fireEvent.click(screen.getByRole("button", { name: "Ripristina la banlist" }));
+  const dialog = dialogNamed("Ripristinare la banlist?");
   fireEvent.click(within(dialog).getByRole("button", { name: "Ripristina", hidden: true }));
   await waitFor(() => expect(calls.some((c) => c.cmd === "banlist_reset")).toBe(true));
 });
 
-it("switches the profile to another template, telling how many edits are lost", async () => {
+it("switches the profile to another list, telling how many edits are lost", async () => {
   render(<BanlistPanel />);
-  fireEvent.click(await screen.findByRole("button", { name: "Cambia modello" }));
-  const dialog = dialogNamed("Cambiare il modello della banlist?");
+  fireEvent.click(await screen.findByRole("button", { name: "Cambia banlist" }));
+  const dialog = dialogNamed("Cambiare la banlist?");
   expect(dialog.textContent).toContain("Le 3 modifiche fatte a mano si perdono.");
-  const confirm = within(dialog).getByRole("button", { name: "Cambia modello", hidden: true });
+  const confirm = within(dialog).getByRole("button", { name: "Cambia banlist", hidden: true });
   expect(confirm).toHaveProperty("disabled", true);
+  await waitFor(() =>
+    expect(within(dialog).getAllByRole("radio", { hidden: true })).toHaveLength(4),
+  );
+  const radios = within(dialog).getAllByRole("radio", { hidden: true });
+  expect(radios.map((radio) => radio.parentElement?.textContent?.split("Dal")[0])).toEqual([
+    "Nessuna banlistQualsiasi carta, fino a 3 copie",
+    "Ottobre 2026",
+    "Marzo 2010 Edison",
+    "Aprile 2005 Goat",
+  ]);
 
-  fireEvent.click(within(dialog).getByRole("radio", { name: /Unlimited/, hidden: true }));
+  fireEvent.click(within(dialog).getByRole("radio", { name: /Aprile 2005/, hidden: true }));
   expect(confirm).toHaveProperty("disabled", false);
   fireEvent.click(confirm);
   await waitFor(() =>
-    expect(calls.find((c) => c.cmd === "banlist_change_preset")?.args).toEqual({
-      preset: "unlimited",
+    expect(calls.find((c) => c.cmd === "banlist_change")?.args).toEqual({ banlist: "2005-04-01" }),
+  );
+});
+
+it("makes the banlist visual only and turns Traditional on", async () => {
+  render(<BanlistPanel />);
+  expect(
+    await screen.findByText("Il deck builder non ti fa superare i limiti della banlist."),
+  ).toBeDefined();
+  fireEvent.click(screen.getByRole("button", { name: "Visiva" }));
+  await waitFor(() =>
+    expect(calls.find((c) => c.cmd === "banlist_set_mode")?.args).toEqual({ mode: "visual" }),
+  );
+  fireEvent.click(screen.getByRole("switch", { name: "Traditional" }));
+  await waitFor(() =>
+    expect(calls.find((c) => c.cmd === "banlist_set_traditional")?.args).toEqual({
+      traditional: true,
     }),
   );
 });

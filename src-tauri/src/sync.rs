@@ -22,7 +22,7 @@ use crate::{
     images::{IMAGE_BASE, ImageProgress, ImageService, queue::Priority},
     net::{self, Http, YGOPRODECK_REQUESTS_PER_SECOND},
     paths::DataPaths,
-    profiles::{UserError, UserStore, collection, profile},
+    profiles::{UserError, UserStore, banlist, collection, profile},
     search,
 };
 
@@ -170,20 +170,20 @@ impl AppState {
             let Some(id) = profile::active_id(conn)? else {
                 return Ok(None);
             };
-            let preset = profile::get(conn, id)?.preset;
+            let list = profile::get(conn, id)?.banlist;
             Ok(Some((
                 collection::owned(conn, id)?.into_keys().collect::<Vec<_>>(),
-                preset,
+                list,
             )))
         });
-        let Ok(Some((owned, preset))) = wanted else {
+        let Ok(Some((owned, list))) = wanted else {
             return;
         };
-        if let Some(format) = preset.catalog_format() {
+        if let Some(list) = list.and_then(|info| banlist::find(&info.date)) {
             let in_format = catalog
                 .cards()
                 .iter()
-                .filter(|c| c.formats.iter().any(|f| f == format));
+                .filter(|c| list.admits(catalog.released(c)));
             images.prioritize(in_format.map(|c| c.id), Priority::Format);
         }
         images.prioritize(owned, Priority::Owned);

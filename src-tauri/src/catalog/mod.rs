@@ -80,6 +80,17 @@ pub struct Card {
     pub in_cdb: bool,
 }
 
+/// A `YYYY-MM-DD` date as the number `YYYYMMDD`, which sorts the same way.
+#[must_use]
+pub fn day(date: &str) -> Option<u32> {
+    let digits: String = date.chars().filter(char::is_ascii_digit).collect();
+    if digits.len() == 8 {
+        digits.parse().ok()
+    } else {
+        None
+    }
+}
+
 const MONSTER_FRAMES: [&str; 6] = ["normal", "effect", "fusion", "ritual", "synchro", "xyz"];
 const SPELL_KINDS: [&str; 6] = [
     "Normal",
@@ -171,6 +182,16 @@ impl Catalog {
         self.card_sets = index;
         self.sets = sets;
         self
+    }
+
+    /// The card's first TCG release (`YYYYMMDD`): its own date, or else its earliest TCG set.
+    #[must_use]
+    pub fn released(&self, card: &Card) -> Option<u32> {
+        card.tcg_date.as_deref().and_then(day).or_else(|| {
+            self.sets_of(card.id)
+                .filter_map(|set| set.tcg_date.as_deref().and_then(day))
+                .min()
+        })
     }
 
     pub fn sets_of(&self, card: u32) -> impl Iterator<Item = &SetInfo> {

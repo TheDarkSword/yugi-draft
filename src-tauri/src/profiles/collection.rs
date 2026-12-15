@@ -286,16 +286,13 @@ pub(crate) fn add_import(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::profiles::{
-        profile::{self, FormatPreset},
-        test_store,
-    };
+    use crate::profiles::{banlist, profile, test_store};
 
     #[test]
     fn collection_is_the_sum_of_movements_and_remembers_first_imports() {
         let (_dir, store) = test_store();
         let p = store
-            .write(|tx| profile::create(tx, "P", FormatPreset::Edison))
+            .write(|tx| profile::create(tx, "P", Some(banlist::EDISON)))
             .unwrap();
         let lob = store
             .write(|tx| Ok(add_import(tx, p, 1, &[(1, 3), (2, 1)])))
@@ -356,7 +353,7 @@ mod tests {
     fn manual_changes_cannot_go_below_zero_and_can_be_undone() {
         let (_dir, store) = test_store();
         let p = store
-            .write(|tx| profile::create(tx, "P", FormatPreset::Edison))
+            .write(|tx| profile::create(tx, "P", Some(banlist::EDISON)))
             .unwrap();
         store
             .write(|tx| Ok(add_import(tx, p, 1, &[(1, 2)])))
@@ -372,7 +369,7 @@ mod tests {
     fn undoing_an_import_reports_decks_left_short() {
         let (_dir, store) = test_store();
         let p = store
-            .write(|tx| profile::create(tx, "P", FormatPreset::Edison))
+            .write(|tx| profile::create(tx, "P", Some(banlist::EDISON)))
             .unwrap();
         store
             .write(|tx| Ok(add_import(tx, p, 1, &[(1, 1)])))
@@ -434,7 +431,7 @@ pub fn search_data(conn: &Connection, profile_id: u32, imports: &[u32]) -> UserR
             .query_map(params![profile_id, latest], |r| r.get(0))?
             .collect::<rusqlite::Result<_>>()?;
     }
-    data.limits = super::banlist::limits(conn, profile_id)?;
+    data.limits = super::banlist::in_force(conn, profile_id)?;
     let mut stmt = conn.prepare(
         "SELECT DISTINCT card_id FROM movements WHERE profile_id = ?1 AND import_id = ?2",
     )?;
@@ -507,16 +504,13 @@ pub fn first_obtained(
 #[cfg(test)]
 mod search_data_tests {
     use super::*;
-    use crate::profiles::{
-        profile::{self, FormatPreset},
-        test_store,
-    };
+    use crate::profiles::{banlist, profile, test_store};
 
     #[test]
     fn gathers_what_the_search_needs() {
         let (_dir, store) = test_store();
         let p = store
-            .write(|tx| profile::create(tx, "P", FormatPreset::Edison))
+            .write(|tx| profile::create(tx, "P", Some(banlist::EDISON)))
             .unwrap();
         let lob = store
             .write(|tx| Ok(add_import(tx, p, 1, &[(1, 3), (2, 1)])))

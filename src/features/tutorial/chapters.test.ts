@@ -111,10 +111,9 @@ describe("tutorial chapters", () => {
     clearMocks();
   });
 
-  it("shows as news of 1.1.0 the new template switch, the large card view and the MDPro3 controls", () => {
+  it("shows as news of 1.1.0 the large card view and the MDPro3 controls", () => {
     const news = newsSince(buildChapters(), "1.0.2", "1.1.0");
     expect(news.map((chapter) => [chapter.id, chapter.steps.map((step) => step.id)])).toEqual([
-      ["profiles", ["preset"]],
       ["collection", ["zoom"]],
       ["deck", ["add", "side", "drag"]],
     ]);
@@ -122,9 +121,10 @@ describe("tutorial chapters", () => {
     expect(newsSince(buildChapters(), "1.1.0", "1.1.0")).toEqual([]);
   });
 
-  it("shows as news of 1.2.0 the MDPro3 order and the large card from the deck builder", () => {
+  it("shows as news of 1.2.0 every banlist, its modes, the MDPro3 order and the large card", () => {
     const news = newsSince(buildChapters(), "1.1.0", "1.2.0");
     expect(news.map((chapter) => [chapter.id, chapter.steps.map((step) => step.id)])).toEqual([
+      ["profiles", ["preset", "mode", "traditional"]],
       ["deck", ["order", "zoom"]],
     ]);
   });

@@ -2,7 +2,12 @@
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": {
-    "includes": ["**", "!src/shared/bindings", "!crates/*/permissions"]
+    "includes": [
+      "**",
+      "!src/shared/bindings",
+      "!crates/*/permissions",
+      "!src-tauri/resources/banlists"
+    ]
   },
   "formatter": {
     "enabled": true,

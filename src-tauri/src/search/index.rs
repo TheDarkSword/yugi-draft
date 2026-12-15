@@ -40,7 +40,7 @@ struct Entry {
     def: Option<i32>,
     rarity: Option<Rarity>,
     archetype: Option<String>,
-    formats: Vec<String>,
+    released: Option<u32>,
     name_it: String,
     name_en: String,
     effect: String,
@@ -83,7 +83,7 @@ impl Index {
                     def: card.def,
                     rarity: card.md_rarity,
                     archetype: card.archetype.clone(),
-                    formats: card.formats.clone(),
+                    released: catalog.released(card),
                     name_it,
                     name_en,
                     effect,
@@ -131,8 +131,8 @@ impl Index {
                 let in_scope = owned.is_some()
                     || (query.whole_format
                         && context
-                            .format
-                            .is_none_or(|format| entry.formats.iter().any(|f| f == format)));
+                            .banlist
+                            .is_none_or(|banlist| banlist.admits(entry.released)));
                 let limit = context.limits.get(&entry.duel_code).copied();
                 (in_scope && matches(entry, query, context, &words, owned.unwrap_or(0), limit))
                     .then(|| {
@@ -312,7 +312,7 @@ mod tests {
     use std::collections::{HashMap, HashSet};
 
     use super::*;
-    use crate::search::Range;
+    use crate::{profiles::banlist, search::Range};
 
     fn monster(
         id: u32,
@@ -334,8 +334,7 @@ mod tests {
             atk: Some(atk),
             def: Some(1000),
             md_rarity: Some(Rarity::R),
-            formats: vec!["Edison".into()],
-            ..Card::sample(id, None)
+            ..Card::sample(id, Some("2009-01-01"))
         }
     }
 
@@ -348,8 +347,7 @@ mod tests {
             race: Some(race.into()),
             desc_en: desc.into(),
             md_rarity: Some(Rarity::UR),
-            formats: vec!["Edison".into()],
-            ..Card::sample(id, None)
+            ..Card::sample(id, Some("2009-01-01"))
         }
     }
 
@@ -419,11 +417,11 @@ mod tests {
                 ..Card::sample(8, None)
             },
             Card {
-                formats: vec!["GOAT".into()],
+                tcg_date: Some("2011-06-01".into()),
                 ..monster(
                     9,
-                    "Solo Goat",
-                    "Goat Only",
+                    "Uscito Dopo",
+                    "Released Later",
                     "Normal Monster",
                     "normal",
                     2,
@@ -437,7 +435,7 @@ mod tests {
     fn owned_all() -> Context {
         Context {
             owned: (1..=9).map(|id| (id, (id % 3 + 1, id))).collect(),
-            format: Some("Edison"),
+            banlist: banlist::find(banlist::EDISON),
             ..Context::default()
         }
     }
@@ -524,7 +522,7 @@ mod tests {
         let index = index();
         let ctx = Context {
             owned: HashMap::from([(1, (3, 1))]),
-            format: Some("Edison"),
+            banlist: banlist::find(banlist::EDISON),
             ..Context::default()
         };
         assert_eq!(ids(&index, &Query::default(), &ctx), [1]);
@@ -536,7 +534,7 @@ mod tests {
         assert_eq!(found.len(), 7);
         assert!(!found.contains(&9));
         let unlimited = Context {
-            format: None,
+            banlist: None,
             ..ctx
         };
         assert_eq!(ids(&index, &all, &unlimited).len(), 8);

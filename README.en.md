@@ -6,7 +6,7 @@ Desktop deck builder for the Yu-Gi-Oh! **Progression Series**: open boxes on the
 
 ## Features
 
-- **Profiles** for each series, each with its own collection, decks and banlist (Edison, Goat and Unlimited templates included).
+- **Profiles** for each series, each with its own collection, decks and banlist, which is also its format: every TCG banlist from 2002 to today, with the format's name (Goat, Edison, …), enforced or only shown, with a Traditional option.
 - **Box import** of the YGOPRODeck simulator's `draft.ydk`, with a preview, set recognition and a history you can undo.
 - **Deck builder** with the same rules as the MDPro3 engine: owned copies, banlist limits, cards "treated as" another; drag and drop, undo/redo and keyboard shortcuts.
 - Instant **search and filters** over about 15,000 cards, with Master Duel rarities.

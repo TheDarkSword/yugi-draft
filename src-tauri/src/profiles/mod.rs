@@ -78,6 +78,16 @@ CREATE TABLE banlist_entries(
     PRIMARY KEY (profile_id, card_id)
 ) WITHOUT ROWID;
 CREATE TABLE settings(key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
+", "
+ALTER TABLE profiles ADD COLUMN banlist TEXT;
+ALTER TABLE profiles ADD COLUMN banlist_mode TEXT NOT NULL DEFAULT 'forced'
+    CHECK (banlist_mode IN ('forced', 'visual'));
+ALTER TABLE profiles ADD COLUMN traditional INTEGER NOT NULL DEFAULT 0 CHECK (traditional IN (0, 1));
+UPDATE profiles SET banlist = CASE format_preset
+    WHEN 'edison' THEN '2010-03-01'
+    WHEN 'goat' THEN '2005-04-01'
+END;
+ALTER TABLE profiles DROP COLUMN format_preset;
 "];
 
 #[derive(Debug, thiserror::Error)]
@@ -196,6 +206,8 @@ mod tests {
             db::migrate(&mut conn, &MIGRATIONS[..1]).unwrap();
             conn.execute_batch(
                 "INSERT INTO profiles VALUES (1, 'Progression Edison', 'edison', 1, 1, NULL);
+                 INSERT INTO profiles VALUES (2, 'Goat', 'goat', 1, 1, NULL);
+                 INSERT INTO profiles VALUES (3, 'Libero', 'unlimited', 1, 1, NULL);
                  INSERT INTO imports VALUES (1, 1, 1, 'Legend of Blue Eyes', 'LOB', NULL, 'h', 2, 1);
                  INSERT INTO movements VALUES (1, 1, 1, 89631139, 2, NULL, 1);
                  INSERT INTO collection VALUES (1, 89631139, 2, 1);
@@ -210,9 +222,20 @@ mod tests {
             .read(|c| Ok(c.pragma_query_value(None, "user_version", |r| r.get(0))?))
             .unwrap();
         assert_eq!(version, i64::try_from(MIGRATIONS.len()).unwrap());
-        let profiles = store.read(profile::list).unwrap();
+        let mut profiles = store.read(profile::list).unwrap();
+        profiles.sort_by_key(|p| p.id);
         assert_eq!(profiles[0].name, "Progression Edison");
         assert_eq!((profiles[0].cards, profiles[0].decks), (2, 1));
+        let lists: Vec<_> = profiles
+            .iter()
+            .map(|p| p.banlist.as_ref().map(|b| b.date.as_str()))
+            .collect();
+        assert_eq!(lists, [Some(banlist::EDISON), Some(banlist::GOAT), None]);
+        assert!(
+            profiles
+                .iter()
+                .all(|p| p.banlist_mode == profile::BanlistMode::Forced && !p.traditional)
+        );
         assert_eq!(
             store
                 .read(|c| settings::get(c, settings::EXPORT_FOLDER))
@@ -234,12 +257,12 @@ mod tests {
     fn restores_a_backup_after_saving_the_current_state() {
         let (_dir, store) = test_store();
         store
-            .write(|tx| profile::create(tx, "Prima", profile::FormatPreset::Edison))
+            .write(|tx| profile::create(tx, "Prima", Some(banlist::EDISON)))
             .unwrap();
         store.backup(BackupReason::Manual).unwrap();
         let manual = store.backups().unwrap()[0].name.clone();
         store
-            .write(|tx| profile::create(tx, "Dopo", profile::FormatPreset::Goat))
+            .write(|tx| profile::create(tx, "Dopo", Some(banlist::GOAT)))
             .unwrap();
 
         store.restore(&manual).unwrap();

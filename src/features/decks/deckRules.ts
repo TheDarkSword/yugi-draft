@@ -6,6 +6,7 @@ import { cardName } from "../cards/cardName";
 export const MAIN_MIN = 40;
 export const SECTION_MAX: Record<Section, number> = { main: 60, extra: 15, side: 15 };
 export const sectionKeys: Section[] = ["main", "extra", "side"];
+const MAX_COPIES = 3;
 
 export type Cards = Record<number, DeckCard>;
 export type Slot = { section: Section; index: number };
@@ -143,7 +144,10 @@ export function slotToRemove(sections: Sections, id: number, from: Section | nul
   return lastSlotOf(sections, id);
 }
 
-/** Copies past the owned ones are missing; copies past the limit of their name are over. */
+/**
+ * Copies past the owned ones are missing; copies past the banlist limit of their name are over,
+ * also when the banlist is only shown and lets them in.
+ */
 export function slotProblems(sections: Sections, cards: Cards): Record<Section, SlotProblem[]> {
   const seen = new Map<number, number>();
   const seenGroup = new Map<number, number>();
@@ -159,7 +163,8 @@ export function slotProblems(sections: Sections, cards: Cards): Record<Section, 
       }
       const group = (seenGroup.get(card.duelCode) ?? 0) + 1;
       seenGroup.set(card.duelCode, group);
-      result[key].push(copies > card.owned ? "missing" : group > card.max ? "over" : null);
+      const allowed = Math.min(card.limit ?? MAX_COPIES, MAX_COPIES);
+      result[key].push(copies > card.owned ? "missing" : group > allowed ? "over" : null);
     }
   }
   return result;

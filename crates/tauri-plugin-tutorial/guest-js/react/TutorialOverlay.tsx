@@ -111,7 +111,11 @@ function Scene({
   const stageSize = useSize(stage) ?? FALLBACK_STAGE;
   const edge: Edge = step.edge ?? "bottom";
   const target = view.ready && !leaving ? step.target : undefined;
-  const measured = useTargetRects(target, edge === "bottom" ? stageSize.height + MARGIN : 0);
+  const measured = useTargetRects(
+    target,
+    edge === "bottom" ? stageSize.height + MARGIN : 0,
+    padding,
+  );
   const settled = view.ready && measured.target === target;
   const holes = useMemo(
     () => measured.rects.map((rect) => inflate(rect, padding, viewport)),

@@ -15,6 +15,7 @@ import { Columns, Panel, Stat } from "../../shared/ui/Panel";
 import { CardGrid } from "../cards/CardTile";
 import { cardName } from "../cards/cardName";
 import { Rarities, rarityCounts } from "../cards/Rarities";
+import { EDISON } from "../profiles/banlists";
 import styles from "./CollectionScreen.module.css";
 import { ManualChange } from "./ManualChange";
 
@@ -96,7 +97,6 @@ export function CollectionScreen() {
             <li className={styles.created}>
               {t("collection.created", {
                 date: formatDate(overview.profile.createdAt, i18n.language),
-                preset: t(`presets.${overview.profile.preset}.name`),
               })}
             </li>
           </ol>
@@ -112,7 +112,7 @@ export function CollectionScreen() {
             <Stat
               value={overview.imports}
               label={
-                overview.profile.preset === "edison"
+                overview.profile.banlist?.date === EDISON
                   ? t("collection.importsOf", { total: EDISON_BOXES })
                   : t("collection.imports")
               }

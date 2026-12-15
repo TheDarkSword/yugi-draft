@@ -1,7 +1,7 @@
 import { clearMocks } from "@tauri-apps/api/mocks";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
-import { mockBackend, profile } from "../../test/backend";
+import { banlists, goat, mockBackend, profile } from "../../test/backend";
 import { ProfilesScreen } from "./ProfilesScreen";
 
 afterEach(() => {
@@ -10,19 +10,31 @@ afterEach(() => {
 });
 
 it("creates the first profile with the chosen banlist", async () => {
-  const calls = mockBackend({ profiles_list: () => [], profile_create: () => profile });
+  const calls = mockBackend({
+    profiles_list: () => [],
+    profile_create: () => profile,
+    banlist_lists: () => banlists,
+  });
   render(<ProfilesScreen firstProfile />);
 
   fireEvent.change(screen.getByLabelText("Nome della serie"), {
     target: { value: "Goat con Fire" },
   });
-  fireEvent.click(screen.getByLabelText(/Goat/));
+  expect(await screen.findByRole("radio", { name: /Marzo 2010 Edison/ })).toHaveProperty(
+    "checked",
+    true,
+  );
+  fireEvent.change(screen.getByLabelText("Cerca per mese, anno o formato…"), {
+    target: { value: "goat" },
+  });
+  expect(screen.getAllByRole("radio")).toHaveLength(1);
+  fireEvent.click(screen.getByRole("radio", { name: /Aprile 2005 Goat/ }));
   fireEvent.click(screen.getByRole("button", { name: "Crea profilo" }));
 
   await waitFor(() => expect(calls.some((c) => c.cmd === "profile_create")).toBe(true));
   expect(calls.find((c) => c.cmd === "profile_create")?.args).toEqual({
     name: "Goat con Fire",
-    preset: "goat",
+    banlist: "2005-04-01",
   });
 });
 
@@ -32,7 +44,7 @@ it("lists profiles and opens another one", async () => {
     id: 2,
     name: "Goat con Fire",
     active: false,
-    preset: "goat" as const,
+    banlist: goat,
   };
   const calls = mockBackend({ profiles_list: () => [profile, other] });
   render(<ProfilesScreen firstProfile={false} />);

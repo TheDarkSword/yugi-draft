@@ -4,6 +4,7 @@ import { useAppStore } from "../../app/appStore";
 import { useCardLanguage } from "../../shared/preferences";
 import { Button } from "../../shared/ui/Button";
 import { Popover } from "../../shared/ui/Popover";
+import { formatName } from "../profiles/banlists";
 import styles from "./DeckBar.module.css";
 import { DeckMenu } from "./DeckMenu";
 import { useDeckStore } from "./deckStore";
@@ -86,14 +87,14 @@ export function DeckBar() {
 }
 
 function Validity() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const cardsLanguage = useCardLanguage();
   const check = useDeckStore((state) => state.check);
   const cards = useDeckStore((state) => state.cards);
-  const preset = useAppStore((state) => state.profile?.preset ?? "unlimited");
+  const banlist = useAppStore((state) => state.profile?.banlist ?? null);
   const [open, setOpen] = useState(false);
   if (!check) return null;
-  const format = t(`presets.${preset}.name`);
+  const format = formatName(banlist, i18n.language, t);
 
   return (
     <Popover

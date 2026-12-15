@@ -2,13 +2,14 @@ import { useTranslation } from "react-i18next";
 import { useAppStore } from "../../app/appStore";
 import { useDeckStore } from "../decks/deckStore";
 import { validityText } from "../decks/deckText";
+import { formatName } from "../profiles/banlists";
 import styles from "./Analysis.module.css";
 
 /** The header of the test hand and statistics page, as in the mockup: back to the deck and its name. */
 export function AnalysisHeader() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useAppStore((state) => state.navigate);
-  const preset = useAppStore((state) => state.profile?.preset ?? "unlimited");
+  const banlist = useAppStore((state) => state.profile?.banlist ?? null);
   const { name, sections, check } = useDeckStore();
 
   return (
@@ -37,7 +38,7 @@ export function AnalysisHeader() {
             validity: !check
               ? ""
               : check.valid
-                ? t("analysis.valid", { format: t(`presets.${preset}.name`) })
+                ? t("analysis.valid", { format: formatName(banlist, i18n.language, t) })
                 : validityText(check, "", t),
           })}
         </span>

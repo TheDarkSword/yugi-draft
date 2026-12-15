@@ -8,6 +8,10 @@
   box-shadow: 0 24px 60px rgb(0 0 0 / 55%);
 }
 
+.dialog[data-wide="true"] {
+  width: min(640px, calc(100vw - 48px));
+}
+
 .dialog::backdrop {
   background: rgb(4 8 18 / 70%);
 }

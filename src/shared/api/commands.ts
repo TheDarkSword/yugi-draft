@@ -2,6 +2,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { AppInfo } from "../bindings/AppInfo";
 import type { BackupFile } from "../bindings/BackupFile";
+import type { BanlistInfo } from "../bindings/BanlistInfo";
+import type { BanlistMode } from "../bindings/BanlistMode";
 import type { BanlistRow } from "../bindings/BanlistRow";
 import type { BanlistView } from "../bindings/BanlistView";
 import type { CardEntry } from "../bindings/CardEntry";
@@ -16,7 +18,6 @@ import type { DeckView } from "../bindings/DeckView";
 import type { ErrorPayload } from "../bindings/ErrorPayload";
 import type { ExportResult } from "../bindings/ExportResult";
 import type { ExportSettings } from "../bindings/ExportSettings";
-import type { FormatPreset } from "../bindings/FormatPreset";
 import type { HistoryEntry } from "../bindings/HistoryEntry";
 import type { ImportPreview } from "../bindings/ImportPreview";
 import type { ImportRequest } from "../bindings/ImportRequest";
@@ -46,8 +47,8 @@ export const commands = {
   backupRestore: (name: string) => invoke<void>("backup_restore", { name }),
 
   profilesList: () => invoke<Profile[]>("profiles_list"),
-  profileCreate: (name: string, preset: FormatPreset) =>
-    invoke<Profile>("profile_create", { name, preset }),
+  profileCreate: (name: string, banlist: string | null) =>
+    invoke<Profile>("profile_create", { name, banlist }),
   profileRename: (id: number, name: string) => invoke<void>("profile_rename", { id, name }),
   profileSetArchived: (id: number, archived: boolean) =>
     invoke<void>("profile_set_archived", { id, archived }),
@@ -76,7 +77,11 @@ export const commands = {
   banlistSet: (cardId: number, limit: number | null) =>
     invoke<void>("banlist_set", { cardId, limit }),
   banlistReset: () => invoke<void>("banlist_reset"),
-  banlistChangePreset: (preset: FormatPreset) => invoke<void>("banlist_change_preset", { preset }),
+  banlistLists: () => invoke<BanlistInfo[]>("banlist_lists"),
+  banlistChange: (banlist: string | null) => invoke<void>("banlist_change", { banlist }),
+  banlistSetMode: (mode: BanlistMode) => invoke<void>("banlist_set_mode", { mode }),
+  banlistSetTraditional: (traditional: boolean) =>
+    invoke<void>("banlist_set_traditional", { traditional }),
 
   decksList: () => invoke<DeckListItem[]>("decks_list"),
   deckOpen: (deckId: number) => invoke<DeckView>("deck_open", { deckId }),

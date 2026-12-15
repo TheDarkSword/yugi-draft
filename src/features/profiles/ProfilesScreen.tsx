@@ -2,7 +2,6 @@ import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAppStore } from "../../app/appStore";
 import { commands } from "../../shared/api/commands";
-import type { FormatPreset } from "../../shared/bindings/FormatPreset";
 import type { Profile } from "../../shared/bindings/Profile";
 import { formatDate } from "../../shared/format";
 import { useAsync } from "../../shared/hooks/useAsync";
@@ -11,7 +10,8 @@ import { ConfirmDialog } from "../../shared/ui/ConfirmDialog";
 import { ErrorMessage } from "../../shared/ui/ErrorMessage";
 import { Panel } from "../../shared/ui/Panel";
 import { BanlistPanel } from "./BanlistPanel";
-import { PresetPicker } from "./PresetPicker";
+import { BanlistPicker } from "./BanlistPicker";
+import { EDISON, formatName } from "./banlists";
 import styles from "./ProfilesScreen.module.css";
 
 export function ProfilesScreen({ firstProfile }: { firstProfile: boolean }) {
@@ -43,9 +43,9 @@ export function ProfilesScreen({ firstProfile }: { firstProfile: boolean }) {
         <ErrorMessage error={error} />
         <CreateProfile
           first
-          onCreate={(name, preset) =>
+          onCreate={(name, banlist) =>
             run(async () => {
-              await commands.profileCreate(name, preset);
+              await commands.profileCreate(name, banlist);
               navigate("collection");
             })
           }
@@ -93,9 +93,9 @@ export function ProfilesScreen({ firstProfile }: { firstProfile: boolean }) {
         </Panel>
         <CreateProfile
           first={false}
-          onCreate={(name, preset) =>
+          onCreate={(name, banlist) =>
             run(async () => {
-              await commands.profileCreate(name, preset);
+              await commands.profileCreate(name, banlist);
               navigate("collection");
             })
           }
@@ -152,7 +152,11 @@ function ProfileRow({
         )}
         <span className={styles.meta}>
           {t("profiles.meta", {
-            preset: t(`presets.${profile.preset}.name`),
+            banlist: profile.banlist
+              ? t("profiles.banlistNamed", {
+                  name: formatName(profile.banlist, i18n.language, t),
+                })
+              : t("banlists.none"),
             episode: profile.episodes,
             cards: profile.cards,
             decks: profile.decks,
@@ -225,15 +229,15 @@ function CreateProfile({
   onCreate,
 }: {
   first: boolean;
-  onCreate: (name: string, preset: FormatPreset) => void;
+  onCreate: (name: string, banlist: string | null) => void;
 }) {
   const { t } = useTranslation();
   const [name, setName] = useState("");
-  const [preset, setPreset] = useState<FormatPreset>("edison");
+  const [banlist, setBanlist] = useState<string | null>(EDISON);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (name.trim()) onCreate(name, preset);
+    if (name.trim()) onCreate(name, banlist);
   };
 
   return (
@@ -249,11 +253,11 @@ function CreateProfile({
             onChange={(event) => setName(event.target.value)}
           />
         </label>
-        <PresetPicker
-          name="preset"
+        <BanlistPicker
+          name="banlist"
           legend={t("profiles.banlist")}
-          value={preset}
-          onChange={setPreset}
+          value={banlist}
+          onChange={setBanlist}
         />
         <p className={styles.meta}>{t("profiles.banlistCopy")}</p>
         <Button type="submit" variant="primary" disabled={!name.trim()}>

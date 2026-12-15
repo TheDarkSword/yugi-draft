@@ -87,7 +87,9 @@ export function buildChapters({ greeted = false } = {}): Chapter[] {
         },
         { id: "counts", target: `${at("banlist-count")}, tr[data-card="${REBORN}"]` },
         { id: "reset", target: at("banlist-reset") },
-        { id: "preset", target: at("banlist-preset"), since: "1.1.0" },
+        { id: "preset", target: at("banlist-preset"), since: "1.2.0" },
+        { id: "mode", target: at("banlist-mode"), since: "1.2.0" },
+        { id: "traditional", target: at("banlist-traditional"), since: "1.2.0" },
       ],
       async () => {
         await prepare("profile");

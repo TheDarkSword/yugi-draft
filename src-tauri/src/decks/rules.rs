@@ -7,7 +7,10 @@ use ts_rs::TS;
 use super::{Section, Sections};
 use crate::{
     catalog::{Card, Catalog, Rarity},
-    profiles::{UserResult, banlist, collection},
+    profiles::{
+        UserResult, banlist, collection,
+        profile::{self, BanlistMode},
+    },
     search::Category,
 };
 
@@ -38,8 +41,10 @@ pub struct DeckCard {
     /// Copies of every card with the same code count together ("treated as" names).
     pub duel_code: u32,
     pub owned: u32,
-    /// The lower of 3 and the banlist limit.
+    /// Copies the deck builder lets in: the lower of 3 and the banlist limit, or 3 when the
+    /// banlist is only shown.
     pub max: u32,
+    /// The banlist limit in force; `None` for unlimited.
     pub limit: Option<u8>,
     pub extra_deck: bool,
     pub exportable: bool,
@@ -86,6 +91,7 @@ pub struct Rules<'a> {
     catalog: &'a Catalog,
     owned: HashMap<u32, u32>,
     limits: HashMap<u32, u8>,
+    mode: BanlistMode,
 }
 
 impl<'a> Rules<'a> {
@@ -95,7 +101,15 @@ impl<'a> Rules<'a> {
             catalog,
             owned,
             limits,
+            mode: BanlistMode::Forced,
         }
+    }
+
+    /// In Visual mode the deck builder takes up to 3 copies of anything; the check still reports
+    /// the cards past their limit.
+    #[must_use]
+    pub fn with_mode(self, mode: BanlistMode) -> Self {
+        Self { mode, ..self }
     }
 
     pub fn load(conn: &Connection, catalog: &'a Catalog, profile_id: u32) -> UserResult<Self> {
@@ -103,11 +117,8 @@ impl<'a> Rules<'a> {
             .into_iter()
             .map(|(card, entry)| (card, entry.qty))
             .collect();
-        Ok(Self::new(
-            catalog,
-            owned,
-            banlist::limits(conn, profile_id)?,
-        ))
+        let mode = profile::get(conn, profile_id)?.banlist_mode;
+        Ok(Self::new(catalog, owned, banlist::in_force(conn, profile_id)?).with_mode(mode))
     }
 
     #[must_use]
@@ -128,7 +139,10 @@ impl<'a> Rules<'a> {
             race: card.race.clone(),
             duel_code: rule.duel_code,
             owned: rule.owned,
-            max: rule.max,
+            max: match self.mode {
+                BanlistMode::Forced => rule.max,
+                BanlistMode::Visual => MAX_COPIES,
+            },
             limit: rule.limit,
             extra_deck: rule.extra_deck,
             exportable: rule.exportable,
@@ -339,6 +353,33 @@ mod tests {
         assert_eq!(
             (harpie.duel_code, harpie.max, harpie.limit),
             (1, 2, Some(2))
+        );
+    }
+
+    #[test]
+    fn visual_mode_lets_cards_past_the_limit_in_but_still_reports_them() {
+        let catalog = catalog();
+        let rules = owning_everything(&catalog, HashMap::from([(4, 0), (1, 1)]))
+            .with_mode(BanlistMode::Visual);
+        let banned = rules.card(4).unwrap();
+        assert_eq!((banned.max, banned.limit), (MAX_COPIES, Some(0)));
+        let mut main: Vec<u32> = (100..138).collect();
+        main.extend([4, 1]);
+        let check = rules.check(&sections(&main, &[], &[1]));
+        assert_eq!(
+            check.issues,
+            [
+                Issue::OverLimit {
+                    card_id: 1,
+                    used: 2,
+                    max: 1
+                },
+                Issue::OverLimit {
+                    card_id: 4,
+                    used: 1,
+                    max: 0
+                }
+            ]
         );
     }
 

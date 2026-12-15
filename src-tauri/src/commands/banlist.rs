@@ -10,8 +10,8 @@ use crate::{
     error::{AppError, AppResult},
     profiles::{
         BackupReason,
-        banlist::{self, template},
-        profile::{self, FormatPreset},
+        banlist::{self, BanlistInfo},
+        profile::{self, BanlistMode},
     },
     sync::AppState,
 };
@@ -38,9 +38,10 @@ pub struct BanlistRow {
 #[ts(export)]
 pub struct BanlistView {
     pub profile_name: String,
-    pub preset: FormatPreset,
-    /// When the template took effect (`YYYY-MM-DD`); `None` for Unlimited.
-    pub effective: Option<String>,
+    /// The bundled list the profile copies; `None` when it has none.
+    pub banlist: Option<BanlistInfo>,
+    pub mode: BanlistMode,
+    pub traditional: bool,
     pub rows: Vec<BanlistRow>,
 }
 
@@ -65,14 +66,16 @@ pub async fn banlist_view(state: State<'_, AppState>) -> AppResult<BanlistView> 
     } = active(&state).await?;
     Ok(user.read(|conn| {
         let profile = profile::get(conn, profile_id)?;
-        let rows = banlist::compare(conn, profile_id, profile.preset)?
+        let date = profile.banlist.as_ref().map(|b| b.date.as_str());
+        let rows = banlist::compare(conn, profile_id, date)?
             .into_iter()
             .map(|r| row(&catalog, r.card, r.now, r.template))
             .collect();
         Ok(BanlistView {
             profile_name: profile.name,
-            effective: template(profile.preset).map(|t| t.effective.clone()),
-            preset: profile.preset,
+            banlist: profile.banlist,
+            mode: profile.banlist_mode,
+            traditional: profile.traditional,
             rows,
         })
     })?)
@@ -89,14 +92,16 @@ pub async fn banlist_candidates(
         catalog,
         profile_id,
     } = active(&state).await?;
-    let (limits, preset) = user.read(|conn| {
+    let (limits, list) = user.read(|conn| {
         Ok((
             banlist::limits(conn, profile_id)?,
-            profile::get(conn, profile_id)?.preset,
+            profile::get(conn, profile_id)?.banlist,
         ))
     })?;
+    let bundled = list.and_then(|info| banlist::find(&info.date));
     let was = |code: u32| {
-        banlist::preset_entries(preset)
+        bundled?
+            .entries
             .iter()
             .find(|(card, _)| *card == code)
             .map(|&(_, limit)| limit)
@@ -131,20 +136,49 @@ pub async fn banlist_set(
     Ok(user.write(|tx| banlist::set_limit(tx, profile_id, code, limit))?)
 }
 
-/// The profile takes another template: its banlist becomes that one, after a backup.
+/// Every bundled TCG list, oldest first.
 #[tauri::command]
-pub async fn banlist_change_preset(
-    state: State<'_, AppState>,
-    preset: FormatPreset,
-) -> AppResult<()> {
+#[must_use]
+pub fn banlist_lists() -> Vec<BanlistInfo> {
+    banlist::all()
+        .iter()
+        .map(|list| list.info.clone())
+        .collect()
+}
+
+/// The profile plays another list (`None`: no banlist): its own becomes a copy of it, after a
+/// backup.
+#[tauri::command]
+pub async fn banlist_change(state: State<'_, AppState>, banlist: Option<String>) -> AppResult<()> {
     let Active {
         user, profile_id, ..
     } = active(&state).await?;
     user.backup(BackupReason::ChangeBanlist)?;
-    Ok(user.write(|tx| {
-        profile::set_preset(tx, profile_id, preset)?;
-        banlist::reset(tx, profile_id, preset)
-    })?)
+    user.write(|tx| {
+        profile::set_banlist(tx, profile_id, banlist.as_deref())?;
+        banlist::reset(tx, profile_id, banlist.as_deref())
+    })?;
+    state.prioritize_profile_images();
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn banlist_set_mode(state: State<'_, AppState>, mode: BanlistMode) -> AppResult<()> {
+    let Active {
+        user, profile_id, ..
+    } = active(&state).await?;
+    Ok(user.write(|tx| profile::set_banlist_mode(tx, profile_id, mode))?)
+}
+
+#[tauri::command]
+pub async fn banlist_set_traditional(
+    state: State<'_, AppState>,
+    traditional: bool,
+) -> AppResult<()> {
+    let Active {
+        user, profile_id, ..
+    } = active(&state).await?;
+    Ok(user.write(|tx| profile::set_traditional(tx, profile_id, traditional))?)
 }
 
 #[tauri::command]
@@ -154,7 +188,7 @@ pub async fn banlist_reset(state: State<'_, AppState>) -> AppResult<()> {
     } = active(&state).await?;
     user.backup(BackupReason::ResetBanlist)?;
     Ok(user.write(|tx| {
-        let preset = profile::get(tx, profile_id)?.preset;
-        banlist::reset(tx, profile_id, preset)
+        let list = profile::get(tx, profile_id)?.banlist;
+        banlist::reset(tx, profile_id, list.as_ref().map(|b| b.date.as_str()))
     })?)
 }

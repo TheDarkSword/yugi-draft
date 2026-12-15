@@ -103,6 +103,16 @@ it("adds sorted, removes one slot and finds the last copy", () => {
   expect(usage(deck([1, 1], [], [2])).get(1)).toBe(2);
 });
 
+it("lets forbidden cards in when the banlist is only shown, still marking them", () => {
+  const cards = index(deckCard(1, { max: 3, limit: 0 }), deckCard(2, { max: 3, limit: 1 }));
+  expect(whyNot(deck([]), cards, cards[1] as DeckCard, "main")).toBeNull();
+  expect(whyNot(deck([2, 2]), cards, cards[2] as DeckCard, "main")).toBeNull();
+  expect(whyNot(deck([2, 2, 2]), cards, cards[2] as DeckCard, "main")).toEqual({
+    kind: "maxCopies",
+  });
+  expect(slotProblems(deck([1, 2, 2]), cards).main).toEqual(["over", null, "over"]);
+});
+
 it("marks copies that are not owned or over the limit of their name", () => {
   const cards = index(
     deckCard(1, { owned: 1 }),

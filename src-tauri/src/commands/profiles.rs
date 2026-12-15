@@ -5,7 +5,7 @@ use crate::{
     error::AppResult,
     profiles::{
         BackupReason,
-        profile::{self, FormatPreset, Profile},
+        profile::{self, Profile},
     },
     sync::AppState,
 };
@@ -19,10 +19,10 @@ pub async fn profiles_list(state: State<'_, AppState>) -> AppResult<Vec<Profile>
 pub async fn profile_create(
     state: State<'_, AppState>,
     name: String,
-    preset: FormatPreset,
+    banlist: Option<String>,
 ) -> AppResult<Profile> {
     let user = ready(state.user())?;
-    let id = user.write(|tx| profile::create(tx, &name, preset))?;
+    let id = user.write(|tx| profile::create(tx, &name, banlist.as_deref()))?;
     state.prioritize_profile_images();
     Ok(user.read(|conn| profile::get(conn, id))?)
 }

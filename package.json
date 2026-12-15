@@ -18,6 +18,7 @@
     "format": "biome check --write .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "banlists": "node scripts/update-banlists.mjs",
     "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {

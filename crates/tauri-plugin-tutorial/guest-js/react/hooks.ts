@@ -72,6 +72,28 @@ function rects(elements: readonly Element[]): Rect[] {
   return found;
 }
 
+interface Edges {
+  top: number;
+  left: number;
+  right: number;
+  bottom: number;
+}
+
+/** The part of the window where `element` can show: scrolling or clipping parents cut it down. */
+function visibleArea(element: Element): Edges {
+  const area = { top: 0, left: 0, right: window.innerWidth, bottom: window.innerHeight };
+  for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+    const style = getComputedStyle(parent);
+    if (style.overflowX === "visible" && style.overflowY === "visible") continue;
+    const r = parent.getBoundingClientRect();
+    area.top = Math.max(area.top, r.top);
+    area.left = Math.max(area.left, r.left);
+    area.right = Math.min(area.right, r.right);
+    area.bottom = Math.min(area.bottom, r.bottom);
+  }
+  return area;
+}
+
 const NONE: Rect[] = [];
 const FOLLOW_MS = 500;
 const CHECK_MS = 1000;
@@ -92,10 +114,11 @@ export interface Measured {
  * The boxes of every element the target matches, measured before the first frame that shows them.
  * They are measured again, frame by frame for a moment, whenever the page changes, scrolls or
  * resizes, and once a second anyway, so the highlights follow the page without keeping the browser
- * busy while nothing moves. An element hidden off screen or in the bottom band where the guide
- * stands is scrolled into view first.
+ * busy while nothing moves. An element off screen, scrolled out of its container (under a fixed
+ * header, for one) or in the bottom band where the guide stands is scrolled into view first, with
+ * `margin` to spare around it for the highlight's border.
  */
-export function useTargetRects(target: Target | undefined, bottomBand = 0): Measured {
+export function useTargetRects(target: Target | undefined, bottomBand = 0, margin = 0): Measured {
   const [found, setFound] = useState<Measured>({ target: undefined, rects: NONE });
   useLayoutEffect(() => {
     if (!target) {
@@ -111,13 +134,18 @@ export function useTargetRects(target: Target | undefined, bottomBand = 0): Meas
       const first = elements[0];
       if (!scrolled && first) {
         const r = first.getBoundingClientRect();
-        const hidden = r.top < 0 || r.left < 0 || r.right > window.innerWidth;
-        const room = window.innerHeight - bottomBand;
-        if (hidden || r.bottom > room) {
+        const area = visibleArea(first);
+        const bottom = Math.min(area.bottom, window.innerHeight - bottomBand) - margin;
+        const top = area.top + margin;
+        const hidden = r.top < top || r.left < area.left || r.right > area.right;
+        if ((hidden || r.bottom > bottom) && first instanceof HTMLElement) {
+          const before = first.style.scrollMarginTop;
+          first.style.scrollMarginTop = `${margin}px`;
           first.scrollIntoView?.({
-            block: r.height > room ? "start" : "center",
+            block: r.height > bottom - top ? "start" : "center",
             inline: "nearest",
           });
+          first.style.scrollMarginTop = before;
         }
         scrolled = true;
       }
@@ -151,7 +179,7 @@ export function useTargetRects(target: Target | undefined, bottomBand = 0): Meas
       window.removeEventListener("scroll", wake, { capture: true });
       clearInterval(check);
     };
-  }, [target, bottomBand]);
+  }, [target, bottomBand, margin]);
   return found;
 }
 

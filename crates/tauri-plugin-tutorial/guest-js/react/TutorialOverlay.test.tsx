@@ -236,6 +236,38 @@ describe("TutorialOverlay", () => {
     Reflect.deleteProperty(HTMLElement.prototype, "animate");
   });
 
+  it("scrolls a target back into view when its container has scrolled it under the top", async () => {
+    const box = (top: number, bottom: number) => () =>
+      ({
+        top,
+        bottom,
+        left: 0,
+        right: 200,
+        width: 200,
+        height: bottom - top,
+        x: 0,
+        y: top,
+      }) as DOMRect;
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      '<main id="scroller" style="overflow: auto"><button id="hidden">Reset</button></main>',
+    );
+    const scroller = document.getElementById("scroller") as HTMLElement;
+    const hidden = document.getElementById("hidden") as HTMLElement;
+    scroller.getBoundingClientRect = box(60, 700);
+    hidden.getBoundingClientRect = box(30, 62);
+    hidden.scrollIntoView = vi.fn();
+    const { tour } = setup();
+    act(() =>
+      tour.start([
+        { id: "a", title: "A", steps: [{ id: "one", text: "Here", target: "#hidden" }] },
+      ]),
+    );
+    await act(() => vi.advanceTimersByTimeAsync(50));
+    expect(hidden.scrollIntoView).toHaveBeenCalledWith({ block: "center", inline: "nearest" });
+    scroller.remove();
+  });
+
   it("leaves the screen when the tour ends", async () => {
     const { tour } = setup();
     act(() => tour.start([{ id: "a", title: "A", steps: [{ id: "one", text: "Bye" }] }]));

@@ -19,6 +19,11 @@ race: string | null,
  */
 duelCode: number, owned: number, 
 /**
- * The lower of 3 and the banlist limit.
+ * Copies the deck builder lets in: the lower of 3 and the banlist limit, or 3 when the
+ * banlist is only shown.
  */
-max: number, limit: number | null, extraDeck: boolean, exportable: boolean, };
+max: number, 
+/**
+ * The banlist limit in force; `None` for unlimited.
+ */
+limit: number | null, extraDeck: boolean, exportable: boolean, };

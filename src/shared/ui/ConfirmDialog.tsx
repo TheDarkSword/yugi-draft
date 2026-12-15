@@ -11,6 +11,7 @@ type Props = {
   danger?: boolean;
   busy?: boolean;
   canConfirm?: boolean;
+  wide?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 };
@@ -24,6 +25,7 @@ export function ConfirmDialog({
   danger = false,
   busy = false,
   canConfirm = true,
+  wide = false,
   onConfirm,
   onCancel,
 }: Props) {
@@ -37,7 +39,13 @@ export function ConfirmDialog({
   }, [open]);
 
   return (
-    <dialog ref={dialog} className={styles.dialog} onCancel={onCancel} aria-label={title}>
+    <dialog
+      ref={dialog}
+      className={styles.dialog}
+      data-wide={wide}
+      onCancel={onCancel}
+      aria-label={title}
+    >
       {open && (
         <>
           <h2 className={styles.title}>{title}</h2>

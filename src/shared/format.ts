@@ -38,6 +38,12 @@ export function formatMonth(isoDate: string, language = "it"): string {
   return new Intl.DateTimeFormat(locale(language), { month: "long", year: "numeric" }).format(date);
 }
 
+export function formatLongDate(isoDate: string, language = "it"): string {
+  const date = new Date(`${isoDate}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return isoDate;
+  return new Intl.DateTimeFormat(locale(language), { dateStyle: "long" }).format(date);
+}
+
 export function normalizeText(text: string): string {
   return text
     .normalize("NFD")

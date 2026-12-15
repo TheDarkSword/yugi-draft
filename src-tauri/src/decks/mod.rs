@@ -294,10 +294,7 @@ fn expect_one(changed: usize) -> UserResult<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::profiles::{
-        profile::{self, FormatPreset},
-        test_store,
-    };
+    use crate::profiles::{banlist, profile, test_store};
 
     fn sections(main: &[u32], extra: &[u32], side: &[u32]) -> Sections {
         Sections {
@@ -311,7 +308,7 @@ mod tests {
     fn saves_lists_duplicates_and_deletes_decks() {
         let (_dir, store) = test_store();
         let p = store
-            .write(|tx| profile::create(tx, "P", FormatPreset::Edison))
+            .write(|tx| profile::create(tx, "P", Some(banlist::EDISON)))
             .unwrap();
         let id = store
             .write(|tx| create(tx, p, " Drago Bianco ", &Sections::default()))
@@ -381,10 +378,10 @@ mod tests {
     fn decks_belong_to_their_profile() {
         let (_dir, store) = test_store();
         let a = store
-            .write(|tx| profile::create(tx, "A", FormatPreset::Edison))
+            .write(|tx| profile::create(tx, "A", Some(banlist::EDISON)))
             .unwrap();
         let b = store
-            .write(|tx| profile::create(tx, "B", FormatPreset::Goat))
+            .write(|tx| profile::create(tx, "B", Some(banlist::GOAT)))
             .unwrap();
         let deck = store
             .write(|tx| create(tx, a, "Deck", &Sections::default()))

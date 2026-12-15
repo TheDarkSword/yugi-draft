@@ -1,4 +1,5 @@
 import { mockConvertFileSrc, mockIPC, mockWindows } from "@tauri-apps/api/mocks";
+import type { BanlistInfo } from "../shared/bindings/BanlistInfo";
 import type { CardEntry } from "../shared/bindings/CardEntry";
 import type { CollectionOverview } from "../shared/bindings/CollectionOverview";
 import type { Profile } from "../shared/bindings/Profile";
@@ -21,10 +22,42 @@ export function mockBackend(handlers: Record<string, Handler>): Call[] {
   return calls;
 }
 
+export const goat: BanlistInfo = {
+  date: "2005-04-01",
+  format: "Goat",
+  cardsUntil: "2005-08-20",
+  forbidden: 17,
+  limited: 41,
+  semiLimited: 15,
+};
+
+export const edison: BanlistInfo = {
+  date: "2010-03-01",
+  format: "Edison",
+  cardsUntil: "2010-04-24",
+  forbidden: 43,
+  limited: 70,
+  semiLimited: 19,
+};
+
+export const latest: BanlistInfo = {
+  date: "2026-10-19",
+  format: null,
+  cardsUntil: null,
+  forbidden: 156,
+  limited: 93,
+  semiLimited: 7,
+};
+
+/** The bundled lists as the backend sends them, oldest first. */
+export const banlists = [goat, edison, latest];
+
 export const profile: Profile = {
   id: 1,
   name: "Progression Edison",
-  preset: "edison",
+  banlist: edison,
+  banlistMode: "forced",
+  traditional: false,
   createdAt: 1_765_000_000,
   lastUsedAt: 1_765_000_000,
   archived: false,

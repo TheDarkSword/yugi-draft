@@ -69,24 +69,10 @@
     },
     "settings": "Settings"
   },
-  "presets": {
-    "edison": {
-      "name": "Edison",
-      "description": "March 2010 list · 132 restricted cards"
-    },
-    "goat": {
-      "name": "Goat",
-      "description": "April 2005 list · 73 restricted cards"
-    },
-    "unlimited": {
-      "name": "Unlimited",
-      "description": "No limits: any card"
-    }
-  },
   "profiles": {
     "title": "Profiles",
     "inUse": "IN USE",
-    "meta": "{{preset}} banlist · Ep. {{episode}} · {{cards, number}} cards · {{decks}} decks · used {{date}}",
+    "meta": "{{banlist}} · Ep. {{episode}} · {{cards, number}} cards · {{decks}} decks · used {{date}}",
     "open": "Open",
     "rename": "Rename",
     "archive": "Archive",
@@ -103,8 +89,9 @@
     "name": "Series name",
     "namePlaceholder": "Progression Edison",
     "banlist": "Banlist",
-    "banlistCopy": "The banlist becomes the profile's own copy: you can change it any time without touching other profiles.",
-    "create": "Create profile"
+    "banlistCopy": "The banlist is also the profile's format: it decides which cards “Show the whole format” lists. It becomes the profile's own copy, which you can change any time without touching other profiles.",
+    "create": "Create profile",
+    "banlistNamed": "{{name}} banlist"
   },
   "import": {
     "title": "Import a box",
@@ -149,7 +136,7 @@
     "distinct": "different cards",
     "imports": "boxes imported",
     "decks": "saved decks",
-    "created": "{{date}} · Profile created with the {{preset}} banlist",
+    "created": "{{date}} · Profile created",
     "episode": "Ep. {{episode}}",
     "importLine": "{{cards, number}} cards · {{fresh, number}} new",
     "note": "note: “{{note}}”",
@@ -486,20 +473,19 @@
   },
   "banlist": {
     "title": "BANLIST · {{name}}",
-    "copyOf": "Copy of the {{preset}} template ({{date}})",
     "changes_one": "{{count}} change",
     "changes_other": "{{count}} changes",
-    "noTemplate": "No template: you choose the cards to limit",
-    "reset": "Restore the template",
-    "resetTitle": "Restore the template?",
-    "resetBody": "The changes to the banlist of “{{name}}” will be undone and the {{preset}} template comes back. A backup of the data is saved first, just in case.",
-    "change": "Change template",
-    "changeTitle": "Change the banlist template?",
-    "changeBody": "The banlist of “{{name}}” will become a copy of the chosen template.",
+    "noTemplate": "No banlist: you choose the cards to limit",
+    "reset": "Restore the banlist",
+    "resetTitle": "Restore the banlist?",
+    "resetBody": "The changes to the banlist of “{{name}}” will be undone and the official {{list}} list comes back. A backup of the data is saved first, just in case.",
+    "change": "Change banlist",
+    "changeTitle": "Change the banlist?",
+    "changeBody": "The banlist of “{{name}}”, and with it the format, will become a copy of the chosen one.",
     "changeLoses_one": "The change made by hand is lost.",
     "changeLoses_other": "The {{count}} changes made by hand are lost.",
     "changeBackup": "I save a backup of your data first, to be safe.",
-    "changeLegend": "New template",
+    "changeLegend": "New banlist",
     "resetConfirm": "Restore",
     "search": "Search a card to add or change…",
     "counts": {
@@ -523,13 +509,36 @@
       "none": "Unlimited"
     },
     "statusOf": "Banlist status of {{name}}",
-    "fromTemplate": "{{preset}} template",
+    "fromTemplate": "Official banlist",
     "changed": "Changed · was {{was}}",
     "added": "Added",
     "notListed": "Not on the list",
     "footer": "Changes come first. {{count}} cards on the list.",
     "noMatch": "No card with this name.",
-    "emptyUnlimited": "Search a card above to limit it."
+    "emptyUnlimited": "Search a card above to limit it.",
+    "mode": "Mode",
+    "modes": {
+      "forced": "Forced",
+      "visual": "Visual"
+    },
+    "modeHints": {
+      "forced": "The deck builder never lets you go past the banlist limits.",
+      "visual": "You can put in forbidden cards or more copies than allowed: the deck points them out without stopping you. Never more than 3 copies of a card."
+    },
+    "traditional": "Traditional",
+    "traditionalOn_one": "The forbidden card counts as limited: 1 copy.",
+    "traditionalOn_other": "The {{count}} forbidden cards count as limited: 1 copy each.",
+    "traditionalOff": "Turn it on to play Traditional: forbidden cards count as limited to 1."
+  },
+  "banlists": {
+    "none": "No banlist",
+    "noneDescription": "Any card, up to 3 copies",
+    "search": "Search by month, year or format…",
+    "noMatch": "No banlist matches.",
+    "since": "Since {{date}}",
+    "counts": "{{forbidden}} forbidden · {{limited}} limited · {{semi}} semi-limited",
+    "cardsUntil": "Cards released up to {{date}}",
+    "allCards": "Every card released"
   },
   "analysis": {
     "back": "Back to the deck",
@@ -716,12 +725,14 @@
         "current": "The profile in use is always shown up here, with the episode you've reached and the cards you own. Right now it's the practice one.",
         "list": "Here are all your profiles, each with its banlist, episode, cards and decks. The active one is marked **In use**.",
         "switch": "To switch to another series press **Open** on its row: collection, decks and banlist instantly become that profile's. **Rename** and **Archive** keep them tidy.",
-        "create": "Here you create a new one: a name, the starting banlist and **Create profile**. Edison and Goat start from the official one of that time, Unlimited has no limits. The new profile becomes the one in use.",
-        "banlist": "This is the profile's banlist, copied from the chosen template. It only applies here: you can change it without touching other profiles.",
+        "create": "Here you create a new one: a name, the banlist and **Create profile**. Every TCG banlist is here, from the first in 2002 to the latest; the banlist is also the profile's format. The new profile becomes the one in use.",
+        "banlist": "This is the profile's banlist, copied from the official one you chose. It only applies here: you can change it without touching other profiles.",
         "change": "Let's try! {{reborn}} is forbidden: make it limited by choosing **1** in its row.",
-        "counts": "The counters update right away, and next to each changed card you see how it was in the template.",
-        "reset": "If you change your mind, **Restore the template** brings back the official banlist. The program always saves a backup first.",
-        "preset": "And if you want to change format, **Change template** gives the profile the banlist of another template. Changes made by hand are lost, but I save a backup first."
+        "counts": "The counters update right away, and next to each changed card you see how it was in the official banlist.",
+        "reset": "If you change your mind, **Restore the banlist** brings back the official one. The program always saves a backup first.",
+        "preset": "To move to another format, **Change banlist** lets you pick any TCG banlist, with the format's name when it has one. Changes made by hand are lost, but I save a backup first.",
+        "mode": "The banlist can be **Forced**, so the deck builder never lets you past the limits, or **Visual**: put in what you like and the deck points out the cards outside the banlist. Never more than 3 copies, though.",
+        "traditional": "With **Traditional** on, forbidden cards count as limited to 1, as in the official Traditional Format. Turn it off whenever you like."
       },
       "import": {
         "simulator": "Each box is opened on the YGOPRODeck pack simulator. When you're done, press **Download as .YDK** and you get a draft.ydk file.",

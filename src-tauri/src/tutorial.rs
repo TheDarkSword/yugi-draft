@@ -5,11 +5,7 @@ use ts_rs::TS;
 use crate::{
     catalog::Catalog,
     decks::{self, Sections},
-    profiles::{
-        UserResult, import,
-        profile::{self, FormatPreset},
-        settings,
-    },
+    profiles::{UserResult, banlist, import, profile, settings},
     ydk,
 };
 
@@ -70,7 +66,7 @@ pub fn open(
         id
     } else {
         let previous = profile::active_id(tx)?;
-        let id = profile::create(tx, &names.profile, FormatPreset::Edison)?;
+        let id = profile::create(tx, &names.profile, Some(banlist::EDISON))?;
         settings::set(tx, SANDBOX, Some(&id.to_string()))?;
         settings::set(tx, PREVIOUS, previous.map(|p| p.to_string()).as_deref())?;
         id
@@ -222,7 +218,7 @@ mod tests {
     fn opens_once_and_restores_the_previous_profile() {
         let (_dir, store) = test_store();
         let real = store
-            .write(|tx| profile::create(tx, "Progression", FormatPreset::Edison))
+            .write(|tx| profile::create(tx, "Progression", Some(banlist::EDISON)))
             .unwrap();
         let (sandbox, deck) = open_at(&store, SandboxStage::Profile);
         assert_ne!(sandbox, real);

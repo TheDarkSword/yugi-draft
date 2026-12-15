@@ -285,10 +285,7 @@ mod tests {
     use super::*;
     use crate::{
         catalog::{Card, Rarity, SetInfo},
-        profiles::{
-            profile::{self, FormatPreset},
-            test_store,
-        },
+        profiles::{banlist, profile, test_store},
     };
 
     fn catalog() -> Catalog {
@@ -329,7 +326,7 @@ mod tests {
     fn previews_a_box() {
         let (_dir, store) = test_store();
         let p = store
-            .write(|tx| profile::create(tx, "P", FormatPreset::Edison))
+            .write(|tx| profile::create(tx, "P", Some(banlist::EDISON)))
             .unwrap();
         store
             .write(|tx| Ok(collection::add_import(tx, p, 4, &[(2, 1)])))
@@ -380,7 +377,7 @@ mod tests {
     fn confirms_a_box_and_recognizes_it_next_time() {
         let (_dir, store) = test_store();
         let p = store
-            .write(|tx| profile::create(tx, "P", FormatPreset::Edison))
+            .write(|tx| profile::create(tx, "P", Some(banlist::EDISON)))
             .unwrap();
         let first = store
             .read(|c| preview(c, &catalog(), p, BOX, |_| true))
@@ -419,7 +416,7 @@ mod tests {
     fn refuses_a_file_that_changed_since_the_preview() {
         let (_dir, store) = test_store();
         let p = store
-            .write(|tx| profile::create(tx, "P", FormatPreset::Edison))
+            .write(|tx| profile::create(tx, "P", Some(banlist::EDISON)))
             .unwrap();
         let request = ImportRequest {
             path: String::new(),
@@ -446,11 +443,7 @@ mod real_data {
     use super::*;
     use crate::{
         catalog::store,
-        profiles::{
-            collection,
-            profile::{self, FormatPreset},
-            test_store,
-        },
+        profiles::{banlist, collection, profile, test_store},
     };
 
     #[test]
@@ -463,7 +456,7 @@ mod real_data {
         let samples = std::path::PathBuf::from(std::env::var("YUGI_DRAFT_SAMPLES").unwrap());
         let (_dir, user) = test_store();
         let p = user
-            .write(|tx| profile::create(tx, "Progression Edison", FormatPreset::Edison))
+            .write(|tx| profile::create(tx, "Progression Edison", Some(banlist::EDISON)))
             .unwrap();
 
         let mut imports = Vec::new();

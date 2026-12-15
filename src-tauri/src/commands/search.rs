@@ -6,6 +6,7 @@ use super::{catalog, index, ready};
 use crate::{
     error::{AppError, AppResult},
     profiles::{
+        banlist,
         collection::{self, ImportOption},
         profile,
     },
@@ -41,12 +42,12 @@ pub struct OwnedCard {
 pub async fn search(state: State<'_, AppState>, query: Query) -> AppResult<SearchResult> {
     let index = index(&state).await?;
     let user = ready(state.user())?;
-    let (data, preset) = user.read(|conn| {
+    let (data, list) = user.read(|conn| {
         let id =
             profile::active_id(conn)?.ok_or(crate::profiles::UserError::NotFound("profile"))?;
         Ok((
             collection::search_data(conn, id, &query.imports)?,
-            profile::get(conn, id)?.preset,
+            profile::get(conn, id)?.banlist,
         ))
     })?;
     let context = Context {
@@ -54,7 +55,7 @@ pub async fn search(state: State<'_, AppState>, query: Query) -> AppResult<Searc
         new_cards: data.new_cards.into_iter().collect(),
         limits: data.limits,
         import_cards: data.import_cards.into_iter().collect(),
-        format: preset.catalog_format(),
+        banlist: list.and_then(|info| banlist::find(&info.date)),
     };
     let result = index.run(&query, &context);
     log::debug!("search: {} hits in {} µs", result.hits.len(), result.micros);

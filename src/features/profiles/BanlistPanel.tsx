@@ -3,10 +3,10 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAppStore } from "../../app/appStore";
 import { commands } from "../../shared/api/commands";
+import type { BanlistMode } from "../../shared/bindings/BanlistMode";
 import type { BanlistRow } from "../../shared/bindings/BanlistRow";
 import type { BanlistView } from "../../shared/bindings/BanlistView";
-import type { FormatPreset } from "../../shared/bindings/FormatPreset";
-import { normalizeText } from "../../shared/format";
+import { formatLongDate, normalizeText } from "../../shared/format";
 import { useAsync } from "../../shared/hooks/useAsync";
 import { useCardLanguage } from "../../shared/preferences";
 import { Button } from "../../shared/ui/Button";
@@ -18,12 +18,15 @@ import { cardName } from "../cards/cardName";
 import { LimitBadge } from "../cards/LimitBadge";
 import { useCardViewer } from "../cards/viewerStore";
 import { useDeckStore } from "../decks/deckStore";
+import { useSearchStore } from "../search/searchStore";
 import styles from "./Banlist.module.css";
-import { PresetPicker } from "./PresetPicker";
+import { BanlistPicker } from "./BanlistPicker";
+import { banlistTitle } from "./banlists";
 
 const SEARCH_DELAY_MS = 150;
 type Limit = number | null;
 const limits: Limit[] = [0, 1, 2, null];
+const modes: BanlistMode[] = ["forced", "visual"];
 
 const key = (limit: Limit) => (limit === null ? "none" : String(limit));
 const changed = (row: BanlistRow) => row.limit !== row.template;
@@ -47,7 +50,8 @@ export function BanlistPanel({ onTemplateChanged }: { onTemplateChanged?: () => 
   const [query, setQuery] = useState("");
   const [candidates, setCandidates] = useState<BanlistRow[]>([]);
   const [resetting, setResetting] = useState(false);
-  const [template, setTemplate] = useState<FormatPreset | null>(null);
+  const [choosing, setChoosing] = useState(false);
+  const [chosen, setChosen] = useState<string | null>(null);
   const [error, setError] = useState<unknown>();
   const data = view.data;
 
@@ -102,23 +106,29 @@ export function BanlistPanel({ onTemplateChanged }: { onTemplateChanged?: () => 
       </section>
     );
 
-  const preset = t(`presets.${data.preset}.name`);
+  const listName = banlistTitle(data.banlist, i18n.language, t);
   const changes = data.rows.filter(changed).length;
+  const settle = (action: () => Promise<unknown>) => run(() => action().then(afterBanlistChange));
   const count = (limit: number) => data.rows.filter((row) => row.limit === limit).length;
 
   return (
     <section className={styles.panel} aria-labelledby="banlist-title">
       <div className={styles.head}>
         <h2 id="banlist-title">{t("banlist.title", { name: data.profileName.toUpperCase() })}</h2>
-        <span className={styles.subtitle}>{subtitle(data, changes, preset, t, i18n.language)}</span>
+        <span className={styles.subtitle}>
+          {subtitle(data, changes, listName, t, i18n.language)}
+        </span>
         <Button
           className={styles.reset}
           data-tutorial="banlist-preset"
-          onClick={() => setTemplate(data.preset)}
+          onClick={() => {
+            setChosen(data.banlist?.date ?? null);
+            setChoosing(true);
+          }}
         >
           {t("banlist.change")}
         </Button>
-        {data.effective && (
+        {data.banlist && (
           <Button
             className={styles.action}
             data-tutorial="banlist-reset"
@@ -128,6 +138,35 @@ export function BanlistPanel({ onTemplateChanged }: { onTemplateChanged?: () => 
             {t("banlist.reset")}
           </Button>
         )}
+      </div>
+      <div className={styles.rules}>
+        <div className={styles.rule} data-tutorial="banlist-mode">
+          <span className={styles.ruleName}>{t("banlist.mode")}</span>
+          <Segmented<BanlistMode>
+            label={t("banlist.mode")}
+            value={data.mode}
+            options={modes.map((mode) => ({ value: mode, label: t(`banlist.modes.${mode}`) }))}
+            onChange={(mode) => void settle(() => commands.banlistSetMode(mode))}
+          />
+          <span className={styles.ruleHint}>{t(`banlist.modeHints.${data.mode}`)}</span>
+        </div>
+        <div className={styles.rule} data-tutorial="banlist-traditional">
+          <button
+            type="button"
+            role="switch"
+            className={styles.switch}
+            aria-checked={data.traditional}
+            onClick={() => void settle(() => commands.banlistSetTraditional(!data.traditional))}
+          >
+            <span className={styles.track} />
+            {t("banlist.traditional")}
+          </button>
+          <span className={styles.ruleHint}>
+            {data.traditional
+              ? t("banlist.traditionalOn", { count: count(0) })
+              : t("banlist.traditionalOff")}
+          </span>
+        </div>
       </div>
       <div className={styles.tools}>
         <TextField
@@ -198,7 +237,7 @@ export function BanlistPanel({ onTemplateChanged }: { onTemplateChanged?: () => 
                   />
                 </td>
                 <td className={styles.origin} data-changed={changed(row)}>
-                  {origin(row, preset, t)}
+                  {origin(row, t)}
                 </td>
               </tr>
             ))}
@@ -225,32 +264,32 @@ export function BanlistPanel({ onTemplateChanged }: { onTemplateChanged?: () => 
           void run(() => commands.banlistReset());
         }}
       >
-        {t("banlist.resetBody", { name: data.profileName, preset })}
+        {t("banlist.resetBody", { name: data.profileName, list: listName })}
       </ConfirmDialog>
       <ConfirmDialog
-        open={template !== null}
+        open={choosing}
+        wide
         danger={changes > 0}
         title={t("banlist.changeTitle")}
         confirmLabel={t("banlist.change")}
         cancelLabel={t("common.cancel")}
-        canConfirm={template !== data.preset}
-        onCancel={() => setTemplate(null)}
+        canConfirm={chosen !== (data.banlist?.date ?? null)}
+        onCancel={() => setChoosing(false)}
         onConfirm={() => {
-          const chosen = template;
-          setTemplate(null);
-          if (chosen) void run(() => changeTemplate(chosen).then(onTemplateChanged));
+          setChoosing(false);
+          void settle(() => commands.banlistChange(chosen).then(onTemplateChanged));
         }}
       >
         <p className={styles.dialogText}>
           {t("banlist.changeBody", { name: data.profileName })}{" "}
           {changes > 0 && t("banlist.changeLoses", { count: changes })} {t("banlist.changeBackup")}
         </p>
-        {template && (
-          <PresetPicker
-            name="banlist-template"
+        {choosing && (
+          <BanlistPicker
+            name="banlist-choice"
             legend={t("banlist.changeLegend")}
-            value={template}
-            onChange={setTemplate}
+            value={chosen}
+            onChange={setChosen}
           />
         )}
       </ConfirmDialog>
@@ -258,32 +297,28 @@ export function BanlistPanel({ onTemplateChanged }: { onTemplateChanged?: () => 
   );
 }
 
-/** The profile takes another template; what depends on the banlist is read again. */
-async function changeTemplate(preset: FormatPreset) {
-  await commands.banlistChangePreset(preset);
+/** What depends on the banlist is read again: the profile, the deck's limits and the pool. */
+async function afterBanlistChange() {
   await useAppStore.getState().refresh();
   await useDeckStore.getState().load();
+  useSearchStore.getState().refresh();
 }
 
 function subtitle(
   data: BanlistView,
   changes: number,
-  preset: string,
+  listName: string,
   t: TFunction,
   language: string,
 ): string {
-  if (!data.effective) return t("banlist.noTemplate");
-  const date = new Intl.DateTimeFormat(language === "en" ? "en" : "it", {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${data.effective}T00:00:00Z`));
-  return `${t("banlist.copyOf", { preset, date })} · ${t("banlist.changes", { count: changes })}`;
+  if (!data.banlist) return t("banlist.noTemplate");
+  const since = t("banlists.since", { date: formatLongDate(data.banlist.date, language) });
+  return `${listName} · ${since} · ${t("banlist.changes", { count: changes })}`;
 }
 
-function origin(row: BanlistRow, preset: string, t: TFunction): string {
+function origin(row: BanlistRow, t: TFunction): string {
   if (!changed(row))
-    return row.template === null ? t("banlist.notListed") : t("banlist.fromTemplate", { preset });
+    return row.template === null ? t("banlist.notListed") : t("banlist.fromTemplate");
   if (row.template === null) return t("banlist.added");
   return t("banlist.changed", { was: t(`banlist.names.${key(row.template)}`) });
 }

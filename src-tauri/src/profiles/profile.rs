@@ -7,39 +7,29 @@ use super::{UserError, UserResult, banlist, now};
 const ACTIVE_KEY: &str = "active_profile";
 const MAX_NAME: usize = 60;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+/// Forced keeps every card within its limit; Visual only shows the cards that go past it.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
-pub enum FormatPreset {
-    Edison,
-    Goat,
-    Unlimited,
+pub enum BanlistMode {
+    #[default]
+    Forced,
+    Visual,
 }
 
-impl FormatPreset {
+impl BanlistMode {
     fn tag(self) -> &'static str {
         match self {
-            Self::Edison => "edison",
-            Self::Goat => "goat",
-            Self::Unlimited => "unlimited",
+            Self::Forced => "forced",
+            Self::Visual => "visual",
         }
     }
 
     fn from_tag(tag: &str) -> Self {
-        match tag {
-            "edison" => Self::Edison,
-            "goat" => Self::Goat,
-            _ => Self::Unlimited,
-        }
-    }
-
-    /// Name of the format in the catalog's `formats` list.
-    #[must_use]
-    pub fn catalog_format(self) -> Option<&'static str> {
-        match self {
-            Self::Edison => Some("Edison"),
-            Self::Goat => Some("GOAT"),
-            Self::Unlimited => None,
+        if tag == "visual" {
+            Self::Visual
+        } else {
+            Self::Forced
         }
     }
 }
@@ -50,7 +40,11 @@ impl FormatPreset {
 pub struct Profile {
     pub id: u32,
     pub name: String,
-    pub preset: FormatPreset,
+    /// The list the profile plays, which is also its format; `None` for no banlist at all.
+    pub banlist: Option<banlist::BanlistInfo>,
+    pub banlist_mode: BanlistMode,
+    /// Forbidden cards count as Limited, as in the Traditional Format.
+    pub traditional: bool,
     pub created_at: u32,
     pub last_used_at: u32,
     pub archived: bool,
@@ -63,7 +57,8 @@ pub struct Profile {
 pub fn list(conn: &Connection) -> UserResult<Vec<Profile>> {
     let active = active_id(conn)?;
     let mut stmt = conn.prepare(
-        "SELECT p.id, p.name, p.format_preset, p.created_at, p.last_used_at, p.archived_at IS NOT NULL,
+        "SELECT p.id, p.name, p.banlist, p.banlist_mode, p.traditional, p.created_at, p.last_used_at,
+                p.archived_at IS NOT NULL,
                 (SELECT COALESCE(MAX(episode), 0) FROM imports WHERE profile_id = p.id),
                 (SELECT COALESCE(SUM(qty), 0) FROM collection WHERE profile_id = p.id),
                 (SELECT COUNT(*) FROM decks WHERE profile_id = p.id)
@@ -76,14 +71,19 @@ pub fn list(conn: &Connection) -> UserResult<Vec<Profile>> {
             Ok(Profile {
                 id,
                 name: r.get(1)?,
-                preset: FormatPreset::from_tag(&r.get::<_, String>(2)?),
-                created_at: r.get(3)?,
-                last_used_at: r.get(4)?,
-                archived: r.get(5)?,
+                banlist: r
+                    .get::<_, Option<String>>(2)?
+                    .and_then(|date| banlist::find(&date))
+                    .map(|list| list.info.clone()),
+                banlist_mode: BanlistMode::from_tag(&r.get::<_, String>(3)?),
+                traditional: r.get(4)?,
+                created_at: r.get(5)?,
+                last_used_at: r.get(6)?,
+                archived: r.get(7)?,
                 active: Some(id) == active,
-                episodes: r.get(6)?,
-                cards: r.get(7)?,
-                decks: r.get(8)?,
+                episodes: r.get(8)?,
+                cards: r.get(9)?,
+                decks: r.get(10)?,
             })
         })?
         .collect::<rusqlite::Result<_>>()?;
@@ -119,24 +119,50 @@ pub fn active_id(conn: &Connection) -> UserResult<Option<u32>> {
         .optional()?)
 }
 
-pub fn create(tx: &Transaction, name: &str, preset: FormatPreset) -> UserResult<u32> {
+fn known(banlist: Option<&str>) -> UserResult<Option<&str>> {
+    match banlist {
+        Some(date) if banlist::find(date).is_none() => {
+            Err(UserError::Invalid(format!("no banlist of {date}")))
+        }
+        _ => Ok(banlist),
+    }
+}
+
+/// `banlist` is the date of a bundled list, copied as the profile's own.
+pub fn create(tx: &Transaction, name: &str, banlist: Option<&str>) -> UserResult<u32> {
     let name = valid_name(name)?;
+    let banlist = known(banlist)?;
     let now = now();
     tx.execute(
-        "INSERT INTO profiles(name, format_preset, created_at, last_used_at) VALUES (?1, ?2, ?3, ?3)",
-        params![name, preset.tag(), now],
+        "INSERT INTO profiles(name, banlist, created_at, last_used_at) VALUES (?1, ?2, ?3, ?3)",
+        params![name, banlist, now],
     )?;
     let id = u32::try_from(tx.last_insert_rowid())
         .map_err(|_| UserError::Invalid("profile id".into()))?;
-    banlist::copy_preset(tx, id, preset)?;
+    banlist::copy(tx, id, banlist)?;
     activate(tx, id)?;
     Ok(id)
 }
 
-pub fn set_preset(tx: &Transaction, id: u32, preset: FormatPreset) -> UserResult<()> {
+pub fn set_banlist(tx: &Transaction, id: u32, banlist: Option<&str>) -> UserResult<()> {
+    let banlist = known(banlist)?;
     expect_one(tx.execute(
-        "UPDATE profiles SET format_preset = ?2 WHERE id = ?1",
-        params![id, preset.tag()],
+        "UPDATE profiles SET banlist = ?2 WHERE id = ?1",
+        params![id, banlist],
+    )?)
+}
+
+pub fn set_banlist_mode(tx: &Transaction, id: u32, mode: BanlistMode) -> UserResult<()> {
+    expect_one(tx.execute(
+        "UPDATE profiles SET banlist_mode = ?2 WHERE id = ?1",
+        params![id, mode.tag()],
+    )?)
+}
+
+pub fn set_traditional(tx: &Transaction, id: u32, traditional: bool) -> UserResult<()> {
+    expect_one(tx.execute(
+        "UPDATE profiles SET traditional = ?2 WHERE id = ?1",
+        params![id, traditional],
     )?)
 }
 
@@ -199,10 +225,10 @@ mod tests {
     fn creates_activates_and_lists_profiles() {
         let (_dir, store) = test_store();
         let first = store
-            .write(|tx| create(tx, "  Progression Edison ", FormatPreset::Edison))
+            .write(|tx| create(tx, "  Progression Edison ", Some(banlist::EDISON)))
             .unwrap();
         let second = store
-            .write(|tx| create(tx, "Goat con Fire", FormatPreset::Goat))
+            .write(|tx| create(tx, "Goat con Fire", Some(banlist::GOAT)))
             .unwrap();
 
         let profiles = store.read(list).unwrap();
@@ -226,11 +252,9 @@ mod tests {
     #[test]
     fn archived_profiles_are_never_active_and_deletion_cascades() {
         let (_dir, store) = test_store();
-        let a = store
-            .write(|tx| create(tx, "A", FormatPreset::Unlimited))
-            .unwrap();
+        let a = store.write(|tx| create(tx, "A", None)).unwrap();
         let b = store
-            .write(|tx| create(tx, "B", FormatPreset::Edison))
+            .write(|tx| create(tx, "B", Some(banlist::EDISON)))
             .unwrap();
         store.write(|tx| set_archived(tx, b, true)).unwrap();
         assert_eq!(store.read(active_id).unwrap(), Some(a));
@@ -251,12 +275,12 @@ mod tests {
         let (_dir, store) = test_store();
         assert!(
             store
-                .write(|tx| create(tx, "   ", FormatPreset::Edison))
+                .write(|tx| create(tx, "   ", Some(banlist::EDISON)))
                 .is_err()
         );
         assert!(
             store
-                .write(|tx| create(tx, &"x".repeat(61), FormatPreset::Edison))
+                .write(|tx| create(tx, &"x".repeat(61), Some(banlist::EDISON)))
                 .is_err()
         );
     }

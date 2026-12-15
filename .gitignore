@@ -15,6 +15,7 @@
 !/tsconfig.node.json
 !/vite.config.ts
 !/biome.json
+!/scripts/
 !/deny.toml
 !/.gitignore
 !/.gitattributes

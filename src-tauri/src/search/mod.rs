@@ -5,7 +5,7 @@ use std::collections::{HashMap, HashSet};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::catalog::Rarity;
+use crate::{catalog::Rarity, profiles::banlist::Banlist};
 
 pub use index::Index;
 
@@ -148,5 +148,6 @@ pub struct Context {
     /// Banlist limits keyed by the code copies count against (`Catalog::duel_code`).
     pub limits: HashMap<u32, u8>,
     pub import_cards: HashSet<u32>,
-    pub format: Option<&'static str>,
+    /// The profile's list, whose format bounds the cards of the whole format.
+    pub banlist: Option<&'static Banlist>,
 }
