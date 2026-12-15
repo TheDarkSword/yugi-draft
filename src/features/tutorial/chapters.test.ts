@@ -93,6 +93,7 @@ describe("tutorial chapters", () => {
     ["collection", "collection"],
     ["deck", "collection"],
     ["analysis", "deck"],
+    ["draft", "draft"],
     ["settings", "profile"],
   ])("prepares on its own what %s needs in the practice profile", async (id, stage) => {
     const calls = mockBackend({
@@ -121,11 +122,29 @@ describe("tutorial chapters", () => {
     expect(newsSince(buildChapters(), "1.1.0", "1.1.0")).toEqual([]);
   });
 
-  it("shows as news of 1.2.0 every banlist, its modes, the MDPro3 order and the large card", () => {
+  it("shows as news of 1.2.0 every banlist, its modes, the MDPro3 order, the large card and Drafts", () => {
     const news = newsSince(buildChapters(), "1.1.0", "1.2.0");
     expect(news.map((chapter) => [chapter.id, chapter.steps.map((step) => step.id)])).toEqual([
       ["profiles", ["preset", "mode", "traditional"]],
       ["deck", ["order", "zoom"]],
+      [
+        "draft",
+        [
+          "what",
+          "cubes",
+          "clone",
+          "rarity",
+          "rules",
+          "config",
+          "share",
+          "start",
+          "pick",
+          "picks",
+          "finish",
+          "history",
+          "deck",
+        ],
+      ],
     ]);
   });
 

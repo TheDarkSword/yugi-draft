@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useDraftProfile } from "../../app/profileKind";
 import type { DeckListItem } from "../../shared/bindings/DeckListItem";
 import { cardImageUrl } from "../../shared/cardImage";
 import { Button } from "../../shared/ui/Button";
@@ -10,6 +11,7 @@ import { useDeckActions } from "./useDeckActions";
 
 export function DeckMenu() {
   const { t } = useTranslation();
+  const draft = useDraftProfile();
   const { list, deckId, name, open: openDeck } = useDeckStore();
   const actions = useDeckActions();
   const [open, setOpen] = useState(false);
@@ -68,12 +70,16 @@ export function DeckMenu() {
             ))}
           </ul>
         )}
-        <div className={styles.menuActions}>
-          <Button variant="primary" onClick={then(actions.newDeck)}>
-            {t("deck.new")}
-          </Button>
-          <Button onClick={then(() => void actions.loadYdk())}>{t("deck.load")}</Button>
-        </div>
+        {draft ? (
+          <p className={styles.menuHint}>{t("deck.draftOnly")}</p>
+        ) : (
+          <div className={styles.menuActions}>
+            <Button variant="primary" onClick={then(actions.newDeck)}>
+              {t("deck.new")}
+            </Button>
+            <Button onClick={then(() => void actions.loadYdk())}>{t("deck.load")}</Button>
+          </div>
+        )}
       </Popover>
       {actions.dialogs}
     </>

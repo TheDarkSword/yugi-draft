@@ -320,3 +320,9 @@ img.cover {
 .menuActions > :first-child {
   flex: 1;
 }
+
+.menuHint {
+  margin: 0;
+  color: var(--text-muted);
+  font: 500 12px / 1.45 var(--font-body);
+}

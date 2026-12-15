@@ -44,6 +44,7 @@ export const emptyQuery = (language: Query["language"] = "it"): Query => ({
   sort: "default",
   descending: false,
   language,
+  deck: null,
 });
 
 type SearchState = {

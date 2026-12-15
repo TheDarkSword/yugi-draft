@@ -88,6 +88,60 @@ UPDATE profiles SET banlist = CASE format_preset
     WHEN 'goat' THEN '2005-04-01'
 END;
 ALTER TABLE profiles DROP COLUMN format_preset;
+", "
+ALTER TABLE profiles ADD COLUMN kind TEXT NOT NULL DEFAULT 'progression'
+    CHECK (kind IN ('progression', 'draft'));
+CREATE TABLE cubes(
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    cover_card_id INTEGER,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+CREATE TABLE cube_cards(
+    cube_id INTEGER NOT NULL REFERENCES cubes(id) ON DELETE CASCADE,
+    card_id INTEGER NOT NULL,
+    PRIMARY KEY (cube_id, card_id)
+) WITHOUT ROWID;
+CREATE TABLE rarity_overrides(
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    card_id INTEGER NOT NULL,
+    rarity TEXT NOT NULL CHECK (rarity IN ('N', 'R', 'SR', 'UR')),
+    PRIMARY KEY (profile_id, card_id)
+) WITHOUT ROWID;
+CREATE TABLE draft_rules(
+    profile_id INTEGER PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
+    rules TEXT NOT NULL
+);
+CREATE TABLE drafts(
+    id INTEGER PRIMARY KEY,
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    cube_name TEXT NOT NULL,
+    pool TEXT NOT NULL,
+    rules TEXT NOT NULL,
+    offer TEXT,
+    started_at INTEGER NOT NULL,
+    finished_at INTEGER
+);
+CREATE INDEX drafts_by_profile ON drafts(profile_id);
+CREATE TABLE draft_picks(
+    draft_id INTEGER NOT NULL REFERENCES drafts(id) ON DELETE CASCADE,
+    pick INTEGER NOT NULL,
+    extra INTEGER NOT NULL CHECK (extra IN (0, 1)),
+    rarity TEXT NOT NULL CHECK (rarity IN ('N', 'R', 'SR', 'UR')),
+    offered TEXT NOT NULL,
+    card_id INTEGER NOT NULL,
+    PRIMARY KEY (draft_id, pick)
+) WITHOUT ROWID;
+ALTER TABLE decks ADD COLUMN draft_id INTEGER REFERENCES drafts(id) ON DELETE SET NULL;
+CREATE TABLE deck_pool(
+    deck_id INTEGER NOT NULL REFERENCES decks(id) ON DELETE CASCADE,
+    card_id INTEGER NOT NULL,
+    copies INTEGER NOT NULL CHECK (copies > 0),
+    first_pick INTEGER NOT NULL,
+    PRIMARY KEY (deck_id, card_id)
+) WITHOUT ROWID;
 "];
 
 #[derive(Debug, thiserror::Error)]

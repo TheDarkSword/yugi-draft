@@ -140,6 +140,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  container-type: inline-size;
 }
 
 .blockHead {
@@ -155,10 +156,22 @@
   color: var(--text-muted);
   font: 700 13px / 1 var(--font-display);
   letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .blockHead > span {
   margin-left: auto;
+}
+
+@container (max-width: 380px) {
+  .blockHead {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .blockHead > span {
+    margin-left: 0;
+  }
 }
 
 .legend {
@@ -219,6 +232,95 @@
 .bar [data-kind="trap"],
 .legend i[data-kind="trap"] {
   background: var(--trap);
+}
+
+.bar[data-empty="true"] {
+  border-radius: 4px;
+  background: var(--raised);
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 18px 24px;
+}
+
+.counts {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.counts h4 {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-muted);
+  font: 700 12px / 1 var(--font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.counts h4 span {
+  color: var(--text-secondary);
+}
+
+.counts ul {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.counts li {
+  display: grid;
+  grid-template-columns: minmax(0, 9em) minmax(0, 1fr) 2.5ch;
+  align-items: center;
+  gap: 8px;
+  font: 500 12.5px / 1.2 var(--font-body);
+}
+
+.countLabel {
+  overflow: hidden;
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.countTrack {
+  display: block;
+  height: 8px;
+}
+
+.countTrack i {
+  display: block;
+  min-width: 4px;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--monster);
+}
+
+.counts[data-kind="spells"] .countTrack i {
+  background: var(--spell);
+}
+
+.counts[data-kind="traps"] .countTrack i {
+  background: var(--trap);
+}
+
+.counts[data-kind="extra"] .countTrack i {
+  background: #338ced;
+}
+
+.countValue {
+  color: var(--text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .tip,

@@ -28,7 +28,7 @@ it("lists the chapters, marks the finished ones and starts one on its own", asyn
 
   expect(await screen.findByRole("button", { name: "Riprendi da «Deck builder»" })).toBeTruthy();
   expect(screen.getAllByText("Completato")).toHaveLength(2);
-  expect(screen.getAllByRole("listitem")).toHaveLength(7);
+  expect(screen.getAllByRole("listitem")).toHaveLength(8);
 
   fireEvent.click(screen.getByRole("button", { name: "Avvia il capitolo «Impostazioni»" }));
   await waitFor(() => expect(tour.getView().status).toBe("running"));

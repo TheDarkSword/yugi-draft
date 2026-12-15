@@ -5,7 +5,7 @@ type Props = {
   title?: string;
   actions?: ReactNode;
   children: ReactNode;
-  className?: string;
+  className?: string | undefined;
   tutorial?: string;
 };
 

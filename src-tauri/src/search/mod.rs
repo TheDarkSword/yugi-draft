@@ -117,6 +117,8 @@ pub struct Query {
     pub sort: SortKey,
     pub descending: bool,
     pub language: Language,
+    /// In a Draft profile, the deck whose drafted cards are the ones owned.
+    pub deck: Option<u32>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
@@ -150,4 +152,13 @@ pub struct Context {
     pub import_cards: HashSet<u32>,
     /// The profile's list, whose format bounds the cards of the whole format.
     pub banlist: Option<&'static Banlist>,
+    /// Rarities a Draft profile gave by hand, in place of Master Duel's.
+    pub rarities: HashMap<u32, Rarity>,
+}
+
+impl Context {
+    #[must_use]
+    pub fn rarity(&self, card: u32, master_duel: Option<Rarity>) -> Option<Rarity> {
+        self.rarities.get(&card).copied().or(master_duel)
+    }
 }

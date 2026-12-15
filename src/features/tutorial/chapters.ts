@@ -1,8 +1,10 @@
 import type { Chapter, Step } from "tauri-plugin-tutorial";
 import { useAppStore } from "../../app/appStore";
+import { commands } from "../../shared/api/commands";
 import { i18n } from "../../shared/i18n";
 import { cardLanguage } from "../../shared/preferences";
 import { useDeckStore } from "../decks/deckStore";
+import { useDraftView } from "../draft/draftView";
 import { useSearchStore } from "../search/searchStore";
 import type { ChapterId } from "./chapterIds";
 import { prepare, session } from "./session";
@@ -226,6 +228,57 @@ export function buildChapters({ greeted = false } = {}): Chapter[] {
         go("cards")();
       },
     ),
+    {
+      ...chapter(
+        "draft",
+        [
+          { id: "what", target: at("profile-current") },
+          { id: "cubes", target: at("cubes-list"), enter: go("cubes") },
+          { id: "clone", target: `${at("cube-clone")}, ${at("cubes-csv")}` },
+          { id: "rarity", target: at("cube-detail"), edge: "top" },
+          { id: "rules", target: at("rarity-panel"), enter: go("rules") },
+          { id: "config", target: at("draft-rules") },
+          { id: "share", target: at("package") },
+          {
+            id: "start",
+            target: at("draft-new"),
+            enter: go("draft"),
+            wait: whenElement(at("draft-offer")),
+            skip: () => press(at("draft-start")),
+          },
+          {
+            id: "pick",
+            target: at("draft-offer"),
+            wait: whenElement(`${at("draft-picks")} li`),
+            skip: () => press(`${at("draft-offer")} li button`),
+          },
+          { id: "picks", target: at("draft-picks") },
+          { id: "finish", target: at("draft-offer") },
+          {
+            id: "history",
+            target: at("draft-history"),
+            enter: async () => {
+              await commands.draftAbandon().catch(() => {});
+              useDraftView.getState().reload();
+              await elementReady(at("draft-history"));
+            },
+          },
+          {
+            id: "deck",
+            target: `${pool}, [data-deck-area]`,
+            enter: async () => {
+              await useDeckStore.getState().load();
+              go("cards")();
+            },
+          },
+        ],
+        async () => {
+          await prepare("draft");
+          go("draft")();
+        },
+      ),
+      since: "1.2.0",
+    },
     chapter(
       "settings",
       [

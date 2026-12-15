@@ -7,6 +7,33 @@ use super::{UserError, UserResult, banlist, now};
 const ACTIVE_KEY: &str = "active_profile";
 const MAX_NAME: usize = 60;
 
+/// A Progression Series, or a space for Drafts on cubes, outside any series.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub enum ProfileKind {
+    #[default]
+    Progression,
+    Draft,
+}
+
+impl ProfileKind {
+    fn tag(self) -> &'static str {
+        match self {
+            Self::Progression => "progression",
+            Self::Draft => "draft",
+        }
+    }
+
+    fn from_tag(tag: &str) -> Self {
+        if tag == "draft" {
+            Self::Draft
+        } else {
+            Self::Progression
+        }
+    }
+}
+
 /// Forced keeps every card within its limit; Visual only shows the cards that go past it.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -40,6 +67,7 @@ impl BanlistMode {
 pub struct Profile {
     pub id: u32,
     pub name: String,
+    pub kind: ProfileKind,
     /// The list the profile plays, which is also its format; `None` for no banlist at all.
     pub banlist: Option<banlist::BanlistInfo>,
     pub banlist_mode: BanlistMode,
@@ -52,6 +80,8 @@ pub struct Profile {
     pub episodes: u32,
     pub cards: u32,
     pub decks: u32,
+    /// Drafts finished in a Draft profile.
+    pub drafts: u32,
 }
 
 pub fn list(conn: &Connection) -> UserResult<Vec<Profile>> {
@@ -61,7 +91,9 @@ pub fn list(conn: &Connection) -> UserResult<Vec<Profile>> {
                 p.archived_at IS NOT NULL,
                 (SELECT COALESCE(MAX(episode), 0) FROM imports WHERE profile_id = p.id),
                 (SELECT COALESCE(SUM(qty), 0) FROM collection WHERE profile_id = p.id),
-                (SELECT COUNT(*) FROM decks WHERE profile_id = p.id)
+                (SELECT COUNT(*) FROM decks WHERE profile_id = p.id),
+                p.kind,
+                (SELECT COUNT(*) FROM drafts WHERE profile_id = p.id AND finished_at IS NOT NULL)
          FROM profiles p
          ORDER BY p.archived_at IS NOT NULL, p.last_used_at DESC",
     )?;
@@ -71,6 +103,7 @@ pub fn list(conn: &Connection) -> UserResult<Vec<Profile>> {
             Ok(Profile {
                 id,
                 name: r.get(1)?,
+                kind: ProfileKind::from_tag(&r.get::<_, String>(11)?),
                 banlist: r
                     .get::<_, Option<String>>(2)?
                     .and_then(|date| banlist::find(&date))
@@ -84,6 +117,7 @@ pub fn list(conn: &Connection) -> UserResult<Vec<Profile>> {
                 episodes: r.get(8)?,
                 cards: r.get(9)?,
                 decks: r.get(10)?,
+                drafts: r.get(12)?,
             })
         })?
         .collect::<rusqlite::Result<_>>()?;
@@ -128,20 +162,59 @@ fn known(banlist: Option<&str>) -> UserResult<Option<&str>> {
     }
 }
 
-/// `banlist` is the date of a bundled list, copied as the profile's own.
+/// A Progression profile: `banlist` is the date of a bundled list, copied as the profile's own.
 pub fn create(tx: &Transaction, name: &str, banlist: Option<&str>) -> UserResult<u32> {
-    let name = valid_name(name)?;
     let banlist = known(banlist)?;
-    let now = now();
-    tx.execute(
-        "INSERT INTO profiles(name, banlist, created_at, last_used_at) VALUES (?1, ?2, ?3, ?3)",
-        params![name, banlist, now],
-    )?;
-    let id = u32::try_from(tx.last_insert_rowid())
-        .map_err(|_| UserError::Invalid("profile id".into()))?;
+    let id = insert(tx, name, ProfileKind::Progression, banlist)?;
     banlist::copy(tx, id, banlist)?;
     activate(tx, id)?;
     Ok(id)
+}
+
+/// A Draft profile: no banlist, whatever is in the cube can be played.
+pub fn create_draft(tx: &Transaction, name: &str) -> UserResult<u32> {
+    let id = insert(tx, name, ProfileKind::Draft, None)?;
+    activate(tx, id)?;
+    Ok(id)
+}
+
+fn insert(
+    tx: &Transaction,
+    name: &str,
+    kind: ProfileKind,
+    banlist: Option<&str>,
+) -> UserResult<u32> {
+    let name = valid_name(name)?;
+    let now = now();
+    tx.execute(
+        "INSERT INTO profiles(name, kind, banlist, created_at, last_used_at)
+         VALUES (?1, ?2, ?3, ?4, ?4)",
+        params![name, kind.tag(), banlist, now],
+    )?;
+    u32::try_from(tx.last_insert_rowid()).map_err(|_| UserError::Invalid("profile id".into()))
+}
+
+pub fn kind_of(conn: &Connection, id: u32) -> UserResult<ProfileKind> {
+    let found: String = conn
+        .query_row("SELECT kind FROM profiles WHERE id = ?1", [id], |r| {
+            r.get(0)
+        })
+        .optional()?
+        .ok_or(UserError::NotFound("profile"))?;
+    Ok(ProfileKind::from_tag(&found))
+}
+
+/// Profiles of one kind only may use some features: Drafts need a Draft profile, banlists a
+/// Progression one.
+pub fn expect_kind(conn: &Connection, id: u32, kind: ProfileKind) -> UserResult<()> {
+    if kind_of(conn, id)? == kind {
+        Ok(())
+    } else {
+        Err(UserError::Invalid(format!(
+            "this needs a {} profile",
+            kind.tag()
+        )))
+    }
 }
 
 pub fn set_banlist(tx: &Transaction, id: u32, banlist: Option<&str>) -> UserResult<()> {

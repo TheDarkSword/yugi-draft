@@ -1,4 +1,5 @@
 import type { CardEntry } from "../../shared/bindings/CardEntry";
+import type { Rarity } from "../../shared/bindings/Rarity";
 import type { RarityCounts } from "../../shared/bindings/RarityCounts";
 import styles from "./cards.module.css";
 
@@ -28,5 +29,14 @@ export function Rarities({ counts, label }: { counts: RarityCounts; label?: stri
         </span>
       ))}
     </div>
+  );
+}
+
+/** The coloured tab of one Master Duel rarity. */
+export function RarityTab({ rarity }: { rarity: Rarity }) {
+  return (
+    <b className={styles.rarityTab} data-rarity={rarity}>
+      {rarity}
+    </b>
   );
 }

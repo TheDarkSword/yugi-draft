@@ -1,0 +1,71 @@
+.picker {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.tabs {
+  display: inline-flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tab {
+  min-width: 40px;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 5px;
+  color: #fff;
+  font: 700 12.5px / 1 var(--font-display);
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 0 rgb(0 0 0 / 55%);
+  cursor: pointer;
+  opacity: 0.38;
+  transition:
+    opacity 0.12s ease,
+    transform 0.12s ease;
+}
+
+.tab:hover {
+  opacity: 0.75;
+}
+
+.tab[aria-pressed="true"] {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+  opacity: 1;
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tab[data-rarity="N"] {
+  background: linear-gradient(var(--rarity-n-from), var(--rarity-n-to));
+}
+
+.tab[data-rarity="R"] {
+  background: linear-gradient(var(--rarity-r-from), var(--rarity-r-to));
+}
+
+.tab[data-rarity="SR"] {
+  background: linear-gradient(var(--rarity-sr-from), var(--rarity-sr-to));
+}
+
+.tab[data-rarity="UR"] {
+  background: linear-gradient(var(--rarity-ur-from), var(--rarity-ur-to));
+}
+
+.origin {
+  color: var(--text-muted);
+  font: 500 12px / 1.3 var(--font-body);
+}
+
+.origin[data-changed="true"] {
+  color: #ffb27a;
+}

@@ -17,6 +17,10 @@
   align-items: center;
 }
 
+.viewer:focus {
+  outline: none;
+}
+
 .viewer::backdrop {
   background: rgb(3 6 14 / 88%);
 }

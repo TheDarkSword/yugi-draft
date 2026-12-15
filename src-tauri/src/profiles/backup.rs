@@ -20,6 +20,10 @@ pub enum BackupReason {
     DeleteDeck,
     ResetBanlist,
     ChangeBanlist,
+    DeleteCube,
+    DeleteDraft,
+    CopyRarities,
+    ImportPackage,
     Manual,
     BeforeRestore,
 }
@@ -33,6 +37,10 @@ impl BackupReason {
             Self::DeleteDeck => "delete-deck",
             Self::ResetBanlist => "reset-banlist",
             Self::ChangeBanlist => "change-banlist",
+            Self::DeleteCube => "delete-cube",
+            Self::DeleteDraft => "delete-draft",
+            Self::CopyRarities => "copy-rarities",
+            Self::ImportPackage => "import-package",
             Self::Manual => "manual",
             Self::BeforeRestore => "before-restore",
         }

@@ -7,9 +7,11 @@ use ts_rs::TS;
 use super::{Section, Sections};
 use crate::{
     catalog::{Card, Catalog, Rarity},
+    decks,
+    draft::rarity,
     profiles::{
         UserResult, banlist, collection,
-        profile::{self, BanlistMode},
+        profile::{self, BanlistMode, ProfileKind},
     },
     search::Category,
 };
@@ -92,6 +94,7 @@ pub struct Rules<'a> {
     owned: HashMap<u32, u32>,
     limits: HashMap<u32, u8>,
     mode: BanlistMode,
+    rarities: HashMap<u32, Rarity>,
 }
 
 impl<'a> Rules<'a> {
@@ -102,6 +105,7 @@ impl<'a> Rules<'a> {
             owned,
             limits,
             mode: BanlistMode::Forced,
+            rarities: HashMap::new(),
         }
     }
 
@@ -112,7 +116,27 @@ impl<'a> Rules<'a> {
         Self { mode, ..self }
     }
 
-    pub fn load(conn: &Connection, catalog: &'a Catalog, profile_id: u32) -> UserResult<Self> {
+    /// In a Draft profile the cards owned are the ones drafted for `deck`, with no banlist and
+    /// the profile's own rarities.
+    pub fn load(
+        conn: &Connection,
+        catalog: &'a Catalog,
+        profile_id: u32,
+        deck: Option<u32>,
+    ) -> UserResult<Self> {
+        if profile::kind_of(conn, profile_id)? == ProfileKind::Draft {
+            let owned = match deck {
+                Some(deck) => decks::pool(conn, deck)?
+                    .into_iter()
+                    .map(|entry| (entry.card_id, entry.copies))
+                    .collect(),
+                None => HashMap::new(),
+            };
+            return Ok(Self {
+                rarities: rarity::overrides(conn, profile_id)?,
+                ..Self::new(catalog, owned, HashMap::new())
+            });
+        }
         let owned = collection::owned(conn, profile_id)?
             .into_iter()
             .map(|(card, entry)| (card, entry.qty))
@@ -130,7 +154,7 @@ impl<'a> Rules<'a> {
             name_it: card.name_it.clone(),
             name_en: card.name_en.clone(),
             frame_type: card.frame_type.clone(),
-            rarity: card.md_rarity,
+            rarity: self.rarities.get(&id).copied().or(card.md_rarity),
             category: category(card)?,
             kind_order: card.kind_order(),
             level: card.level.or(card.link_val),
@@ -354,6 +378,53 @@ mod tests {
             (harpie.duel_code, harpie.max, harpie.limit),
             (1, 2, Some(2))
         );
+    }
+
+    #[test]
+    fn a_drafted_deck_owns_its_picks_with_the_profile_rarities_and_no_banlist() {
+        let catalog = catalog();
+        let (_dir, store) = crate::profiles::test_store();
+        let profile = store
+            .write(|tx| profile::create_draft(tx, "Draft"))
+            .unwrap();
+        let pool = [
+            decks::PoolEntry {
+                card_id: 1,
+                copies: 2,
+                first_pick: 0,
+            },
+            decks::PoolEntry {
+                card_id: 3,
+                copies: 1,
+                first_pick: 1,
+            },
+        ];
+        let deck = store
+            .write(|tx| {
+                tx.execute(
+                    "INSERT INTO drafts(id, profile_id, cube_name, pool, rules, started_at)
+                     VALUES (1, ?1, 'Cubo', '[]', '{}', 0)",
+                    [profile],
+                )?;
+                rarity::set(tx, profile, 1, Some(Rarity::UR))?;
+                decks::create_drafted(tx, profile, "Draft", &Sections::default(), 1, &pool)
+            })
+            .unwrap();
+        let rules = store
+            .read(|c| Rules::load(c, &catalog, profile, Some(deck)))
+            .unwrap();
+        let drafted = rules.card(1).unwrap();
+        assert_eq!(
+            (drafted.owned, drafted.max, drafted.limit, drafted.rarity),
+            (2, 3, None, Some(Rarity::UR))
+        );
+        assert_eq!(rules.card(4).unwrap().owned, 0);
+        let check = rules.check(&sections(&[1, 1, 1], &[3], &[]));
+        assert!(check.issues.contains(&Issue::NotOwned {
+            card_id: 1,
+            used: 3,
+            owned: 2
+        }));
     }
 
     #[test]

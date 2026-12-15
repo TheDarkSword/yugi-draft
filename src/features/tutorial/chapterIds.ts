@@ -5,6 +5,7 @@ export const CHAPTERS = [
   "collection",
   "deck",
   "analysis",
+  "draft",
   "settings",
 ] as const;
 export type ChapterId = (typeof CHAPTERS)[number];

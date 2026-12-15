@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useAppStore } from "../../app/appStore";
+import { useDraftProfile } from "../../app/profileKind";
 import { useDeckStore } from "../decks/deckStore";
 import { validityText } from "../decks/deckText";
 import { formatName } from "../profiles/banlists";
@@ -10,6 +11,7 @@ export function AnalysisHeader() {
   const { t, i18n } = useTranslation();
   const navigate = useAppStore((state) => state.navigate);
   const banlist = useAppStore((state) => state.profile?.banlist ?? null);
+  const draft = useDraftProfile();
   const { name, sections, check } = useDeckStore();
 
   return (
@@ -38,7 +40,9 @@ export function AnalysisHeader() {
             validity: !check
               ? ""
               : check.valid
-                ? t("analysis.valid", { format: formatName(banlist, i18n.language, t) })
+                ? draft
+                  ? t("analysis.validPlain")
+                  : t("analysis.valid", { format: formatName(banlist, i18n.language, t) })
                 : validityText(check, "", t),
           })}
         </span>

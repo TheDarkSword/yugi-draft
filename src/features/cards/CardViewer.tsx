@@ -1,5 +1,6 @@
 import { type KeyboardEvent, type MouseEvent, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { useDraftProfile } from "../../app/profileKind";
 import { commands } from "../../shared/api/commands";
 import type { OwnedCard } from "../../shared/bindings/OwnedCard";
 import { cardImageUrl } from "../../shared/cardImage";
@@ -42,9 +43,18 @@ export function CardViewer() {
     if (!open && node.open) node.close?.();
   }, [open]);
 
+  const index = viewing?.index ?? null;
+  useEffect(() => {
+    const node = dialog.current;
+    if (!node || index === null) return;
+    const active = document.activeElement;
+    if (!node.contains(active) || (active instanceof HTMLButtonElement && active.disabled))
+      node.focus();
+  }, [index]);
+
   const onKeyDown = (event: KeyboardEvent) => {
     const delta = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
-    if (delta === 0) return;
+    if (delta === 0 || event.altKey || event.ctrlKey || event.metaKey) return;
     event.preventDefault();
     step(delta);
   };
@@ -57,6 +67,7 @@ export function CardViewer() {
     <dialog
       ref={dialog}
       className={styles.viewer}
+      tabIndex={-1}
       aria-label={t("viewer.label")}
       onCancel={(event) => {
         event.preventDefault();
@@ -121,6 +132,7 @@ export function CardViewer() {
 
 function Info({ card }: { card: OwnedCard }) {
   const { t } = useTranslation();
+  const draft = useDraftProfile();
   const en = useCardLanguage() === "en";
   const { detail } = card;
   const name = en ? detail.nameEn : (detail.nameIt ?? detail.nameEn);
@@ -139,9 +151,11 @@ function Info({ card }: { card: OwnedCard }) {
         {card.limit !== null && card.limit < 3 && (
           <span className={styles.ban}>{t(`deck.ban.${card.limit}`)}</span>
         )}
-        <span className={styles.owned}>
-          {card.owned > 0 ? t("viewer.owned", { count: card.owned }) : t("viewer.notOwned")}
-        </span>
+        {!draft && (
+          <span className={styles.owned}>
+            {card.owned > 0 ? t("viewer.owned", { count: card.owned }) : t("viewer.notOwned")}
+          </span>
+        )}
       </div>
       <p className={styles.type}>[{typeText(detail, t)}]</p>
       {detail.atk !== null && (

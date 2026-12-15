@@ -202,6 +202,18 @@ impl Catalog {
             .map(|&i| &self.sets[i])
     }
 
+    /// The card with exactly this English name, ignoring case, accents and punctuation spacing.
+    #[must_use]
+    pub fn find_by_english_name(&self, name: &str) -> Option<&Card> {
+        let wanted = text::normalize(name);
+        if wanted.is_empty() {
+            return None;
+        }
+        self.cards
+            .iter()
+            .find(|card| text::normalize(&card.name_en) == wanted)
+    }
+
     /// Cards whose Italian or English name contains every word of `query`; names starting with
     /// the query come first, then shorter names.
     #[must_use]

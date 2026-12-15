@@ -11,6 +11,7 @@ Deck builder desktop per la **Progression Series** di Yu-Gi-Oh!: apri i box sul 
 - **Deck builder** con le stesse regole del motore di MDPro3: copie possedute, limiti della banlist, carte "considerate come" un'altra; trascinamento, annulla/ripeti e scorciatoie da tastiera.
 - **Ricerca e filtri** istantanei su circa 15.000 carte, con le rarità di Master Duel.
 - **Pescata di prova, statistiche** del deck e **probabilità** della mano iniziale.
+- **Profili Draft** fuori dalla Progression Series: Draft in stile Master Duel Arena di YGOPRODeck (3 carte della stessa rarità a ogni scelta, pesi e limite di UR configurabili, Highlander) sui **cubi** Goat ed Edison o su cubi tuoi, creati da zero, clonati o importati in CSV; rarità modificabili per profilo, statistiche delle carte prese mentre drafti, storico scelta per scelta, e un pacchetto con cubi, rarità e regole da passare allo sfidante.
 - **Tutorial guidato** da Vael, un cavaliere animato che mostra ogni sezione su un profilo di prova, senza toccare i tuoi dati.
 - **Export `.ydk`** compatibile con MDPro3 e caricamento di un `.ydk` come deck.
 - Testi delle carte **in italiano** (gli stessi di MDPro3) o in inglese; interfaccia in italiano o in inglese.

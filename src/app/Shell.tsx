@@ -17,6 +17,15 @@ import styles from "./Shell.module.css";
 const AnalysisScreen = preloadable(() =>
   import("../features/analysis/AnalysisScreen").then((m) => m.AnalysisScreen),
 );
+const CubesScreen = preloadable(() =>
+  import("../features/cubes/CubesScreen").then((m) => m.CubesScreen),
+);
+const DraftScreen = preloadable(() =>
+  import("../features/draft/DraftScreen").then((m) => m.DraftScreen),
+);
+const RulesScreen = preloadable(() =>
+  import("../features/rules/RulesScreen").then((m) => m.RulesScreen),
+);
 const CollectionScreen = preloadable(() =>
   import("../features/collection/CollectionScreen").then((m) => m.CollectionScreen),
 );
@@ -30,15 +39,15 @@ const SettingsScreen = preloadable(() =>
 /** The other screens load in the background once the first one is up, so each opens at once. */
 const PRELOAD_MS = 800;
 
-const tabs: Exclude<Route, "import" | "settings" | "analysis">[] = [
-  "cards",
-  "collection",
-  "profiles",
-];
+type Tab = Exclude<Route, "import" | "settings" | "analysis">;
+const progressionTabs: Tab[] = ["cards", "collection", "profiles"];
+const draftTabs: Tab[] = ["draft", "cards", "cubes", "rules", "profiles"];
 
 export function Shell({ status }: { status: SyncStatus }) {
   const { t } = useTranslation();
   const { route, profile, hasProfile, notice, navigate, refresh, showNotice } = useAppStore();
+  const draft = profile?.kind === "draft";
+  const tabs = draft ? draftTabs : progressionTabs;
 
   useEffect(() => {
     void refresh();
@@ -49,6 +58,9 @@ export function Shell({ status }: { status: SyncStatus }) {
       for (const screen of [
         AnalysisScreen,
         CollectionScreen,
+        CubesScreen,
+        DraftScreen,
+        RulesScreen,
         ImportScreen,
         SettingsScreen,
         TutorialScreen,
@@ -87,10 +99,12 @@ export function Shell({ status }: { status: SyncStatus }) {
             <span className={styles.profile} data-tutorial="profile-current">
               <strong>{profile.name}</strong>
               <span>
-                {t("shell.profileLine", {
-                  episode: profile.episodes,
-                  cards: profile.cards,
-                })}
+                {draft
+                  ? t("shell.draftLine", { count: profile.drafts, decks: profile.decks })
+                  : t("shell.profileLine", {
+                      episode: profile.episodes,
+                      cards: profile.cards,
+                    })}
               </span>
             </span>
           )}
@@ -104,31 +118,35 @@ export function Shell({ status }: { status: SyncStatus }) {
                 disabled={!hasProfile && tab !== "profiles"}
                 onClick={() => navigate(tab)}
               >
-                {t(`shell.tabs.${tab}`)}
+                {tab === "profiles" && draft
+                  ? t("shell.tabs.draftProfiles")
+                  : t(`shell.tabs.${tab}`)}
               </button>
             ))}
           </nav>
           <SyncBadge status={status} />
-          <button
-            type="button"
-            className={styles.importButton}
-            aria-current={route === "import" ? "page" : undefined}
-            disabled={!hasProfile}
-            onClick={() => navigate("import")}
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              aria-hidden="true"
+          {!draft && (
+            <button
+              type="button"
+              className={styles.importButton}
+              aria-current={route === "import" ? "page" : undefined}
+              disabled={!hasProfile}
+              onClick={() => navigate("import")}
             >
-              <path d="M12 3v12M7 10l5 5 5-5M4 20h16" />
-            </svg>
-            {t("shell.tabs.import")}
-          </button>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
+                <path d="M12 3v12M7 10l5 5 5-5M4 20h16" />
+              </svg>
+              {t("shell.tabs.import")}
+            </button>
+          )}
           <button
             type="button"
             className={styles.settingsButton}
@@ -177,6 +195,12 @@ export function Shell({ status }: { status: SyncStatus }) {
             <Preloaded screen={ImportScreen} />
           ) : route === "collection" ? (
             <Preloaded screen={CollectionScreen} />
+          ) : route === "draft" ? (
+            <Preloaded screen={DraftScreen} />
+          ) : route === "cubes" ? (
+            <Preloaded screen={CubesScreen} />
+          ) : route === "rules" ? (
+            <Preloaded screen={RulesScreen} />
           ) : (
             <DeckBuilder />
           )}

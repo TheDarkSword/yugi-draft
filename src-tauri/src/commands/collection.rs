@@ -1,9 +1,12 @@
+use std::collections::HashMap;
+
 use serde::Serialize;
 use tauri::State;
 use ts_rs::TS;
 
-use super::{Active, active, catalog};
+use super::{Active, active, catalog, ready};
 use crate::{
+    draft::rarity,
     error::{AppError, AppResult},
     images::queue::Priority,
     profiles::{
@@ -191,10 +194,17 @@ pub async fn cards_find(state: State<'_, AppState>, query: String) -> AppResult<
 }
 
 #[tauri::command]
+/// With the rarities the active Draft profile gave by hand, if any.
 pub async fn cards_lookup(state: State<'_, AppState>, ids: Vec<u32>) -> AppResult<Vec<CardEntry>> {
     let catalog = catalog(&state).await?;
-    Ok(card_entries(
-        &catalog,
-        ids.into_iter().map(|id| (id, 0, false)),
-    ))
+    let user = ready(state.user())?;
+    let rarities = user.read(|conn| match profile::active_id(conn)? {
+        Some(id) => rarity::overrides(conn, id),
+        None => Ok(HashMap::new()),
+    })?;
+    let mut entries = card_entries(&catalog, ids.into_iter().map(|id| (id, 0, false)));
+    for entry in &mut entries {
+        entry.rarity = rarities.get(&entry.id).copied().or(entry.rarity);
+    }
+    Ok(entries)
 }

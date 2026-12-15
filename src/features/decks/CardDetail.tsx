@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { isDraftProfile, useDraftProfile } from "../../app/profileKind";
 import { commands } from "../../shared/api/commands";
 import type { OwnedCard } from "../../shared/bindings/OwnedCard";
 import type { Section } from "../../shared/bindings/Section";
@@ -28,9 +29,13 @@ function showLarge(id: number, from: Section | null) {
 
 export function CardDetail({ id }: { id: number | null }) {
   const { t } = useTranslation();
+  const deckId = useDeckStore((state) => state.deckId);
   const card = useAsync(
-    () => (id === null ? Promise.resolve(null) : commands.cardDetail(id)),
-    [id],
+    () =>
+      id === null
+        ? Promise.resolve(null)
+        : commands.cardDetail(id, isDraftProfile() ? useDeckStore.getState().deckId : null),
+    [id, deckId],
   );
   const ensureCards = useDeckStore((state) => state.ensureCards);
 
@@ -59,6 +64,7 @@ export function CardDetail({ id }: { id: number | null }) {
 
 function Content({ card }: { card: OwnedCard }) {
   const { t } = useTranslation();
+  const draft = useDraftProfile();
   const cardsLanguage = useCardLanguage();
   const en = cardsLanguage === "en";
   const { detail } = card;
@@ -139,7 +145,7 @@ function Content({ card }: { card: OwnedCard }) {
       <div className={styles.tiles}>
         <div>
           <strong>{card.owned}</strong>
-          <span>{t("deck.owned")}</span>
+          <span>{draft ? t("deck.drafted") : t("deck.owned")}</span>
         </div>
         <div>
           <strong>{used}</strong>

@@ -3,4 +3,4 @@
 /**
  * How far the practice profile must be set up for a chapter that may be started on its own.
  */
-export type SandboxStage = "profile" | "collection" | "deck";
+export type SandboxStage = "profile" | "collection" | "deck" | "draft";

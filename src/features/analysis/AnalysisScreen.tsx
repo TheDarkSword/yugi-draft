@@ -13,12 +13,12 @@ import { useDeckStore } from "../decks/deckStore";
 import styles from "./Analysis.module.css";
 import { type OddsRow, useOddsStore } from "./oddsStore";
 import { atLeast } from "./probability";
-import { type Count, deckStats } from "./stats";
+import { Composition, StatsDetails } from "./StatsView";
+import { deckStats } from "./stats";
 import { shuffle } from "./testHand";
 
 const HAND_FIRST = 5;
 const HAND_SECOND = 6;
-const BAR_HEIGHT = 104;
 const NO_ROWS: OddsRow[] = [];
 
 export function AnalysisScreen() {
@@ -134,165 +134,22 @@ function TestHand() {
 }
 
 function Stats({ ref }: { ref: React.Ref<HTMLElement> }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const sections = useDeckStore((state) => state.sections);
   const cards = useDeckStore((state) => state.cards);
   const stats = useMemo(() => deckStats(sections, cards), [sections, cards]);
-  const [tip, setTip] = useState<string | null>(null);
-  const total = sections.main.length;
-  const percent = new Intl.NumberFormat(i18n.language === "en" ? "en" : "it", {
-    style: "percent",
-    maximumFractionDigits: 1,
-  });
-  const segments = (["monster", "spell", "trap"] as const).filter(
-    (kind) => stats.composition[kind] > 0,
-  );
-  const highest = Math.max(1, ...stats.levels);
-  const list = (counts: Count[], label: (value: string) => string) =>
-    counts.length > 0
-      ? counts.map(([value, count]) => `${label(value)} ${count}`).join(" · ")
-      : t("analysis.none");
 
   return (
     <section ref={ref} className={styles.panel} aria-labelledby="stats-title">
       <h2 id="stats-title">{t("analysis.statsTitle")}</h2>
-      <div className={styles.block}>
-        <div className={styles.blockHead}>
-          <h3>{t("analysis.composition", { count: total })}</h3>
-          <span className={styles.legend}>
-            {(["monster", "spell", "trap"] as const).map((kind) => (
-              <span key={kind}>
-                <i data-kind={kind} />
-                {t(`deck.legend.${kind}`)} {stats.composition[kind]}
-              </span>
-            ))}
-          </span>
-        </div>
-        <div className={styles.bar}>
-          {segments.map((kind) => {
-            const label = t("analysis.segment", {
-              label: t(`deck.legend.${kind}`),
-              count: stats.composition[kind],
-              share: percent.format(stats.composition[kind] / total),
-            });
-            return (
-              <button
-                key={kind}
-                type="button"
-                data-kind={kind}
-                aria-label={label}
-                style={{ flex: stats.composition[kind] }}
-                onMouseEnter={() => setTip(label)}
-                onMouseLeave={() => setTip(null)}
-                onFocus={() => setTip(label)}
-                onBlur={() => setTip(null)}
-              />
-            );
-          })}
-          {tip && (
-            <div role="status" className={styles.tip}>
-              {tip}
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div className={styles.block}>
-        <div className={styles.blockHead}>
-          <h3>{t("analysis.levels")}</h3>
-          <span className={styles.secondary}>{t("analysis.tributes", stats.tributes)}</span>
-        </div>
-        <Levels levels={stats.levels} highest={highest} />
-        <details className={styles.details}>
-          <summary>{t("analysis.table")}</summary>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th scope="col">{t("analysis.level")}</th>
-                <th scope="col" className={styles.number}>
-                  {t("analysis.monsters")}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {levelEntries(stats.levels).map(({ level, count }) => (
-                <tr key={level}>
-                  <th scope="row">{level}</th>
-                  <td className={styles.number}>{count}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </details>
-        <p className={styles.secondary}>
-          {t("analysis.attributes")}:{" "}
-          {list(stats.attributes, (v) => t(`values.attribute.${v}`, { defaultValue: v }))}
-        </p>
-        <p className={styles.secondary}>
-          {t("analysis.races")}:{" "}
-          {list(stats.races, (v) => t(`values.race.${v}`, { defaultValue: v }))}
-        </p>
-        <p className={styles.secondary}>
-          {t("analysis.spells")}:{" "}
-          {list(stats.spells, (v) => t(`values.spellTrap.${v}`, { defaultValue: v }))} ·{" "}
-          {t("analysis.traps")}:{" "}
-          {list(stats.traps, (v) => t(`values.spellTrap.${v}`, { defaultValue: v }))}
-        </p>
-        <p className={styles.secondary}>
-          {t("analysis.extra")}:{" "}
-          {list(stats.extra, (v) => t(`search.monsterTypes.${v}`, { defaultValue: v }))}
-        </p>
-      </div>
+      <Composition
+        stats={stats}
+        title={t("analysis.composition", { count: sections.main.length })}
+      />
+      <StatsDetails stats={stats} />
     </section>
   );
 }
-
-function Levels({ levels, highest }: { levels: number[]; highest: number }) {
-  const { t } = useTranslation();
-  const [active, setActive] = useState<number | null>(null);
-  const columns = { gridTemplateColumns: `repeat(${levels.length}, minmax(0, 1fr))` };
-  return (
-    <>
-      <div className={styles.chart} style={columns}>
-        {levelEntries(levels).map(({ level, count }) => {
-          const tip = t("analysis.levelTip", { level, count });
-          return (
-            <div key={level} className={styles.column}>
-              {active === level && (
-                <div
-                  role="status"
-                  className={styles.columnTip}
-                  style={{ bottom: `${(count / highest) * BAR_HEIGHT + 26}px` }}
-                >
-                  {tip}
-                </div>
-              )}
-              {count === highest && <span className={styles.peak}>{count}</span>}
-              <button
-                type="button"
-                aria-label={tip}
-                className={styles.columnBar}
-                style={{ height: `${(count / highest) * BAR_HEIGHT}px` }}
-                onMouseEnter={() => setActive(level)}
-                onMouseLeave={() => setActive(null)}
-                onFocus={() => setActive(level)}
-                onBlur={() => setActive(null)}
-              />
-            </div>
-          );
-        })}
-      </div>
-      <div className={styles.axis} style={columns} aria-hidden="true">
-        {levelEntries(levels).map(({ level }) => (
-          <span key={level}>{level}</span>
-        ))}
-      </div>
-    </>
-  );
-}
-
-const levelEntries = (levels: number[]) =>
-  levels.map((count, index) => ({ level: index + 1, count }));
 
 function names(ids: number[], cards: Cards, language: string): string {
   const list = ids.map((id) => (cards[id] ? cardName(cards[id], language) : `#${id}`));

@@ -1,16 +1,26 @@
+use rand::{SeedableRng, rngs::StdRng};
 use rusqlite::{Connection, OptionalExtension, Transaction};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::{
-    catalog::Catalog,
-    decks::{self, Sections},
+    catalog::{Catalog, Rarity},
+    decks::{self, Sections, rules::is_extra_deck},
+    draft::{
+        cubes::{self, CubeKey},
+        engine::{self, PoolCard},
+        rules::DraftRules,
+        session,
+    },
     profiles::{UserResult, banlist, import, profile, settings},
     ydk,
 };
 
 pub const SHOWCASE: &str = include_str!("../resources/tutorial/showcase.ydk");
 const SANDBOX: &str = "tutorial_sandbox";
+const DRAFT_SANDBOX: &str = "tutorial_draft_sandbox";
+/// The practice Draft is the same every time, so the guide can talk about it.
+const DEMO_SEED: u64 = 2002;
 const PREVIOUS: &str = "tutorial_previous";
 const DEMO_MIN_MAIN: usize = 10;
 const DEMO_MAIN: &[u32] = &[
@@ -29,6 +39,8 @@ pub enum SandboxStage {
     Profile,
     Collection,
     Deck,
+    /// A practice Draft profile, with one Draft already done on the Goat cube.
+    Draft,
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
@@ -37,6 +49,8 @@ pub enum SandboxStage {
 pub struct SandboxNames {
     pub profile: String,
     pub deck: String,
+    pub draft_profile: String,
+    pub draft_deck: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
@@ -61,16 +75,12 @@ pub fn open(
     stage: SandboxStage,
     names: &SandboxNames,
 ) -> UserResult<(u32, Option<u32>)> {
-    let id = if let Some(id) = stored_profile(tx, SANDBOX)? {
-        profile::activate(tx, id)?;
-        id
-    } else {
-        let previous = profile::active_id(tx)?;
-        let id = profile::create(tx, &names.profile, Some(banlist::EDISON))?;
-        settings::set(tx, SANDBOX, Some(&id.to_string()))?;
-        settings::set(tx, PREVIOUS, previous.map(|p| p.to_string()).as_deref())?;
-        id
-    };
+    if stage == SandboxStage::Draft {
+        return open_draft(tx, catalog, names);
+    }
+    let id = enter(tx, SANDBOX, |tx| {
+        profile::create(tx, &names.profile, Some(banlist::EDISON))
+    })?;
     if stage >= SandboxStage::Collection && !has_imports(tx, id)? {
         import_showcase(tx, catalog, id)?;
     }
@@ -82,21 +92,92 @@ pub fn open(
     Ok((id, deck))
 }
 
-/// Deletes the practice profile and brings back the one that was active before.
+/// Makes the practice profile stored under `key` the active one, creating it on first use. The
+/// user's own profile is remembered for `close`, unless a practice one is active already.
+fn enter(
+    tx: &Transaction,
+    key: &str,
+    create: impl FnOnce(&Transaction) -> UserResult<u32>,
+) -> UserResult<u32> {
+    if let Some(id) = stored_profile(tx, key)? {
+        profile::activate(tx, id)?;
+        return Ok(id);
+    }
+    let active = profile::active_id(tx)?;
+    let mut practising = false;
+    for other in [SANDBOX, DRAFT_SANDBOX] {
+        practising |= active.is_some() && stored_profile(tx, other)? == active;
+    }
+    if !practising {
+        settings::set(tx, PREVIOUS, active.map(|p| p.to_string()).as_deref())?;
+    }
+    let id = create(tx)?;
+    settings::set(tx, key, Some(&id.to_string()))?;
+    Ok(id)
+}
+
+/// The practice Draft profile, with one Draft done on the Goat cube and its deck; a Draft left
+/// half done there is dropped, so the chapter starts from the choice of the cube.
+fn open_draft(
+    tx: &Transaction,
+    catalog: &Catalog,
+    names: &SandboxNames,
+) -> UserResult<(u32, Option<u32>)> {
+    let id = enter(tx, DRAFT_SANDBOX, |tx| {
+        profile::create_draft(tx, &names.draft_profile)
+    })?;
+    if session::current(tx, id)?.is_some() {
+        session::abandon(tx, id)?;
+    }
+    if let Some(deck) = decks::list(tx, id)?.first() {
+        return Ok((id, Some(deck.id)));
+    }
+    let cube = cubes::get(tx, &CubeKey::Fixed("goat".into()))?;
+    let mut ids: Vec<u32> = cube.cards.iter().filter_map(|&c| catalog.base(c)).collect();
+    ids.sort_unstable();
+    ids.dedup();
+    let pool: Vec<PoolCard> = ids
+        .into_iter()
+        .filter_map(|card| catalog.card(card))
+        .map(|card| PoolCard {
+            id: card.id,
+            rarity: card.md_rarity.unwrap_or(Rarity::N),
+            extra: is_extra_deck(card),
+        })
+        .collect();
+    let rules = DraftRules::default();
+    if !engine::check(&pool, &rules).is_empty() {
+        return Ok((id, None));
+    }
+    let mut rng = StdRng::seed_from_u64(DEMO_SEED);
+    let mut state = session::start(tx, id, &cube.name, pool, rules, &mut rng)?;
+    while let Some(offer) = state.offer {
+        state = session::pick(tx, id, offer.cards[0], &mut rng)?;
+    }
+    Ok((id, Some(session::finish(tx, id, &names.draft_deck)?)))
+}
+
+/// Deletes the practice profiles and brings back the one that was active before.
 pub fn close(tx: &Transaction) -> UserResult<bool> {
-    let sandbox = stored_profile(tx, SANDBOX)?;
+    let sandboxes = [
+        stored_profile(tx, SANDBOX)?,
+        stored_profile(tx, DRAFT_SANDBOX)?,
+    ];
     let previous = stored_profile(tx, PREVIOUS)?;
-    if sandbox.is_none() && settings::get(tx, SANDBOX)?.is_none() {
+    let remembered =
+        settings::get(tx, SANDBOX)?.is_some() || settings::get(tx, DRAFT_SANDBOX)?.is_some();
+    if sandboxes.iter().all(Option::is_none) && !remembered {
         return Ok(false);
     }
-    if let Some(id) = sandbox {
+    for id in sandboxes.into_iter().flatten() {
         profile::delete(tx, id)?;
     }
     if let Some(previous) = previous {
         profile::activate(tx, previous)?;
     }
-    settings::set(tx, SANDBOX, None)?;
-    settings::set(tx, PREVIOUS, None)?;
+    for key in [SANDBOX, DRAFT_SANDBOX, PREVIOUS] {
+        settings::set(tx, key, None)?;
+    }
     Ok(true)
 }
 
@@ -181,6 +262,8 @@ mod tests {
         SandboxNames {
             profile: "Tutorial".into(),
             deck: "Deck di Vael".into(),
+            draft_profile: "Draft di Vael".into(),
+            draft_deck: "Goat Cube · Deck di Vael".into(),
         }
     }
 
@@ -275,5 +358,58 @@ mod tests {
         store.write(|tx| profile::delete(tx, sandbox)).unwrap();
         assert!(store.write(close).unwrap());
         assert!(!store.write(close).unwrap());
+    }
+
+    /// The Goat cube's cards, the Extra Deck ones as Fusions, so the practice Draft can be made.
+    fn draft_catalog(store: &UserStore) -> Catalog {
+        let goat = store
+            .read(|c| cubes::get(c, &CubeKey::Fixed("goat".into())))
+            .unwrap();
+        let cards = goat
+            .cards
+            .iter()
+            .enumerate()
+            .map(|(i, &id)| Card {
+                frame_type: if i % 10 == 0 { "fusion" } else { "effect" }.into(),
+                ..Card::sample(id, None)
+            })
+            .collect();
+        Catalog::new("v".into(), cards, HashMap::new())
+    }
+
+    #[test]
+    fn the_draft_practice_has_one_draft_done_and_goes_away_with_the_other() {
+        let (_dir, store) = test_store();
+        let real = store
+            .write(|tx| profile::create(tx, "Progression", Some(banlist::EDISON)))
+            .unwrap();
+        let (_, _) = open_at(&store, SandboxStage::Profile);
+        let catalog = draft_catalog(&store);
+        let open_draft = || {
+            store
+                .write(|tx| open(tx, &catalog, SandboxStage::Draft, &names()))
+                .unwrap()
+        };
+        let (practice, deck) = open_draft();
+        let deck = deck.unwrap();
+        assert_eq!(store.read(profile::active_id).unwrap(), Some(practice));
+        let made = store.read(|c| decks::get(c, practice, deck)).unwrap();
+        assert_eq!(
+            (
+                made.name.as_str(),
+                made.sections.main.len(),
+                made.sections.extra.len()
+            ),
+            ("Goat Cube · Deck di Vael", 40, 15)
+        );
+        assert_eq!(open_draft(), (practice, Some(deck)));
+        assert_eq!(
+            store.read(|c| session::history(c, practice)).unwrap().len(),
+            1
+        );
+
+        assert!(store.write(close).unwrap());
+        assert_eq!(store.read(profile::active_id).unwrap(), Some(real));
+        assert_eq!(store.read(profile::list).unwrap().len(), 1);
     }
 }

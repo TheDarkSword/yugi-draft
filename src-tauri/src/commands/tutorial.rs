@@ -4,6 +4,7 @@ use tauri::{AppHandle, Manager, State};
 
 use super::{catalog, ready};
 use crate::{
+    draft::cubes::{self, CubeKey},
     error::{AppError, AppResult},
     images::queue::Priority,
     sync::AppState,
@@ -23,6 +24,10 @@ pub async fn tutorial_sandbox(
     let (profile_id, deck_id) = user.write(|tx| tutorial::open(tx, &catalog, until, &names))?;
     if let Some(images) = state.images() {
         images.prioritize(tutorial::showcase_cards(), Priority::Owned);
+        if until == SandboxStage::Draft {
+            let goat = user.read(|conn| cubes::get(conn, &CubeKey::Fixed("goat".into())))?;
+            images.prioritize(goat.cards, Priority::Owned);
+        }
     }
     Ok(Sandbox {
         profile_id,

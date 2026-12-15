@@ -139,7 +139,7 @@ impl Index {
                         let hit = SearchHit {
                             id: entry.id,
                             qty: owned.unwrap_or(0),
-                            rarity: entry.rarity,
+                            rarity: context.rarity(entry.id, entry.rarity),
                             limit,
                             is_new: context.new_cards.contains(&entry.id),
                         };
@@ -235,7 +235,9 @@ fn matches(
         && query.atk.contains(entry.atk)
         && query.def.contains(entry.def)
         && (query.rarities.is_empty()
-            || query.rarities.contains(&entry.rarity.unwrap_or(Rarity::N)))
+            || query
+                .rarities
+                .contains(&context.rarity(entry.id, entry.rarity).unwrap_or(Rarity::N)))
         && (query.limits.is_empty() || query.limits.contains(&limit.unwrap_or(3)))
         && in_list(&query.archetypes, entry.archetype.as_ref())
         && (query.imports.is_empty() || context.import_cards.contains(&entry.id))
@@ -281,7 +283,10 @@ fn compare(
         SortKey::Atk => optional(a.atk.map(i64::from), b.atk.map(i64::from)),
         SortKey::Def => optional(a.def.map(i64::from), b.def.map(i64::from)),
         SortKey::Level => optional(a.level.map(i64::from), b.level.map(i64::from)),
-        SortKey::Rarity => direct(rarity_rank(b.rarity).cmp(&rarity_rank(a.rarity))),
+        SortKey::Rarity => direct(
+            rarity_rank(context.rarity(b.id, b.rarity))
+                .cmp(&rarity_rank(context.rarity(a.id, a.rarity))),
+        ),
         SortKey::Obtained => optional(
             context.owned.get(&a.id).map(|&(_, order)| i64::from(order)),
             context.owned.get(&b.id).map(|&(_, order)| i64::from(order)),

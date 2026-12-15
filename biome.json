@@ -6,7 +6,8 @@
       "**",
       "!src/shared/bindings",
       "!crates/*/permissions",
-      "!src-tauri/resources/banlists"
+      "!src-tauri/resources/banlists",
+      "!src-tauri/resources/cubes"
     ]
   },
   "formatter": {

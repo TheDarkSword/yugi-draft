@@ -4,7 +4,11 @@ use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::Serialize;
 use ts_rs::TS;
 
-use super::{UserError, UserResult, now};
+use super::{
+    UserError, UserResult, now,
+    profile::{self, ProfileKind},
+};
+use crate::{catalog::Rarity, decks, draft::rarity};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Owned {
@@ -407,11 +411,29 @@ pub struct SearchData {
     pub new_cards: Vec<u32>,
     pub limits: HashMap<u32, u8>,
     pub import_cards: Vec<u32>,
+    /// The rarities a Draft profile gave by hand.
+    pub rarities: HashMap<u32, Rarity>,
 }
 
-/// New cards are the ones first obtained with the latest import.
-pub fn search_data(conn: &Connection, profile_id: u32, imports: &[u32]) -> UserResult<SearchData> {
+/// New cards are the ones first obtained with the latest import. In a Draft profile the cards
+/// owned are the ones drafted for `deck`, with no banlist.
+pub fn search_data(
+    conn: &Connection,
+    profile_id: u32,
+    imports: &[u32],
+    deck: Option<u32>,
+) -> UserResult<SearchData> {
     let mut data = SearchData::default();
+    if profile::kind_of(conn, profile_id)? == ProfileKind::Draft {
+        if let Some(deck) = deck {
+            data.owned = decks::pool(conn, deck)?
+                .into_iter()
+                .map(|entry| (entry.card_id, (entry.copies, entry.first_pick)))
+                .collect();
+        }
+        data.rarities = rarity::overrides(conn, profile_id)?;
+        return Ok(data);
+    }
     let mut stmt = conn.prepare(
         "SELECT c.card_id, c.qty, (SELECT MIN(m.id) FROM movements m
                                     WHERE m.profile_id = c.profile_id AND m.card_id = c.card_id AND m.qty > 0)
@@ -520,7 +542,7 @@ mod search_data_tests {
             .unwrap();
         store.write(|tx| add_manual(tx, p, 4, 1, None)).unwrap();
 
-        let data = store.read(|c| search_data(c, p, &[lob])).unwrap();
+        let data = store.read(|c| search_data(c, p, &[lob], None)).unwrap();
 
         assert_eq!(data.owned.len(), 4);
         assert_eq!(data.owned[&2].0, 2);

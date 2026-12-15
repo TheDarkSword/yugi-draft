@@ -11,6 +11,7 @@ Desktop deck builder for the Yu-Gi-Oh! **Progression Series**: open boxes on the
 - **Deck builder** with the same rules as the MDPro3 engine: owned copies, banlist limits, cards "treated as" another; drag and drop, undo/redo and keyboard shortcuts.
 - Instant **search and filters** over about 15,000 cards, with Master Duel rarities.
 - **Test hand, deck statistics** and opening hand **odds**.
+- **Draft profiles** outside the Progression Series: Drafts in the style of YGOPRODeck's Master Duel Arena (3 cards of one rarity per pick, configurable weights and UR limit, Highlander) on the Goat and Edison **cubes** or your own, made from scratch, cloned or imported from CSV; rarities you can change per profile, statistics of the cards taken while you Draft, a pick-by-pick history, and a package with cubes, rarities and rules to hand to your opponent.
 - **Guided tutorial** by Vael, an animated knight who shows every section on a practice profile, without touching your data.
 - **`.ydk` export** that MDPro3 loads, and loading a `.ydk` as a deck.
 - Card texts **in Italian** (the same as MDPro3) or English; interface in Italian or English.

@@ -14,4 +14,8 @@ export type Query = { text: string, inEffect: boolean, categories: Array<Categor
 /**
  * Banlist status: 0, 1, 2, or 3 for cards not on the list.
  */
-limits: Array<number>, archetypes: Array<string>, imports: Array<number>, onlyNew: boolean, owned: Range, wholeFormat: boolean, sort: SortKey, descending: boolean, language: Language, };
+limits: Array<number>, archetypes: Array<string>, imports: Array<number>, onlyNew: boolean, owned: Range, wholeFormat: boolean, sort: SortKey, descending: boolean, language: Language, 
+/**
+ * In a Draft profile, the deck whose drafted cards are the ones owned.
+ */
+deck: number | null, };

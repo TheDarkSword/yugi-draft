@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAppStore } from "../../app/appStore";
+import { useDraftProfile } from "../../app/profileKind";
 import { useCardLanguage } from "../../shared/preferences";
 import { Button } from "../../shared/ui/Button";
 import { Popover } from "../../shared/ui/Popover";
@@ -92,9 +93,10 @@ function Validity() {
   const check = useDeckStore((state) => state.check);
   const cards = useDeckStore((state) => state.cards);
   const banlist = useAppStore((state) => state.profile?.banlist ?? null);
+  const draft = useDraftProfile();
   const [open, setOpen] = useState(false);
   if (!check) return null;
-  const format = formatName(banlist, i18n.language, t);
+  const format = draft ? null : formatName(banlist, i18n.language, t);
 
   return (
     <Popover

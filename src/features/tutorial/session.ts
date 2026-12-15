@@ -12,6 +12,8 @@ export async function prepare(stage: SandboxStage): Promise<Sandbox> {
   const sandbox = await commands.tutorialSandbox(stage, {
     profile: i18n.t("tutorial.sandbox.profile"),
     deck: i18n.t("tutorial.sandbox.deck"),
+    draftProfile: i18n.t("tutorial.sandbox.draftProfile"),
+    draftDeck: i18n.t("tutorial.sandbox.draftDeck"),
   });
   session.showcase = sandbox.showcase;
   await useAppStore.getState().refresh();

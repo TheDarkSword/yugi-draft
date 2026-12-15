@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { create } from "zustand";
+import { isDraftProfile } from "../../app/profileKind";
 import { commands } from "../../shared/api/commands";
 import type { DeckCard } from "../../shared/bindings/DeckCard";
 import type { DeckCheck } from "../../shared/bindings/DeckCheck";
@@ -227,12 +228,15 @@ export const useDeckStore = create<DeckState>((set, get) => {
       const known = get().cards;
       const missing = [...new Set(ids)].filter((id) => !(id in known));
       if (missing.length === 0) return;
-      const fetched = await commands.deckCards(missing);
+      const fetched = await commands.deckCards(missing, isDraftProfile() ? get().deckId : null);
       set((state) => ({ cards: { ...state.cards, ...indexCards(fetched) } }));
     },
 
     add: async (id, side = false) => {
-      if (get().deckId === null) await get().create(i18n.t("deck.defaultName"));
+      if (get().deckId === null) {
+        if (isDraftProfile()) return { kind: "notOwned" };
+        await get().create(i18n.t("deck.defaultName"));
+      }
       await get().ensureCards([id]);
       const { sections, cards } = get();
       const card = cards[id];

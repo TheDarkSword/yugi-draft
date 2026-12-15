@@ -56,7 +56,8 @@ afterEach(() => {
   useDeckStore.setState({ deckId: null, sections: emptySections(), cards: {} });
 });
 
-const hand = () => within(screen.getByRole("list")).getAllByRole("listitem");
+const hand = () =>
+  within(screen.getByRole("region", { name: "PESCATA DI PROVA" })).getAllByRole("listitem");
 
 it("draws five cards going first, six going second, and one more on request", () => {
   render(<AnalysisScreen />);
@@ -74,6 +75,13 @@ it("shows composition, levels and the odds of the default and added rows", () =>
   render(<AnalysisScreen />);
   expect(screen.getByText("COMPOSIZIONE DEL MAIN · 40 CARTE")).toBeDefined();
   expect(screen.getByText("Senza tributo 34 · 1 tributo 0 · 2 tributi 3")).toBeDefined();
+  const bars = (name: string) =>
+    within(screen.getByRole("region", { name }))
+      .getAllByRole("listitem")
+      .map((row) => row.textContent);
+  expect(bars("Tipi")).toEqual(["Guerriero34", "Incantatore3"]);
+  expect(bars("Attributi")).toEqual(["TERRA34", "OSCURITÀ3"]);
+  expect(bars("Magie")).toEqual(["Normale2"]);
   const trap = screen.getByRole("row", { name: /Almeno una Trappola/ });
   expect(
     within(trap)

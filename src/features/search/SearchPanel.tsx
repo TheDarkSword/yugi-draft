@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useDraftProfile } from "../../app/profileKind";
 import { commands } from "../../shared/api/commands";
 import type { Range } from "../../shared/bindings/Range";
 import type { SearchFacets } from "../../shared/bindings/SearchFacets";
@@ -30,8 +31,8 @@ const sortKeys: SortKey[] = [
 
 type Group<K extends ListKey> = { key: K; values: ListValue<K>[] };
 
-function groups(facets: SearchFacets | undefined) {
-  return [
+function groups(facets: SearchFacets | undefined, draft: boolean) {
+  const all = [
     { key: "categories", values: ["monster", "spell", "trap"] },
     {
       key: "monsterTypes",
@@ -45,10 +46,12 @@ function groups(facets: SearchFacets | undefined) {
     { key: "limits", values: [0, 1, 2, 3] },
     { key: "imports", values: facets?.imports.map((i) => i.id) ?? [] },
   ] as Group<ListKey>[];
+  return draft ? all.filter((group) => group.key !== "imports") : all;
 }
 
 export function SearchPanel() {
   const { t } = useTranslation();
+  const draft = useDraftProfile();
   const { query, result, error, selected, update, clearFilters, select, refresh } =
     useSearchStore();
   const facets = useAsync(() => commands.searchFacets(), []);
@@ -128,16 +131,18 @@ export function SearchPanel() {
         >
           {query.descending ? "↓" : "↑"}
         </button>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={query.wholeFormat}
-          className={styles.switch}
-          onClick={() => update({ wholeFormat: !query.wholeFormat })}
-        >
-          <span className={styles.track} />
-          {t("search.wholeFormat")}
-        </button>
+        {!draft && (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={query.wholeFormat}
+            className={styles.switch}
+            onClick={() => update({ wholeFormat: !query.wholeFormat })}
+          >
+            <span className={styles.track} />
+            {t("search.wholeFormat")}
+          </button>
+        )}
       </div>
 
       {open ? (
@@ -193,12 +198,13 @@ function Filters({
   total: number;
 }) {
   const { t } = useTranslation();
+  const draft = useDraftProfile();
   const { query, update, toggle, clearFilters } = useSearchStore();
   const imports = facets?.imports ?? [];
 
   return (
     <div className={styles.filters}>
-      {groups(facets).map(
+      {groups(facets, draft).map(
         (group) =>
           group.values.length > 0 && (
             <fieldset key={group.key} className={styles.group}>
@@ -248,15 +254,17 @@ function Filters({
           >
             {t("search.inEffect")}
           </button>
-          <button
-            type="button"
-            className={styles.chip}
-            data-on={query.onlyNew}
-            aria-pressed={query.onlyNew}
-            onClick={() => update({ onlyNew: !query.onlyNew })}
-          >
-            {t("search.onlyNew")}
-          </button>
+          {!draft && (
+            <button
+              type="button"
+              className={styles.chip}
+              data-on={query.onlyNew}
+              aria-pressed={query.onlyNew}
+              onClick={() => update({ onlyNew: !query.onlyNew })}
+            >
+              {t("search.onlyNew")}
+            </button>
+          )}
         </div>
         <ArchetypeField archetypes={facets?.archetypes ?? []} />
       </fieldset>

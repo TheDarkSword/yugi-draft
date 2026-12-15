@@ -1,7 +1,7 @@
 {
   "name": "yugi-draft",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@11.17.0",
@@ -19,6 +19,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "banlists": "node scripts/update-banlists.mjs",
+    "cubes": "node scripts/update-cubes.mjs",
     "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {

@@ -56,8 +56,8 @@ export function issueText(issue: Issue, cards: Cards, t: TFunction, language: st
 }
 
 /** The short label of the validity pill, most useful problem first. */
-export function validityText(check: DeckCheck, format: string, t: TFunction): string {
-  if (check.valid) return t("deck.valid", { format });
+export function validityText(check: DeckCheck, format: string | null, t: TFunction): string {
+  if (check.valid) return format ? t("deck.valid", { format }) : t("deck.validPlain");
   const has = (kind: Issue["kind"]) => check.issues.some((issue) => issue.kind === kind);
   if (has("notOwned")) return t("deck.invalid.notOwned");
   if (has("overLimit")) return t("deck.invalid.overLimit");

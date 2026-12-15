@@ -101,6 +101,14 @@ pub struct Deck {
     pub sections: Sections,
 }
 
+/// One card a drafted deck may use: how many copies were drafted and when the first was.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PoolEntry {
+    pub card_id: u32,
+    pub copies: u32,
+    pub first_pick: u32,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ReadDeck {
     pub sections: Sections,
@@ -211,12 +219,56 @@ pub fn create(
     Ok(id)
 }
 
+/// The deck a Draft made: its cards are the only ones it may ever use.
+pub fn create_drafted(
+    tx: &Transaction,
+    profile_id: u32,
+    name: &str,
+    sections: &Sections,
+    draft_id: u32,
+    pool: &[PoolEntry],
+) -> UserResult<u32> {
+    let id = create(tx, profile_id, name, sections)?;
+    tx.execute(
+        "UPDATE decks SET draft_id = ?2 WHERE id = ?1",
+        params![id, draft_id],
+    )?;
+    let mut insert = tx.prepare("INSERT INTO deck_pool VALUES (?1, ?2, ?3, ?4)")?;
+    for entry in pool {
+        insert.execute(params![id, entry.card_id, entry.copies, entry.first_pick])?;
+    }
+    Ok(id)
+}
+
+/// The cards a drafted deck may use, by code; empty for a deck from a collection.
+pub fn pool(conn: &Connection, deck_id: u32) -> UserResult<Vec<PoolEntry>> {
+    let mut stmt = conn.prepare(
+        "SELECT card_id, copies, first_pick FROM deck_pool WHERE deck_id = ?1 ORDER BY first_pick",
+    )?;
+    let entries = stmt
+        .query_map([deck_id], |r| {
+            Ok(PoolEntry {
+                card_id: r.get(0)?,
+                copies: r.get(1)?,
+                first_pick: r.get(2)?,
+            })
+        })?
+        .collect::<rusqlite::Result<_>>()?;
+    Ok(entries)
+}
+
+/// A copy with the same cards, cover, and for a drafted deck the same Draft and cards to use.
 pub fn duplicate(tx: &Transaction, profile_id: u32, deck_id: u32, name: &str) -> UserResult<u32> {
     let original = get(tx, profile_id, deck_id)?;
     let id = create(tx, profile_id, name, &original.sections)?;
     tx.execute(
-        "UPDATE decks SET cover_card_id = ?2 WHERE id = ?1",
-        params![id, original.cover_card_id],
+        "UPDATE decks SET cover_card_id = ?2, draft_id = (SELECT draft_id FROM decks WHERE id = ?3)
+         WHERE id = ?1",
+        params![id, original.cover_card_id, deck_id],
+    )?;
+    tx.execute(
+        "INSERT INTO deck_pool SELECT ?1, card_id, copies, first_pick FROM deck_pool WHERE deck_id = ?2",
+        params![id, deck_id],
     )?;
     Ok(id)
 }

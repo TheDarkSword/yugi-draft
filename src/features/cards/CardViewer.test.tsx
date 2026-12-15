@@ -66,3 +66,23 @@ it("shows a card large with all it says, and the next ones with the arrow keys",
   fireEvent.click(screen.getByRole("button", { name: "Chiudi", hidden: true }));
   expect(useCardViewer.getState().viewing).toBeNull();
 });
+
+it("keeps the arrow keys working once the last card disables the next button", async () => {
+  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+    this.setAttribute("open", "");
+  };
+  mockBackend({ card_detail: ({ id }) => owned(id as number) });
+  render(<CardViewer />);
+  act(() => useCardViewer.getState().show([1, 2], 0));
+  await screen.findByRole("heading", { name: "Carta 1", hidden: true });
+
+  const next = screen.getByRole("button", { name: "Carta successiva", hidden: true });
+  next.focus();
+
+  fireEvent.keyDown(next, { key: "ArrowRight" });
+  await screen.findByRole("heading", { name: "Carta 2", hidden: true });
+  expect(next).toHaveProperty("disabled", true);
+  expect(document.activeElement).toBe(document.querySelector("dialog"));
+  fireEvent.keyDown(document.activeElement as Element, { key: "ArrowLeft" });
+  expect(await screen.findByRole("heading", { name: "Carta 1", hidden: true })).toBeTruthy();
+});

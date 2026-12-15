@@ -3,15 +3,18 @@ import { useTranslation } from "react-i18next";
 import { useAppStore } from "../../app/appStore";
 import { commands } from "../../shared/api/commands";
 import type { Profile } from "../../shared/bindings/Profile";
+import type { ProfileKind } from "../../shared/bindings/ProfileKind";
 import { formatDate } from "../../shared/format";
 import { useAsync } from "../../shared/hooks/useAsync";
 import { Button } from "../../shared/ui/Button";
+import { Choices } from "../../shared/ui/Choices";
 import { ConfirmDialog } from "../../shared/ui/ConfirmDialog";
 import { ErrorMessage } from "../../shared/ui/ErrorMessage";
 import { Panel } from "../../shared/ui/Panel";
 import { BanlistPanel } from "./BanlistPanel";
 import { BanlistPicker } from "./BanlistPicker";
 import { EDISON, formatName } from "./banlists";
+import { DraftProfilePanel } from "./DraftProfilePanel";
 import styles from "./ProfilesScreen.module.css";
 
 export function ProfilesScreen({ firstProfile }: { firstProfile: boolean }) {
@@ -35,7 +38,8 @@ export function ProfilesScreen({ firstProfile }: { firstProfile: boolean }) {
   const list = profiles.data ?? [];
   const current = list.filter((p) => !p.archived);
   const archived = list.filter((p) => p.archived);
-  const activeId = current.find((p) => p.active)?.id;
+  const active = current.find((p) => p.active);
+  const activeId = active?.id;
 
   if (firstProfile) {
     return (
@@ -43,10 +47,10 @@ export function ProfilesScreen({ firstProfile }: { firstProfile: boolean }) {
         <ErrorMessage error={error} />
         <CreateProfile
           first
-          onCreate={(name, banlist) =>
+          onCreate={(name, kind, banlist) =>
             run(async () => {
-              await commands.profileCreate(name, banlist);
-              navigate("collection");
+              await commands.profileCreate(name, kind, banlist);
+              navigate(kind === "draft" ? "draft" : "collection");
             })
           }
         />
@@ -67,7 +71,7 @@ export function ProfilesScreen({ firstProfile }: { firstProfile: boolean }) {
                 onOpen={() =>
                   run(async () => {
                     await commands.profileActivate(profile.id);
-                    navigate("collection");
+                    navigate(profile.kind === "draft" ? "draft" : "collection");
                   })
                 }
                 onRename={(name) => run(() => commands.profileRename(profile.id, name))}
@@ -93,17 +97,18 @@ export function ProfilesScreen({ firstProfile }: { firstProfile: boolean }) {
         </Panel>
         <CreateProfile
           first={false}
-          onCreate={(name, banlist) =>
+          onCreate={(name, kind, banlist) =>
             run(async () => {
-              await commands.profileCreate(name, banlist);
-              navigate("collection");
+              await commands.profileCreate(name, kind, banlist);
+              navigate(kind === "draft" ? "draft" : "collection");
             })
           }
         />
       </div>
-      {current.some((profile) => profile.active) && (
+      {active?.kind === "progression" && (
         <BanlistPanel key={activeId} onTemplateChanged={profiles.reload} />
       )}
+      {active?.kind === "draft" && <DraftProfilePanel key={activeId} profile={active} />}
     </div>
   );
 }
@@ -151,17 +156,23 @@ function ProfileRow({
           </span>
         )}
         <span className={styles.meta}>
-          {t("profiles.meta", {
-            banlist: profile.banlist
-              ? t("profiles.banlistNamed", {
-                  name: formatName(profile.banlist, i18n.language, t),
-                })
-              : t("banlists.none"),
-            episode: profile.episodes,
-            cards: profile.cards,
-            decks: profile.decks,
-            date: formatDate(profile.lastUsedAt, i18n.language),
-          })}
+          {profile.kind === "draft"
+            ? t("profiles.draftMeta", {
+                count: profile.drafts,
+                decks: profile.decks,
+                date: formatDate(profile.lastUsedAt, i18n.language),
+              })
+            : t("profiles.meta", {
+                banlist: profile.banlist
+                  ? t("profiles.banlistNamed", {
+                      name: formatName(profile.banlist, i18n.language, t),
+                    })
+                  : t("banlists.none"),
+                episode: profile.episodes,
+                cards: profile.cards,
+                decks: profile.decks,
+                date: formatDate(profile.lastUsedAt, i18n.language),
+              })}
         </span>
       </div>
       <div className={styles.actions}>
@@ -229,15 +240,16 @@ function CreateProfile({
   onCreate,
 }: {
   first: boolean;
-  onCreate: (name: string, banlist: string | null) => void;
+  onCreate: (name: string, kind: ProfileKind, banlist: string | null) => void;
 }) {
   const { t } = useTranslation();
   const [name, setName] = useState("");
+  const [kind, setKind] = useState<ProfileKind>("progression");
   const [banlist, setBanlist] = useState<string | null>(EDISON);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (name.trim()) onCreate(name, banlist);
+    if (name.trim()) onCreate(name, kind, kind === "draft" ? null : banlist);
   };
 
   return (
@@ -245,21 +257,42 @@ function CreateProfile({
       {first && <p className={styles.intro}>{t("profiles.firstIntro")}</p>}
       <form className={styles.form} onSubmit={submit}>
         <label className={styles.field}>
-          <span>{t("profiles.name")}</span>
+          <span>{t(kind === "draft" ? "profiles.draftName" : "profiles.name")}</span>
           <input
             value={name}
             maxLength={60}
-            placeholder={t("profiles.namePlaceholder")}
+            placeholder={t(
+              kind === "draft" ? "profiles.draftPlaceholder" : "profiles.namePlaceholder",
+            )}
             onChange={(event) => setName(event.target.value)}
           />
         </label>
-        <BanlistPicker
-          name="banlist"
-          legend={t("profiles.banlist")}
-          value={banlist}
-          onChange={setBanlist}
+        <Choices<ProfileKind>
+          name="profile-kind"
+          legend={t("profiles.kind")}
+          tutorial="profile-kind"
+          columns={2}
+          value={kind}
+          options={(["progression", "draft"] as const).map((value) => ({
+            value,
+            label: t(`profiles.kinds.${value}`),
+            hint: t(`profiles.kindHints.${value}`),
+          }))}
+          onChange={setKind}
         />
-        <p className={styles.meta}>{t("profiles.banlistCopy")}</p>
+        {kind === "progression" ? (
+          <>
+            <BanlistPicker
+              name="banlist"
+              legend={t("profiles.banlist")}
+              value={banlist}
+              onChange={setBanlist}
+            />
+            <p className={styles.meta}>{t("profiles.banlistCopy")}</p>
+          </>
+        ) : (
+          <p className={styles.meta}>{t("profiles.draftIntro")}</p>
+        )}
         <Button type="submit" variant="primary" disabled={!name.trim()}>
           {t("profiles.create")}
         </Button>

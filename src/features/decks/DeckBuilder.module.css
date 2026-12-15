@@ -28,3 +28,26 @@
   pointer-events: none;
   will-change: transform;
 }
+
+.empty {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  min-height: 60vh;
+  padding: 24px;
+  text-align: center;
+}
+
+.empty h2 {
+  margin: 0;
+  font: 700 22px / 1.2 var(--font-display);
+  letter-spacing: 0.06em;
+}
+
+.empty p {
+  max-width: 460px;
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.5;
+}

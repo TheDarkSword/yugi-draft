@@ -3,7 +3,25 @@ import { commands, errorPayload } from "../shared/api/commands";
 import type { CollectionOverview } from "../shared/bindings/CollectionOverview";
 import type { Profile } from "../shared/bindings/Profile";
 
-export type Route = "cards" | "collection" | "import" | "profiles" | "settings" | "analysis";
+export type Route =
+  | "cards"
+  | "collection"
+  | "import"
+  | "profiles"
+  | "settings"
+  | "analysis"
+  | "draft"
+  | "cubes"
+  | "rules";
+
+const PROGRESSION_ONLY: Route[] = ["collection", "import"];
+const DRAFT_ONLY: Route[] = ["draft", "cubes", "rules"];
+
+/** A screen of the other kind of profile gives way to the first screen of this one. */
+function fitting(route: Route, profile: Profile): Route {
+  if (profile.kind === "draft") return PROGRESSION_ONLY.includes(route) ? "draft" : route;
+  return DRAFT_ONLY.includes(route) ? "cards" : route;
+}
 
 export type Notice = { text: string; action?: { label: string; run: () => void } };
 
@@ -42,7 +60,14 @@ export const useAppStore = create<AppState>((set) => ({
         set({ profile: null, overview: null, hasProfile: false, route: "profiles" });
         return;
       }
-      set({ profile, hasProfile: true });
+      set((state) => ({
+        profile,
+        hasProfile: true,
+        route:
+          state.profile === null && state.route === "cards" && profile.kind === "draft"
+            ? "draft"
+            : fitting(state.route, profile),
+      }));
       const overview = await commands.collectionOverview();
       set({ overview, profile: overview.profile });
     } catch (error) {

@@ -12,7 +12,11 @@ use crate::{
         rules::{DeckCard, DeckCheck, Rules},
     },
     error::{AppError, AppResult},
-    profiles::{BackupReason, import::MAX_FILE_BYTES},
+    profiles::{
+        BackupReason,
+        import::MAX_FILE_BYTES,
+        profile::{self, ProfileKind},
+    },
     sync::AppState,
 };
 
@@ -76,10 +80,10 @@ pub async fn decks_list(state: State<'_, AppState>) -> AppResult<Vec<DeckListIte
         profile_id,
     } = active(&state).await?;
     Ok(user.read(|conn| {
-        let rules = Rules::load(conn, &catalog, profile_id)?;
         decks::list(conn, profile_id)?
             .into_iter()
             .map(|summary| {
+                let rules = Rules::load(conn, &catalog, profile_id, Some(summary.id))?;
                 let deck = decks::get(conn, profile_id, summary.id)?;
                 Ok(DeckListItem {
                     valid: rules.check(&deck.sections).valid,
@@ -98,19 +102,24 @@ pub async fn deck_open(state: State<'_, AppState>, deck_id: u32) -> AppResult<De
         profile_id,
     } = active(&state).await?;
     Ok(user.read(|conn| {
-        let rules = Rules::load(conn, &catalog, profile_id)?;
+        let rules = Rules::load(conn, &catalog, profile_id, Some(deck_id))?;
         Ok(view(&rules, decks::get(conn, profile_id, deck_id)?))
     })?)
 }
 
 #[tauri::command]
-pub async fn deck_cards(state: State<'_, AppState>, ids: Vec<u32>) -> AppResult<Vec<DeckCard>> {
+/// `deck`: in a Draft profile, the deck whose drafted cards are the ones owned.
+pub async fn deck_cards(
+    state: State<'_, AppState>,
+    ids: Vec<u32>,
+    deck: Option<u32>,
+) -> AppResult<Vec<DeckCard>> {
     let Active {
         user,
         catalog,
         profile_id,
     } = active(&state).await?;
-    let rules = user.read(|conn| Rules::load(conn, &catalog, profile_id))?;
+    let rules = user.read(|conn| Rules::load(conn, &catalog, profile_id, deck))?;
     Ok(ids.into_iter().filter_map(|id| rules.card(id)).collect())
 }
 
@@ -130,7 +139,7 @@ pub async fn deck_save(
     }
     Ok(user.write(|tx| {
         decks::save(tx, profile_id, deck_id, &sections)?;
-        Ok(Rules::load(tx, &catalog, profile_id)?.check(&sections))
+        Ok(Rules::load(tx, &catalog, profile_id, Some(deck_id))?.check(&sections))
     })?)
 }
 
@@ -139,7 +148,10 @@ pub async fn deck_create(state: State<'_, AppState>, name: String) -> AppResult<
     let Active {
         user, profile_id, ..
     } = active(&state).await?;
-    Ok(user.write(|tx| decks::create(tx, profile_id, &name, &Sections::default()))?)
+    Ok(user.write(|tx| {
+        profile::expect_kind(tx, profile_id, ProfileKind::Progression)?;
+        decks::create(tx, profile_id, &name, &Sections::default())
+    })?)
 }
 
 #[tauri::command]
@@ -208,7 +220,10 @@ pub async fn deck_import(state: State<'_, AppState>, path: String) -> AppResult<
         .map(|s| s.to_string_lossy().trim().chars().take(MAX_NAME).collect())
         .filter(|s: &String| !s.is_empty())
         .unwrap_or_else(|| "Deck".to_owned());
-    let id = user.write(|tx| decks::create(tx, profile_id, &stem, &read.sections))?;
+    let id = user.write(|tx| {
+        profile::expect_kind(tx, profile_id, ProfileKind::Progression)?;
+        decks::create(tx, profile_id, &stem, &read.sections)
+    })?;
     Ok(DeckImported {
         id,
         unknown: read.unknown,

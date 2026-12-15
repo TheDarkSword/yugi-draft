@@ -46,7 +46,7 @@ pub async fn search(state: State<'_, AppState>, query: Query) -> AppResult<Searc
         let id =
             profile::active_id(conn)?.ok_or(crate::profiles::UserError::NotFound("profile"))?;
         Ok((
-            collection::search_data(conn, id, &query.imports)?,
+            collection::search_data(conn, id, &query.imports, query.deck)?,
             profile::get(conn, id)?.banlist,
         ))
     })?;
@@ -55,6 +55,7 @@ pub async fn search(state: State<'_, AppState>, query: Query) -> AppResult<Searc
         new_cards: data.new_cards.into_iter().collect(),
         limits: data.limits,
         import_cards: data.import_cards.into_iter().collect(),
+        rarities: data.rarities,
         banlist: list.and_then(|info| banlist::find(&info.date)),
     };
     let result = index.run(&query, &context);
@@ -79,10 +80,15 @@ pub async fn search_facets(state: State<'_, AppState>) -> AppResult<SearchFacets
 }
 
 #[tauri::command]
-pub async fn card_detail(state: State<'_, AppState>, id: u32) -> AppResult<OwnedCard> {
+/// `deck`: in a Draft profile, the deck whose drafted cards are the ones owned.
+pub async fn card_detail(
+    state: State<'_, AppState>,
+    id: u32,
+    deck: Option<u32>,
+) -> AppResult<OwnedCard> {
     let catalog = catalog(&state).await?;
     let user = ready(state.user())?;
-    let detail =
+    let mut detail =
         views::card_detail(&catalog, id).ok_or_else(|| AppError::NotFound("card".into()))?;
     let duel_code = catalog.duel_code(id);
     Ok(user.read(|conn| {
@@ -95,7 +101,8 @@ pub async fn card_detail(state: State<'_, AppState>, id: u32) -> AppResult<Owned
                 by_hand: false,
             });
         };
-        let data = collection::search_data(conn, profile_id, &[])?;
+        let data = collection::search_data(conn, profile_id, &[], deck)?;
+        detail.rarity = data.rarities.get(&id).copied().or(detail.rarity);
         let first = collection::first_obtained(conn, profile_id, id)?;
         Ok(OwnedCard {
             owned: data.owned.get(&id).map_or(0, |&(qty, _)| qty),

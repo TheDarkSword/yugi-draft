@@ -55,6 +55,7 @@ export const banlists = [goat, edison, latest];
 export const profile: Profile = {
   id: 1,
   name: "Progression Edison",
+  kind: "progression",
   banlist: edison,
   banlistMode: "forced",
   traditional: false,
@@ -65,6 +66,7 @@ export const profile: Profile = {
   episodes: 1,
   cards: 216,
   decks: 0,
+  drafts: 0,
 };
 
 export const overview: CollectionOverview = {

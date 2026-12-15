@@ -1,7 +1,7 @@
 import { type KeyboardEvent, type MouseEvent, type PointerEvent, useState } from "react";
 import type { CardEntry } from "../../shared/bindings/CardEntry";
 import type { Rarity } from "../../shared/bindings/Rarity";
-import { cardImageUrl } from "../../shared/cardImage";
+import { type CardImageKind, cardImageUrl } from "../../shared/cardImage";
 import { useCardLanguage } from "../../shared/preferences";
 import { cardName } from "./cardName";
 import styles from "./cards.module.css";
@@ -22,6 +22,8 @@ export type TileProps = {
   /** Picked up and being dragged: the slot stays, empty, until the card lands. */
   lifted?: boolean;
   accessibleName?: string | undefined;
+  /** The full image, for tiles shown large enough that the thumbnail would look soft. */
+  image?: CardImageKind;
   index?: number;
   tabIndex?: number;
   onClick?: () => void;
@@ -43,6 +45,7 @@ export function CardTile({
   problem = null,
   lifted = false,
   accessibleName,
+  image = "thumb",
   index,
   tabIndex,
   onClick,
@@ -57,7 +60,7 @@ export function CardTile({
         <span className={styles.placeholder}>{label}</span>
       ) : (
         <img
-          src={cardImageUrl(id)}
+          src={cardImageUrl(id, image)}
           alt={label}
           loading="lazy"
           decoding="async"
