@@ -23,31 +23,31 @@
     "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {
-    "@fontsource/inter": "5.3.1",
+    "@fontsource/inter": "5.3.2",
     "@fontsource/rajdhani": "5.3.1",
-    "@tanstack/react-virtual": "3.14.34",
+    "@tanstack/react-virtual": "3.15.4",
     "@tauri-apps/api": "2.13.0",
     "@tauri-apps/plugin-dialog": "2.9.0",
     "@tauri-apps/plugin-process": "2.4.0",
     "@tauri-apps/plugin-updater": "2.14.1",
-    "i18next": "27.2.11",
+    "i18next": "27.2.16",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-i18next": "18.0.3",
+    "react-i18next": "18.0.4",
     "tauri-plugin-tutorial": "workspace:*",
-    "zustand": "5.1.0"
+    "zustand": "5.1.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
+    "@biomejs/biome": "2.6.12",
     "@tauri-apps/cli": "2.13.0",
     "@testing-library/react": "16.3.3",
     "@types/node": "^26.6.12",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.3.1",
-    "jsdom": "31.1.0",
-    "typescript": "7.0.2",
-    "vite": "8.4.2",
+    "@vitejs/plugin-react": "6.4.0",
+    "jsdom": "31.3.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
     "vitest": "5.1.2"
   }
 }
