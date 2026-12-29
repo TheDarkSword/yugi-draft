@@ -191,7 +191,23 @@
     "newCount_other": "{{count}} new cards with the last box",
     "importsOf": "boxes imported of {{total}}",
     "rarityAll": "Rarity of the whole collection",
-    "importTitle": "Ep. {{episode}} · {{set}}"
+    "importTitle": "Ep. {{episode}} · {{set}}",
+    "clear": "Delete collection",
+    "clearTitle": "Delete the whole collection?",
+    "clearBody": "This removes {{what}}: {{cards}} in all. You start again from episode 1.",
+    "clearEpisodes_one": "{{count}} episode",
+    "clearEpisodes_other": "{{count}} episodes",
+    "clearManual_one": "{{count}} manual change",
+    "clearManual_other": "{{count}} manual changes",
+    "clearCards_one": "{{count, number}} card",
+    "clearCards_other": "{{count, number}} cards",
+    "clearDecks_one": "The profile's deck goes too: {{names}}.",
+    "clearDecks_other": "The profile's {{count}} decks go too: {{names}}.",
+    "clearBackup": "A backup is saved first: if you change your mind, restore it from Settings, in Data protection.",
+    "clearWord": "CONFIRM",
+    "clearType": "To confirm, type {{word}}:",
+    "clearKeep": "Keep the collection",
+    "clearEmpty": "The collection is already empty."
   },
   "values": {
     "attribute": {
@@ -676,7 +692,7 @@
   },
   "backups": {
     "title": "DATA PROTECTION",
-    "intro": "Profiles, collections and decks are backed up at every start and the last 10 are kept. A backup is also made before undoing an import, deleting a profile or a deck, restoring or changing the banlist template and restoring a backup.",
+    "intro": "Profiles, collections and decks are backed up at every start and the last 10 are kept. A backup is also made before undoing an import, deleting a collection, a profile or a deck, restoring or changing the banlist template and restoring a backup.",
     "backup": "Backup",
     "size": "Size",
     "action": "Action",
@@ -700,7 +716,8 @@
       "delete-cube": "Before deleting a cube",
       "delete-draft": "Before deleting a Draft",
       "copy-rarities": "Before copying another profile's rarities",
-      "import-package": "Before importing a package"
+      "import-package": "Before importing a package",
+      "delete-collection": "Before deleting a collection"
     }
   },
   "info": {
@@ -791,6 +808,7 @@
         "history": "The history keeps every imported box, episode by episode, and every change made by hand.",
         "show": "Press **Show cards** on the import: its cards appear in the panel on the right, in place of the new ones.",
         "undo": "Imported the wrong box? **Undo import** removes it, after showing you which decks are affected. A backup is saved first.",
+        "clear": "Want to start over? **Delete collection** removes every episode, manual change and deck of the profile. I save a backup first, and to be safe I ask you to type CONFIRM.",
         "manual": "For cards you got outside the boxes there's the **Manual change**: add or remove copies, with a reason if you like. It stays in the history too and can be undone."
       },
       "deck": {
@@ -803,6 +821,7 @@
         "fusion": "Fusions go to the Extra Deck by themselves. I searched {{fusion}} for you: right-click the card, or drag it into the deck.",
         "side": "To send a card to the Side Deck drag it there, or select it and press S: from the Main or Extra it goes to the Side, from the Side it comes back. Try it!",
         "drag": "On deck cards a right click removes one copy. You can also drag them between Main, Extra and Side, or out of the deck to remove them.",
+        "resize": "The columns can be widened: drag the dividers between detail, deck and pool, in the Draft too. I remember the sizes you pick, and a double click on a divider goes back to the default one.",
         "check": "Here you see if the deck is legal: 40 to 60 cards in the Main, up to 15 in the Extra and Side, the copies you own and the banlist limits. Click it for the list of problems.",
         "treated": "Mind the names: {{harpie}} 1, 2 and 3 count as {{harpie}}, so they share the copy limit. The program already knows.",
         "shortcuts": "Made a mistake? Ctrl+Z undoes and Ctrl+Y redoes. Press / or Ctrl+F to jump to the search; on the selected card, A adds it, S moves it between deck and Side and Delete removes it.",
@@ -1082,5 +1101,10 @@
     "keepGoing": "Keep drafting",
     "rulesOffer_one": "{{count}} card per pick",
     "rulesOffer_other": "{{count}} cards per pick"
+  },
+  "layout": {
+    "detailWidth": "Card detail width",
+    "poolWidth": "Pool width",
+    "picksWidth": "Taken cards width"
   }
 }

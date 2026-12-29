@@ -137,3 +137,13 @@
 .gridHead p {
   margin: 0;
 }
+
+.clear {
+  padding: 7px 12px;
+  font-size: 12.5px;
+}
+
+.clearType {
+  color: var(--text);
+  font-weight: 600;
+}

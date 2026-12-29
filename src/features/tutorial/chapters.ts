@@ -148,6 +148,7 @@ export function buildChapters({ greeted = false } = {}): Chapter[] {
           wait: whenElement(`${at("history-show")}[aria-pressed="true"]`),
         },
         { id: "undo", target: at("history-undo") },
+        { id: "clear", target: at("collection-clear"), since: "1.3.0" },
         { id: "manual", target: at("manual-change") },
       ],
       async () => {
@@ -198,6 +199,7 @@ export function buildChapters({ greeted = false } = {}): Chapter[] {
           since: "1.1.0",
         },
         { id: "drag", target: `${pool}, [data-deck-area]`, since: "1.1.0" },
+        { id: "resize", target: "[data-resize]", enter: ensureDeck, since: "1.3.0" },
         { id: "check", target: at("deck-check") },
         { id: "treated" },
         { id: "shortcuts", target: at("deck-history") },

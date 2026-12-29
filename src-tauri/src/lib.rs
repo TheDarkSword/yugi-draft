@@ -73,6 +73,8 @@ fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
         commands::collection::import_confirm,
         commands::collection::import_undo_impact,
         commands::collection::import_undo,
+        commands::collection::collection_clear_impact,
+        commands::collection::collection_clear,
         commands::collection::manual_change,
         commands::collection::manual_undo,
         commands::collection::cards_find,

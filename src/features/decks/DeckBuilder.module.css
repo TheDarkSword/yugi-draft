@@ -6,10 +6,7 @@
 }
 
 .columns {
-  display: grid;
   flex: 1;
-  grid-template-columns: 300px minmax(0, 1fr) minmax(320px, 430px);
-  gap: 16px;
   min-height: 0;
   padding: 16px 16px 20px;
 }

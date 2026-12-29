@@ -51,6 +51,31 @@ const ZONE_GAP = 12;
 const SIDE_COLUMNS = 15;
 const MIN_CARD = 40;
 
+function zoneLayout(width: number, height: number, mainCount: number) {
+  const inner = width - 30;
+  const fitting = Math.max(10, Math.floor((inner + 6) / (MIN_CARD + 6)));
+  const columns = Math.min(Math.max(10, Math.ceil(mainCount / 4)), fitting);
+  const rows = Math.ceil(Math.max(mainCount, MAIN_MIN) / columns);
+  const smallHeight = ((inner - (SIDE_COLUMNS - 1) * 5) / SIDE_COLUMNS) * RATIO;
+  const mainSpace = height - 3 * ZONE_CHROME - 2 * ZONE_GAP - 2 * smallHeight;
+  const byHeight = (mainSpace - (rows - 1) * 6) / rows / RATIO;
+  const byWidth = (inner - (columns - 1) * 6) / columns;
+  return { columns, byWidth, byHeight };
+}
+
+/** The width at which a 40-card Main Deck fills the column both ways; wider only leaves room. */
+export function deckFitWidth(height: number): number {
+  let low = 0;
+  let high = 4000;
+  for (let step = 0; step < 24; step++) {
+    const middle = (low + high) / 2;
+    const { byWidth, byHeight } = zoneLayout(middle, height, MAIN_MIN);
+    if (byWidth < byHeight) low = middle;
+    else high = middle;
+  }
+  return Math.ceil(low);
+}
+
 /** Main Deck cards shrink with the window height too, so all three zones fit without scrolling. */
 function Zones() {
   const { t } = useTranslation();
@@ -68,14 +93,7 @@ function Zones() {
     return () => observer.disconnect();
   }, []);
 
-  const inner = size.width - 30;
-  const fitting = Math.max(10, Math.floor((inner + 6) / (MIN_CARD + 6)));
-  const columns = Math.min(Math.max(10, Math.ceil(mainCount / 4)), fitting);
-  const rows = Math.ceil(Math.max(mainCount, MAIN_MIN) / columns);
-  const smallHeight = ((inner - (SIDE_COLUMNS - 1) * 5) / SIDE_COLUMNS) * RATIO;
-  const mainSpace = size.height - 3 * ZONE_CHROME - 2 * ZONE_GAP - 2 * smallHeight;
-  const byHeight = (mainSpace - (rows - 1) * 6) / rows / RATIO;
-  const byWidth = (inner - (columns - 1) * 6) / columns;
+  const { columns, byWidth, byHeight } = zoneLayout(size.width, size.height, mainCount);
   const cardWidth = size.width > 0 ? Math.max(MIN_CARD, Math.min(byWidth, byHeight)) : null;
 
   return (

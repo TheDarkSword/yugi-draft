@@ -148,6 +148,14 @@ describe("tutorial chapters", () => {
     ]);
   });
 
+  it("shows as news of 1.3.0 the collection reset and the resizable columns", () => {
+    const news = newsSince(buildChapters(), "1.2.2", "1.3.0");
+    expect(news.map((chapter) => [chapter.id, chapter.steps.map((step) => step.id)])).toEqual([
+      ["collection", ["clear"]],
+      ["deck", ["resize"]],
+    ]);
+  });
+
   it("points every highlight at an element the program renders", () => {
     for (const selector of targets()) {
       for (const [, name] of selector.matchAll(/data-tutorial="([^"]+)"/g)) {

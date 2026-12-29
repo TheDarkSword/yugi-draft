@@ -16,6 +16,7 @@ pub const KEEP: usize = 10;
 pub enum BackupReason {
     Startup,
     UndoImport,
+    DeleteCollection,
     DeleteProfile,
     DeleteDeck,
     ResetBanlist,
@@ -33,6 +34,7 @@ impl BackupReason {
         match self {
             Self::Startup => "startup",
             Self::UndoImport => "undo-import",
+            Self::DeleteCollection => "delete-collection",
             Self::DeleteProfile => "delete-profile",
             Self::DeleteDeck => "delete-deck",
             Self::ResetBanlist => "reset-banlist",

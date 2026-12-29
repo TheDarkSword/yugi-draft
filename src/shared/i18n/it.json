@@ -191,7 +191,23 @@
     "newCount_other": "{{count}} carte nuove con l'ultimo box",
     "importsOf": "box importati su {{total}}",
     "rarityAll": "Rarità di tutta la collezione",
-    "importTitle": "Ep. {{episode}} · {{set}}"
+    "importTitle": "Ep. {{episode}} · {{set}}",
+    "clear": "Elimina collezione",
+    "clearTitle": "Eliminare tutta la collezione?",
+    "clearBody": "Tolgo {{what}}: in tutto {{cards}}. Si riparte dall'episodio 1.",
+    "clearEpisodes_one": "{{count}} episodio",
+    "clearEpisodes_other": "{{count}} episodi",
+    "clearManual_one": "{{count}} modifica a mano",
+    "clearManual_other": "{{count}} modifiche a mano",
+    "clearCards_one": "{{count, number}} carta",
+    "clearCards_other": "{{count, number}} carte",
+    "clearDecks_one": "Elimino anche il deck del profilo: {{names}}.",
+    "clearDecks_other": "Elimino anche i {{count}} deck del profilo: {{names}}.",
+    "clearBackup": "Prima salvo un backup: se ci ripensi lo ripristini da Impostazioni, in Protezione dei dati.",
+    "clearWord": "CONFERMA",
+    "clearType": "Per confermare scrivi {{word}}:",
+    "clearKeep": "Tieni la collezione",
+    "clearEmpty": "La collezione è già vuota."
   },
   "values": {
     "attribute": {
@@ -676,7 +692,7 @@
   },
   "backups": {
     "title": "PROTEZIONE DEI DATI",
-    "intro": "Faccio un backup di profili, collezioni e deck a ogni avvio e ne tengo gli ultimi 10. Ne faccio uno anche prima di annullare un import, di eliminare un profilo o un deck, di ripristinare o cambiare il modello della banlist e di ripristinare un backup.",
+    "intro": "Faccio un backup di profili, collezioni e deck a ogni avvio e ne tengo gli ultimi 10. Ne faccio uno anche prima di annullare un import, di eliminare una collezione, un profilo o un deck, di ripristinare o cambiare il modello della banlist e di ripristinare un backup.",
     "backup": "Backup",
     "size": "Dim.",
     "action": "Azione",
@@ -700,7 +716,8 @@
       "delete-cube": "Prima di eliminare un cubo",
       "delete-draft": "Prima di eliminare una Draft",
       "copy-rarities": "Prima di copiare le rarità di un altro profilo",
-      "import-package": "Prima di importare un pacchetto"
+      "import-package": "Prima di importare un pacchetto",
+      "delete-collection": "Prima di eliminare una collezione"
     }
   },
   "info": {
@@ -791,6 +808,7 @@
         "history": "Lo storico tiene ogni box importato, episodio per episodio, e ogni modifica fatta a mano.",
         "show": "Premi **Vedi carte** sull'import: le sue carte compaiono nel pannello a destra, al posto delle nuove.",
         "undo": "Hai importato il box sbagliato? **Annulla import** lo toglie, dopo averti mostrato quali deck ne risentono. Prima viene salvato un backup.",
+        "clear": "Vuoi ricominciare da zero? **Elimina collezione** toglie tutti gli episodi, le modifiche a mano e i deck del profilo. Prima salvo un backup, e per sicurezza ti chiedo di scrivere CONFERMA.",
         "manual": "Per le carte avute fuori dai box c'è la **Modifica manuale**: aggiungi o togli copie, con un motivo se vuoi. Anche questa resta nello storico e si può annullare."
       },
       "deck": {
@@ -803,6 +821,7 @@
         "fusion": "Le Fusion vanno da sole nell'Extra Deck. Ho cercato {{fusion}} per te: fai clic destro sulla carta, o trascinala nel deck.",
         "side": "Per mandare una carta nel Side Deck trascinala lì, oppure selezionala e premi S: dal Main o dall'Extra va nel Side, dal Side torna indietro. Provalo!",
         "drag": "Sulle carte del deck il clic destro toglie una copia. Puoi anche trascinarle tra Main, Extra e Side, o fuori dal deck per toglierle.",
+        "resize": "Le colonne si allargano: trascina i divisori tra dettaglio, deck e pool, anche nella Draft. Mi ricordo le misure che scegli, e un doppio clic su un divisore torna a quella di partenza.",
         "check": "Qui vedi se il deck è valido: da 40 a 60 carte nel Main, fino a 15 nell'Extra e nel Side, le copie che possiedi e i limiti della banlist. Cliccalo per l'elenco dei problemi.",
         "treated": "Attento ai nomi: {{harpie}} 1, 2 e 3 valgono come {{harpie}}, quindi contano insieme per il limite di copie. Il programma lo sa già.",
         "shortcuts": "Hai sbagliato? Ctrl+Z annulla e Ctrl+Y ripete. Con / o Ctrl+F vai alla ricerca; sulla carta selezionata, A la aggiunge, S la sposta tra deck e Side e Canc la toglie.",
@@ -1082,5 +1101,10 @@
     "keepGoing": "Continua la Draft",
     "rulesOffer_one": "{{count}} carta per scelta",
     "rulesOffer_other": "{{count}} carte per scelta"
+  },
+  "layout": {
+    "detailWidth": "Larghezza del dettaglio carta",
+    "poolWidth": "Larghezza del pool",
+    "picksWidth": "Larghezza delle carte prese"
   }
 }

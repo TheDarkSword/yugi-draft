@@ -252,6 +252,48 @@ pub fn undo_impact(
     Ok(impacts)
 }
 
+/// What deleting the whole collection of a Progression profile takes away.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct ClearImpact {
+    pub episodes: u32,
+    pub manual: u32,
+    /// Copies owned now.
+    pub cards: u32,
+    pub decks: Vec<String>,
+}
+
+pub fn clear_impact(conn: &Connection, profile_id: u32) -> UserResult<ClearImpact> {
+    profile::expect_kind(conn, profile_id, ProfileKind::Progression)?;
+    let count = |sql: &str| conn.query_row(sql, [profile_id], |r| r.get::<_, u32>(0));
+    let mut stmt = conn.prepare("SELECT name FROM decks WHERE profile_id = ?1 ORDER BY name")?;
+    let decks = stmt
+        .query_map([profile_id], |r| r.get(0))?
+        .collect::<rusqlite::Result<Vec<String>>>()?;
+    Ok(ClearImpact {
+        episodes: count("SELECT COUNT(*) FROM imports WHERE profile_id = ?1")?,
+        manual: count(
+            "SELECT COUNT(*) FROM movements WHERE profile_id = ?1 AND import_id IS NULL",
+        )?,
+        cards: count("SELECT COALESCE(SUM(qty), 0) FROM collection WHERE profile_id = ?1")?,
+        decks,
+    })
+}
+
+/// Empties a Progression profile: every import, manual change and deck goes, and the next import
+/// is episode 1 again. The profile, its banlist and its settings stay.
+pub fn clear(tx: &Transaction, profile_id: u32) -> UserResult<()> {
+    profile::expect_kind(tx, profile_id, ProfileKind::Progression)?;
+    for table in ["decks", "imports", "movements", "collection"] {
+        tx.execute(
+            &format!("DELETE FROM {table} WHERE profile_id = ?1"),
+            [profile_id],
+        )?;
+    }
+    Ok(())
+}
+
 pub fn undo_import(tx: &Transaction, profile_id: u32, import_id: u32) -> UserResult<()> {
     let removed = tx.execute(
         "DELETE FROM imports WHERE id = ?1 AND profile_id = ?2",
@@ -401,6 +443,65 @@ mod tests {
         let owned = store.read(|c| owned(c, p)).unwrap();
         assert_eq!(owned[&1].qty, 1);
         assert!(!owned.contains_key(&5));
+    }
+
+    #[test]
+    fn clearing_the_collection_takes_episodes_manual_changes_and_decks() {
+        let (_dir, store) = test_store();
+        let p = store
+            .write(|tx| profile::create(tx, "P", Some(banlist::EDISON)))
+            .unwrap();
+        let other = store
+            .write(|tx| profile::create(tx, "Q", Some(banlist::EDISON)))
+            .unwrap();
+        store
+            .write(|tx| {
+                add_import(tx, p, 1, &[(1, 2), (5, 1)]);
+                add_import(tx, p, 2, &[(7, 1)]);
+                add_import(tx, other, 1, &[(1, 1)]);
+                add_manual(tx, p, 9, 1, None)?;
+                tx.execute("INSERT INTO decks(profile_id, name, created_at, updated_at) VALUES (?1, 'Drago', 0, 0)", [p])?;
+                tx.execute("INSERT INTO deck_cards VALUES (?1, 'main', 0, 1)", [tx.last_insert_rowid()])?;
+                tx.execute("INSERT INTO decks(profile_id, name, created_at, updated_at) VALUES (?1, 'Altro', 0, 0)", [other])?;
+                Ok(())
+            })
+            .unwrap();
+
+        let impact = store.read(|c| clear_impact(c, p)).unwrap();
+        assert_eq!(
+            impact,
+            ClearImpact {
+                episodes: 2,
+                manual: 1,
+                cards: 5,
+                decks: vec!["Drago".into()],
+            }
+        );
+        store.write(|tx| clear(tx, p)).unwrap();
+        assert_eq!(store.read(|c| owned(c, p)).unwrap().len(), 0);
+        assert_eq!(
+            store.read(|c| clear_impact(c, p)).unwrap(),
+            ClearImpact {
+                episodes: 0,
+                manual: 0,
+                cards: 0,
+                decks: Vec::new(),
+            }
+        );
+        let cards: u32 = store
+            .read(|c| Ok(c.query_row("SELECT COUNT(*) FROM deck_cards", [], |r| r.get(0))?))
+            .unwrap();
+        assert_eq!(cards, 0);
+        let kept = store.read(|c| clear_impact(c, other)).unwrap();
+        assert_eq!((kept.episodes, kept.cards, kept.decks.len()), (1, 1, 1));
+    }
+
+    #[test]
+    fn only_progression_profiles_have_a_collection_to_clear() {
+        let (_dir, store) = test_store();
+        let draft = store.write(|tx| profile::create_draft(tx, "D")).unwrap();
+        assert!(store.write(|tx| clear(tx, draft)).is_err());
+        assert!(store.read(|c| clear_impact(c, draft)).is_err());
     }
 }
 

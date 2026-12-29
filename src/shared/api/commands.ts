@@ -7,6 +7,7 @@ import type { BanlistMode } from "../bindings/BanlistMode";
 import type { BanlistRow } from "../bindings/BanlistRow";
 import type { BanlistView } from "../bindings/BanlistView";
 import type { CardEntry } from "../bindings/CardEntry";
+import type { ClearImpact } from "../bindings/ClearImpact";
 import type { CollectionOverview } from "../bindings/CollectionOverview";
 import type { CsvPreview } from "../bindings/CsvPreview";
 import type { CubeCard } from "../bindings/CubeCard";
@@ -77,6 +78,8 @@ export const commands = {
   importConfirm: (request: ImportRequest) => invoke<number>("import_confirm", { request }),
   importUndoImpact: (importId: number) => invoke<DeckImpact[]>("import_undo_impact", { importId }),
   importUndo: (importId: number) => invoke<void>("import_undo", { importId }),
+  collectionClearImpact: () => invoke<ClearImpact>("collection_clear_impact"),
+  collectionClear: () => invoke<void>("collection_clear"),
   manualChange: (cardId: number, qty: number, reason: string | null) =>
     invoke<void>("manual_change", { cardId, qty, reason }),
   manualUndo: (movementId: number) => invoke<void>("manual_undo", { movementId }),

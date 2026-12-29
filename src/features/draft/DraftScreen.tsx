@@ -17,6 +17,7 @@ import { ConfirmDialog } from "../../shared/ui/ConfirmDialog";
 import { ErrorMessage } from "../../shared/ui/ErrorMessage";
 import { Panel } from "../../shared/ui/Panel";
 import { PromptDialog } from "../../shared/ui/PromptDialog";
+import { ResizableColumns } from "../../shared/ui/ResizableColumns";
 import { Tabs } from "../../shared/ui/Tabs";
 import { Composition, StatsDetails } from "../analysis/StatsView";
 import { CardTile } from "../cards/CardTile";
@@ -32,6 +33,10 @@ import { useDraftView } from "./draftView";
 import { type Peek, PickPreview } from "./PickPreview";
 import { usePickCards } from "./pickCards";
 import { ReviewDialog } from "./ReviewDialog";
+
+const DETAIL = { min: 240, max: 420, initial: 300 };
+const PICKS = { min: 260, max: 440, initial: 300 };
+const STAGE_MIN = 480;
 
 /** A click on the next offer this soon after a pick is a double click, not a choice. */
 const PICK_GUARD_MS = 350;
@@ -358,127 +363,143 @@ function DraftRun({
   };
 
   return (
-    <div className={styles.run}>
-      <DraftCardPanel id={focus} rarity={offer?.rarity ?? null} />
-      <section className={styles.stage} aria-label={t("draft.offerLabel")}>
-        <header className={styles.stageHead}>
-          <div>
-            <h2>{state.cubeName}</h2>
-            <span className={styles.meta}>
-              {offer
-                ? t("draft.pickOf", { pick: done + 1, total: state.total })
-                : t("draft.complete", { total: state.total })}
-            </span>
-          </div>
-          <div className={styles.counters}>
-            {offer && (
-              <span className={styles.section} data-extra={offer.extra}>
-                {offer.extra ? t("draft.extraPick") : t("draft.mainPick")}
-              </span>
-            )}
-            <span className={styles.ur} data-full={state.ultraRares >= (state.rules.urLimit ?? 99)}>
-              <RarityTab rarity="UR" />
-              {state.rules.urLimit === null
-                ? state.ultraRares
-                : t("draft.urCount", { count: state.ultraRares, limit: state.rules.urLimit })}
-            </span>
-            <Button variant="danger" className={styles.cancel} onClick={() => setAbandoning(true)}>
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                aria-hidden="true"
-              >
-                <path d="M6 6l12 12M18 6L6 18" />
-              </svg>
-              {t("draft.abandon")}
-            </Button>
-          </div>
-        </header>
-        <div
-          className={styles.progress}
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={state.total}
-          aria-valuenow={done}
-        >
-          <span style={{ width: `${(done / state.total) * 100}%` }} />
-        </div>
-        {offer ? (
-          <ul
-            className={styles.offer}
-            data-tutorial="draft-offer"
-            data-busy={busy}
-            data-many={state.rules.offerSize > 3}
-          >
-            {offer.cards.map((id) => (
-              <OfferCard
-                key={`${done}-${id}`}
-                id={id}
-                rarity={offer.rarity}
-                onHover={() => setHovered(id)}
-                onPick={() => void pick(id)}
-                onView={() => useCardViewer.getState().show(offer.cards, offer.cards.indexOf(id))}
-              />
-            ))}
-          </ul>
-        ) : (
-          <div className={styles.finished}>
-            <p>{t("draft.nameHint")}</p>
-            <Button variant="primary" onClick={() => setNaming(true)}>
-              {t("draft.makeDeck")}
-            </Button>
-          </div>
-        )}
-        {offer && <p className={styles.hint}>{t("draft.clickHint")}</p>}
-        <ErrorMessage error={error} />
-      </section>
-      <aside
-        ref={picksAside}
-        className={styles.picks}
-        aria-label={t("draft.picksLabel")}
-        data-tutorial="draft-picks"
+    <>
+      <ResizableColumns
+        id="draft"
+        className={styles.run}
+        left={DETAIL}
+        right={PICKS}
+        centerMin={STAGE_MIN}
+        labels={{ left: t("layout.detailWidth"), right: t("layout.picksWidth") }}
       >
-        <Composition stats={stats} title={t("draft.balance")} />
-        <Tabs
-          label={t("draft.sideTabs")}
-          value={side}
-          options={[
-            { value: "picks", label: t("draft.picksTab"), count: done },
-            { value: "stats", label: t("draft.statsTab") },
-          ]}
-          onChange={(next) => {
-            setPeek(null);
-            setSide(next);
-          }}
-        />
-        {side === "picks" ? (
-          <div className={styles.pickLists}>
-            <PickList
-              title={t("draft.mainList", { count: main.length })}
-              picks={main}
-              cards={cards}
-              onPeek={peekAt}
-              onLeave={() => setPeek(null)}
-            />
-            <PickList
-              title={t("draft.extraList", { count: extra.length })}
-              picks={extra}
-              cards={cards}
-              onPeek={peekAt}
-              onLeave={() => setPeek(null)}
-            />
+        <DraftCardPanel id={focus} rarity={offer?.rarity ?? null} />
+        <section className={styles.stage} aria-label={t("draft.offerLabel")}>
+          <header className={styles.stageHead}>
+            <div>
+              <h2>{state.cubeName}</h2>
+              <span className={styles.meta}>
+                {offer
+                  ? t("draft.pickOf", { pick: done + 1, total: state.total })
+                  : t("draft.complete", { total: state.total })}
+              </span>
+            </div>
+            <div className={styles.counters}>
+              {offer && (
+                <span className={styles.section} data-extra={offer.extra}>
+                  {offer.extra ? t("draft.extraPick") : t("draft.mainPick")}
+                </span>
+              )}
+              <span
+                className={styles.ur}
+                data-full={state.ultraRares >= (state.rules.urLimit ?? 99)}
+              >
+                <RarityTab rarity="UR" />
+                {state.rules.urLimit === null
+                  ? state.ultraRares
+                  : t("draft.urCount", { count: state.ultraRares, limit: state.rules.urLimit })}
+              </span>
+              <Button
+                variant="danger"
+                className={styles.cancel}
+                onClick={() => setAbandoning(true)}
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  aria-hidden="true"
+                >
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+                {t("draft.abandon")}
+              </Button>
+            </div>
+          </header>
+          <div
+            className={styles.progress}
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={state.total}
+            aria-valuenow={done}
+          >
+            <span style={{ width: `${(done / state.total) * 100}%` }} />
           </div>
-        ) : (
-          <div className={styles.sideStats}>
-            <StatsDetails stats={stats} />
-          </div>
-        )}
-        <PickPreview peek={peek} />
-      </aside>
+          {offer ? (
+            <ul
+              className={styles.offer}
+              data-tutorial="draft-offer"
+              data-busy={busy}
+              data-many={state.rules.offerSize > 3}
+            >
+              {offer.cards.map((id) => (
+                <OfferCard
+                  key={`${done}-${id}`}
+                  id={id}
+                  rarity={offer.rarity}
+                  onHover={() => setHovered(id)}
+                  onPick={() => void pick(id)}
+                  onView={() => useCardViewer.getState().show(offer.cards, offer.cards.indexOf(id))}
+                />
+              ))}
+            </ul>
+          ) : (
+            <div className={styles.finished}>
+              <p>{t("draft.nameHint")}</p>
+              <Button variant="primary" onClick={() => setNaming(true)}>
+                {t("draft.makeDeck")}
+              </Button>
+            </div>
+          )}
+          {offer && <p className={styles.hint}>{t("draft.clickHint")}</p>}
+          <ErrorMessage error={error} />
+        </section>
+        <aside
+          ref={picksAside}
+          className={styles.picks}
+          aria-label={t("draft.picksLabel")}
+          data-tutorial="draft-picks"
+        >
+          <Composition stats={stats} title={t("draft.balance")} />
+          <Tabs
+            label={t("draft.sideTabs")}
+            value={side}
+            options={[
+              { value: "picks", label: t("draft.picksTab"), count: done },
+              { value: "stats", label: t("draft.statsTab") },
+            ]}
+            onChange={(next) => {
+              setPeek(null);
+              setSide(next);
+            }}
+          />
+          {side === "picks" ? (
+            <div className={styles.pickLists}>
+              <PickList
+                title={t("draft.mainList", { count: main.length })}
+                picks={main}
+                cards={cards}
+                onPeek={peekAt}
+                onLeave={() => setPeek(null)}
+              />
+              <PickList
+                title={t("draft.extraList", { count: extra.length })}
+                picks={extra}
+                cards={cards}
+                onPeek={peekAt}
+                onLeave={() => setPeek(null)}
+              />
+            </div>
+          ) : (
+            <div className={styles.sideStats}>
+              <StatsDetails stats={stats} />
+            </div>
+          )}
+          <PickPreview peek={peek} />
+        </aside>
+      </ResizableColumns>
       <PromptDialog
         open={naming && offer === null}
         title={t("draft.nameTitle")}
@@ -506,7 +527,7 @@ function DraftRun({
       >
         {t("draft.abandonBody", { count: done })}
       </ConfirmDialog>
-    </div>
+    </>
   );
 }
 

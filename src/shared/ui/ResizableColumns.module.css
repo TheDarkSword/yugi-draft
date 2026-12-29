@@ -1,0 +1,58 @@
+.columns {
+  display: grid;
+  grid-template-columns: var(--left) 16px minmax(0, 1fr) 16px var(--right);
+  gap: 0;
+}
+
+.handle {
+  position: relative;
+  min-height: 0;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+
+.handle::before,
+.handle::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  border-radius: 999px;
+  transform: translateX(-50%);
+  transition:
+    opacity 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.handle::before {
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: var(--accent);
+  opacity: 0;
+}
+
+.handle::after {
+  top: 50%;
+  width: 4px;
+  height: 36px;
+  margin-top: -18px;
+  background: var(--border);
+}
+
+.handle:hover::before,
+.handle:focus-visible::before,
+.handle[data-active="true"]::before {
+  opacity: 0.75;
+}
+
+.handle:hover::after,
+.handle:focus-visible::after,
+.handle[data-active="true"]::after {
+  background: var(--accent);
+}
+
+:global(body[data-resizing]) {
+  cursor: col-resize;
+  user-select: none;
+}

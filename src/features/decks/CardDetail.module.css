@@ -1,6 +1,7 @@
 .panel {
   display: flex;
   flex-direction: column;
+  container-type: inline-size;
   gap: 8px;
   min-height: 0;
   overflow: auto;
@@ -22,6 +23,7 @@
   flex: none;
   align-self: center;
   width: clamp(120px, calc((100vh - 600px) * 268 / 391), 236px);
+  max-width: 100%;
   aspect-ratio: 268 / 391;
   overflow: hidden;
   padding: 0;
@@ -254,6 +256,20 @@
 
 .cover[aria-pressed="true"] {
   color: #f0c453;
+}
+
+@container (max-width: 261px) {
+  .actions {
+    flex-wrap: wrap;
+  }
+
+  .actions > :not(.cover) {
+    flex: 1 1 auto;
+  }
+
+  .actions > .grow {
+    flex-basis: 100%;
+  }
 }
 
 .reason {

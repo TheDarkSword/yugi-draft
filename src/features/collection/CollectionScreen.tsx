@@ -1,8 +1,10 @@
+import type { TFunction } from "i18next";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAppStore } from "../../app/appStore";
 import { commands } from "../../shared/api/commands";
 import type { CardEntry } from "../../shared/bindings/CardEntry";
+import type { ClearImpact } from "../../shared/bindings/ClearImpact";
 import type { DeckImpact } from "../../shared/bindings/DeckImpact";
 import type { HistoryEntry } from "../../shared/bindings/HistoryEntry";
 import { formatDate } from "../../shared/format";
@@ -12,9 +14,11 @@ import { Button } from "../../shared/ui/Button";
 import { ConfirmDialog } from "../../shared/ui/ConfirmDialog";
 import { ErrorMessage } from "../../shared/ui/ErrorMessage";
 import { Columns, Panel, Stat } from "../../shared/ui/Panel";
+import { TextField } from "../../shared/ui/TextField";
 import { CardGrid } from "../cards/CardTile";
 import { cardName } from "../cards/cardName";
 import { Rarities, rarityCounts } from "../cards/Rarities";
+import { useDeckStore } from "../decks/deckStore";
 import { EDISON } from "../profiles/banlists";
 import styles from "./CollectionScreen.module.css";
 import { ManualChange } from "./ManualChange";
@@ -68,7 +72,21 @@ export function CollectionScreen() {
   return (
     <Columns>
       <div className={styles.stack}>
-        <Panel title={t("collection.history")} tutorial="history">
+        <Panel
+          title={t("collection.history")}
+          tutorial="history"
+          actions={
+            <ClearCollection
+              disabled={(history.data ?? []).length === 0 && overview.profile.decks === 0}
+              onError={setError}
+              onCleared={async () => {
+                setShown(null);
+                await refresh();
+                await useDeckStore.getState().load();
+              }}
+            />
+          }
+        >
           <ErrorMessage error={history.error ?? error} />
           <ol className={styles.history}>
             {(history.data ?? []).map((entry) =>
@@ -268,4 +286,109 @@ function ManualItem({
       </div>
     </li>
   );
+}
+
+/** Empties the profile, decks included, once the user types the confirmation word. */
+function ClearCollection({
+  disabled,
+  onError,
+  onCleared,
+}: {
+  disabled: boolean;
+  onError: (error: unknown) => void;
+  onCleared: () => Promise<void>;
+}) {
+  const { t, i18n } = useTranslation();
+  const [impact, setImpact] = useState<ClearImpact | null>(null);
+  const [typed, setTyped] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<unknown>();
+  const word = t("collection.clearWord");
+  const close = () => {
+    setImpact(null);
+    setTyped("");
+    setFailure(undefined);
+  };
+
+  return (
+    <>
+      <Button
+        variant="danger"
+        className={styles.clear}
+        data-tutorial="collection-clear"
+        disabled={disabled}
+        onClick={() => {
+          onError(undefined);
+          commands
+            .collectionClearImpact()
+            .then(setImpact)
+            .catch((reason: unknown) => onError(reason));
+        }}
+      >
+        {t("collection.clear")}
+      </Button>
+      <ConfirmDialog
+        open={impact !== null}
+        wide
+        danger
+        busy={busy}
+        canConfirm={typed.trim().toLocaleUpperCase() === word}
+        title={t("collection.clearTitle")}
+        confirmLabel={t("collection.clear")}
+        cancelLabel={t("collection.clearKeep")}
+        onCancel={close}
+        onConfirm={() => {
+          setBusy(true);
+          setFailure(undefined);
+          commands
+            .collectionClear()
+            .then(async () => {
+              close();
+              await onCleared();
+            })
+            .catch((reason: unknown) => setFailure(reason))
+            .finally(() => setBusy(false));
+        }}
+      >
+        {impact && (
+          <>
+            <p>{clearSummary(impact, t, i18n.language)}</p>
+            {impact.decks.length > 0 && (
+              <p>
+                {t("collection.clearDecks", {
+                  count: impact.decks.length,
+                  names: impact.decks.join(", "),
+                })}
+              </p>
+            )}
+            <p>{t("collection.clearBackup")}</p>
+            <p className={styles.clearType}>{t("collection.clearType", { word })}</p>
+            <TextField
+              aria-label={t("collection.clearType", { word })}
+              placeholder={word}
+              value={typed}
+              onChange={setTyped}
+              autoComplete="off"
+              spellCheck={false}
+            />
+            <ErrorMessage error={failure} />
+          </>
+        )}
+      </ConfirmDialog>
+    </>
+  );
+}
+
+function clearSummary(impact: ClearImpact, t: TFunction, language: string): string {
+  const parts = [
+    impact.episodes > 0 ? t("collection.clearEpisodes", { count: impact.episodes }) : null,
+    impact.manual > 0 ? t("collection.clearManual", { count: impact.manual }) : null,
+  ].filter((part): part is string => part !== null);
+  if (parts.length === 0) return t("collection.clearEmpty");
+  return t("collection.clearBody", {
+    what: new Intl.ListFormat(language === "en" ? "en" : "it", { type: "conjunction" }).format(
+      parts,
+    ),
+    cards: t("collection.clearCards", { count: impact.cards }),
+  });
 }

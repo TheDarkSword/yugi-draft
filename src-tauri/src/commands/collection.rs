@@ -11,7 +11,7 @@ use crate::{
     images::queue::Priority,
     profiles::{
         BackupReason,
-        collection::{self, DeckImpact, HistoryEntry},
+        collection::{self, ClearImpact, DeckImpact, HistoryEntry},
         import::{self, ImportPreview, ImportRequest},
         profile::{self, Profile},
     },
@@ -143,6 +143,24 @@ pub async fn import_undo(state: State<'_, AppState>, import_id: u32) -> AppResul
     } = active(&state).await?;
     user.backup(BackupReason::UndoImport)?;
     Ok(user.write(|tx| collection::undo_import(tx, profile_id, import_id))?)
+}
+
+#[tauri::command]
+pub async fn collection_clear_impact(state: State<'_, AppState>) -> AppResult<ClearImpact> {
+    let Active {
+        user, profile_id, ..
+    } = active(&state).await?;
+    Ok(user.read(|conn| collection::clear_impact(conn, profile_id))?)
+}
+
+#[tauri::command]
+pub async fn collection_clear(state: State<'_, AppState>) -> AppResult<()> {
+    let Active {
+        user, profile_id, ..
+    } = active(&state).await?;
+    user.read(|conn| collection::clear_impact(conn, profile_id))?;
+    user.backup(BackupReason::DeleteCollection)?;
+    Ok(user.write(|tx| collection::clear(tx, profile_id))?)
 }
 
 #[tauri::command]
